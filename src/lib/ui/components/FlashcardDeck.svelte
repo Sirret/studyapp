@@ -185,7 +185,7 @@
 	}
 
 	/* DESIGN §10 desktop flashcards: a big centred card plus a deck panel with key hints. */
-	@media (min-width: 1024px) {
+	@media (--desktop) {
 		.deck {
 			grid-template-columns: minmax(0, var(--sidebar-width)) minmax(0, var(--content-max));
 			justify-content: center;

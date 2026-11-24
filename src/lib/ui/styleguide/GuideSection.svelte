@@ -60,7 +60,7 @@
 		gap: var(--gap-md);
 	}
 
-	@media (min-width: 1024px) {
+	@media (--desktop) {
 		.themes {
 			grid-template-columns: 1fr 1fr;
 		}

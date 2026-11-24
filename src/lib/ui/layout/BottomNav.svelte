@@ -58,7 +58,7 @@
 		z-index: var(--z-sticky);
 	}
 
-	@media (min-width: 1024px) {
+	@media (--desktop) {
 		.fixed {
 			display: none;
 		}

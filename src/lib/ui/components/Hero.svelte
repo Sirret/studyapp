@@ -62,7 +62,7 @@
 		text-transform: uppercase;
 	}
 
-	@media (min-width: 1024px) {
+	@media (--desktop) {
 		h2 {
 			font-size: var(--type-display-size-desktop);
 		}

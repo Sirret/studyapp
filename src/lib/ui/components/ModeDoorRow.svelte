@@ -20,7 +20,7 @@
 		align-items: stretch;
 	}
 
-	@media (max-width: 767.98px) {
+	@media not all and (--tablet) {
 		.doors:has(> :global(:nth-child(4))) {
 			grid-auto-flow: row;
 			grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -8,6 +8,8 @@ Part A amends DESIGN.md (merge it in first, so DESIGN.md stays the single source
 
 ## A. DESIGN.md amendments
 
+**Merged into DESIGN.md (2026-11-24):** A1 → §4, A2 → §10, A3 → §5 and §6, A4 → §6, A5 → §9, A6 → §4.1, A7 → §13. DESIGN.md is the source from now on; this part stays as the record of what was asked.
+
 ### A1. Measured starting point
 - Contrast is fine: every visible text element passed WCAG AA in both themes. Do not change palette values.
 - The problems are size, spacing, width and structure: content capped at 560 px on desktop (about 60% of a 1440 px screen empty), readings as one 130-200-word paragraph, Courier 12 px bold caps labels everywhere, little depth between areas.

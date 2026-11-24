@@ -48,7 +48,7 @@
 		display: none;
 	}
 
-	@media (min-width: 1024px) {
+	@media (--desktop) {
 		.side {
 			display: block;
 			position: sticky;
@@ -88,7 +88,7 @@
 		max-width: none;
 	}
 
-	@media (min-width: 1024px) {
+	@media (--desktop) {
 		.wide .content {
 			max-width: calc(var(--content-max) * 2);
 		}
@@ -110,7 +110,7 @@
 	}
 
 	/* From 1024 px the BottomNav hides (the Sidebar takes over), so no room is kept for it. */
-	@media (min-width: 1024px) {
+	@media (--desktop) {
 		.nav .content {
 			padding-bottom: var(--gap-xl);
 		}

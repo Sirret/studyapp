@@ -112,6 +112,26 @@ Primary button in lamp-light: fill `--l-text`, label `--l-bg`, lip `--l-lip`.
 
 **Correct and wrong never rely on colour alone:** correct = pine plus a paw stamp ✓ plus the word "Correct"; wrong = oxblood dashed border plus ✕ plus a gentle shake. No bright red anywhere.
 
+**Contrast is settled:** every visible text element measured WCAG AA in both themes (UX review, 2026-11-24). Palette values in §3 do not change; the fixes are size, spacing, width and structure (§5, §6, §10).
+
+### 4.1 Book colours (component token set)
+Students colour each course's book from this fixed set (no free picker). Colour is a hint, never the only signal: the title, exam line and progress always say the same in words. The covers use the same hex in both themes.
+
+| Name | Cover | Text on cover | Contrast |
+|---|---|---|---|
+| oxblood | `#7A2621` | wool `#EFE3CC` | 7.8 |
+| pine | `#2E4A3B` | wool | 7.7 |
+| night | `#1C2740` | wool | 11.7 |
+| plum | `#5B3256` | wool | 8.1 |
+| teal | `#2F5D62` | wool | 5.8 |
+| slate | `#3E5A7A` | wool | 5.6 |
+| brass | `#D4B26A` | ink `#1D2230` | 7.8 |
+| blush | `#E7B3A6` | ink | 8.6 |
+
+- **Borders:** light covers (brass, blush) sit at about 1.6:1 against paper, so they get the card's ink border; dark covers get the 1 px lamp line in lamp-light (§6).
+- **Assignment:** a new course takes the first colour in this order (oxblood, pine, night, plum, teal, slate, brass, blush) that no other course uses, then cycles.
+- **Older courses:** the earlier pastel set maps by hue (lavender → plum, peach → blush, sage → pine, sky → slate, rose → oxblood, butter → brass); an unknown or missing value gets the first free colour (Decisions "UX pass Q3").
+
 ---
 
 ## 5. Typography
@@ -119,17 +139,26 @@ Primary button in lamp-light: fill `--l-text`, label `--l-bg`, lip `--l-lip`.
 |---|---|---|---|
 | Display (screen titles, section titles) | **IM Fell English**, italic | 30-34 px / 1.1-1.15 (desktop up to 44) | Short headings only. **Never body, answers or buttons** |
 | Wordmark and small headings | **IM Fell English SC** | 17-19 px, letter-spacing 0.08-0.1em | "Snowpack", "How it works", "Topics" |
-| Body, questions, answers, buttons | **Literata** (400/500/600, italic 400) | **17 px / 1.5** UI; **reader 17-18 px / 1.55**, measure 45-65 ch (desktop reader 60-70 ch) | The workhorse. Answers 18 px |
-| Labels, stamps, counters, meta | **Courier Prime** (400/700) | 12-13 px UPPERCASE, letter-spacing 0.06-0.14em | "LEARN", "§2 of 3", "EXAM TRAP", counts. Never more than ~6 words |
+| Body, questions, answers, buttons | **Literata** (400/500/600, italic 400) | **17 px phone, 18 px from desktop (≥ 1024)**; UI text line-height **1.45** | The workhorse. Answers 18 px |
+| Reading text (reader, summaries) | **Literata** | Body size, line-height **1.6**, max line length **68ch**, paragraph spacing **0.8em** | Long readings are split into short paragraphs (§10 Reader) |
+| Small labels, meta, counters, status | **Literata**, sentence case | At least **13 px** | "Section 2 of 6", "Just learned", counts. Not uppercase, not Courier |
+| Eyebrow (one per card or section) | **Courier Prime** 700 | 13 px UPPERCASE, letter-spacing **0.06em** | The only Courier caps text: one per card or section. Stamps and the mode door labels (LEARN…) count as that card's eyebrow (Decisions "UX pass Q5"). Never more than ~6 words |
 
-**Type scale (px):** 12, 13, 15, 16, 17, 18, 20, 26, 30, 34, 44. Secondary body text no smaller than 15 px, and Courier labels no smaller than 12 px.
+**Type scale (px):** 13, 15, 16, 17, 18, 20, 26, 30, 34, 44. No text below 13 px; secondary body text no smaller than 15 px.
+
+**Literata weight:** body 400 vs 450 (variable font) is compared by eye on paper in both themes at 1366 and 390 px; the user picks, and the result is recorded here (pending, UX pass step 1).
 
 **Fonts must work offline.** Self-host them (e.g. `@fontsource/literata`, `@fontsource/im-fell-english`, `@fontsource/im-fell-english-sc`, `@fontsource/courier-prime`; verify the package names). Use the Latin subset only and only the weights listed. Have the service worker precache them. **No Google Fonts link at runtime.** Fallback stack: `Georgia, serif` (Courier: `'Courier New', monospace`).
 
 ---
 
 ## 6. Shape, spacing, depth, texture
-- **Spacing scale (px):** 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32. Screen gutter 16 px (reader 20 px).
+- **Spacing scale (px):** 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32.
+  - Page gutters: 16 px phone, 24 px tablet and desktop. Grid gap 24 px.
+  - Section spacing (above each section heading): 24 px phone, 32 px desktop.
+  - Card padding: 16 px phone, 20 px desktop.
+  - List rows: 12 px vertical padding, a 1 px `--line` divider between rows.
+  - Paragraph spacing in reading text: 0.8em.
 - **Radii:**
   - `--r-xs` 3 px (stamps and tags)
   - `--r-sm` 8 px (asides, small cards)
@@ -138,12 +167,15 @@ Primary button in lamp-light: fill `--l-text`, label `--l-bg`, lip `--l-lip`.
   - `--r-full` 50% (rings)
   - **Mode doors use an arch:** `56px 56px 6px 6px`
   - **Flashcards use a soft tab shape:** `26px 26px 20px 20px`
-- **Borders:** pressables and cards get a 2 px `--outline`; dividers 1 px `--line`; dashed 1.5 px for "trap" asides, empty rings and stamps.
-- **Depth is flat and printed, not blurred:**
-  - Primary button: `box-shadow: 0 3px 0 var(--btn-primary-lip)` (the lip)
-  - Raised paper: `2px 3px 0 rgba(29,34,48,.2)`
+- **Borders:** pressables (buttons, inputs, option bubbles, chips) get a 2 px `--outline`; cards get a 1 px `--line-strong` border; dividers 1 px `--line`; dashed 1.5 px for "trap" asides, empty rings and stamps.
+- **Depth and separation:** the page is paper, cards are paper-raised, so areas read apart:
+  - Page: `--bg` (paper). Cards: `--surface` (paper-raised), 1 px `--line-strong` border and the soft card shadow `0 1px 2px rgb(29 34 48 / 0.08)` (a token; the one soft shadow allowed).
+  - Primary button: `box-shadow: 0 3px 0 var(--btn-primary-lip)` (the lip). Primary actions keep the oxblood lip.
+  - Raised paper (hanging tags, sticky notes, speech bubbles): `2px 3px 0 rgba(29,34,48,.2)`
   - Mode doors and rims: `inset 0 0 0 3px var(--rim)`
-  - No soft drop shadows, glass or gradients.
+  - Sections get a heading and the section spacing above them.
+  - **Lamp line:** in lamp-light, dark door and cover fills (pine, night, oxblood…) sit at about 1.1-1.7:1 against the lamp background, so they get a 1 px light border (the lamp line).
+  - No glass or gradients.
 - **Textures** (layer-1 CSS classes, applied by Screen and Card, never by screens):
   - `.grain`: an SVG fractal-noise data URI over `--bg` (light theme at about 13% opacity, lamp theme about 8%).
   - `.knit`: a 12 px knitted zig-zag band (oxblood V stitches on wool), with a 1 px `--line-strong` above and below. Used once under the top bar.
@@ -162,25 +194,36 @@ Primary button in lamp-light: fill `--l-text`, label `--l-bg`, lip `--l-lip`.
 | **PawButton (primary)** | Full width, min-height 56 (60 for the hero CTA), radius pill, fill `--btn-primary-bg`, label Literata 18/500 `--btn-primary-fg`, lip shadow. Left: a 40 px wool circle holding an oxblood paw. Optional right meta in Courier 13 (e.g. "2 questions"). **Press:** moves down 2 px, the lip shrinks to 1 px, and a paw-press appears (§8) |
 | **Button (secondary)** | Same shape, fill `--surface`, 2 px outline, ink label. Leading paw in a dashed ring |
 | **Link button** | Literata 17, `--accent`, min-height 44 |
-| **ModeDoor** | Arch radius, 2 px outline plus brass inset rim, fill = mode colour. Icon, then Courier 14/700 tracked label (LEARN / PRACTICE / EXAM PREP / PLAY), then a 13 px hint. A 6 px brass dot as a "has work" indicator. **Door label colour follows the fill:** dark fills (pine, night, oxblood) use wool (`#EFE3CC`) text and icons; light fills (brass, and any snow/paper door) use ink (`#1D2230`). Expose it as a component token (`--door-label`) set per variant, never hard-coded in the screen. Same rule in lamp-light, using that theme's text-strong / bg values |
+| **ModeDoor** | Arch radius, 2 px outline plus brass inset rim (plus the lamp line in lamp-light, §6), fill = mode colour. **The Play door is hidden until Phase 11.** Icon, then Courier 14/700 tracked label (LEARN / PRACTICE / EXAM PREP / PLAY; the door's one eyebrow), then a 13 px hint. A 6 px brass dot as a "has work" indicator. **Door label colour follows the fill:** dark fills (pine, night, oxblood) use wool (`#EFE3CC`) text and icons; light fills (brass, and any snow/paper door) use ink (`#1D2230`). Expose it as a component token (`--door-label`) set per variant, never hard-coded in the screen. Same rule in lamp-light, using that theme's text-strong / bg values |
 | **OptionBubble ("toe-bean")** | `--surface` with a 2 px outline, radius 14, min-height 56. Left: a round letter bean (A/B/C/D). States: selected (kraft tint plus thicker outline), correct (pine outline plus paw stamp), wrong (oxblood dashed plus ✕ plus shake), revealed-correct (pine outline) |
 | **Chip** | Pill, `--surface`, 1.5 px outline, Literata 15. Selected: ink fill with a paper-raised label |
 | **Input** | `--surface`, 2 px outline, radius 12, height 52, Literata 18. Focus: 3 px `--accent` ring. The first-letter hint shows as faded letters. Hint state shows the revealed letters underlined |
-| **Card** | `--surface`, 2 px outline, radius `--r-md`, optional raised-paper shadow. At most one motif |
+| **Card** | `--surface`, 1 px `--line-strong` border, the soft card shadow (§6), radius `--r-md`, padding 16 px phone / 20 px desktop. At most one motif and one eyebrow |
+| **ListRow** | 12 px vertical padding, a 1 px `--line` divider between rows, min-height 44 |
+| **BookCard** (Shelf) | A Card with a cover colour strip (§4.1), the course title as the card heading (not a pill), the exam line, progress, one primary action and a "…" Menu button (Colour, Add to folder, Move up / Move down / Move to top in My order) |
+| **YukiSays** | Yuki on the left, the speech bubble on the right, the bubble's tail pointing at Yuki. Never stacked above or below. Replaces every bubble-over-Yuki layout |
+| **Eyebrow** | The one Courier caps label of a card or section (§5) |
+| **Menu** | A "…" button that opens a short list of actions (touch-sized rows, Esc and an outside tap close it, focus returns to the button). Every drag on the Shelf has its tap alternative here |
+| **SearchField** | An Input with a search icon and a clear button; filters live as the student types |
+| **Stepper** | The import step indicator: "Step 2 of 5" plus the step names, the current one bold; earlier steps are links back (nothing is lost going back) |
+| **WalkthroughCard** | A small YukiSays card for the first-run walkthrough: one step at a time, "Step N of 4", Next and Skip. Never modal, never covers the screen |
+| **StickyFooter** | Holds a question's feedback and its button; sticks to the bottom of the viewport when the question is taller than the screen, so the button and feedback stay visible |
+| **ZoomFrame** | A picture with zoom in / zoom out buttons (and pinch) for editing on a phone |
+| **DiagramRows** | The diagram editor's rows: stack = layer rows (name + description) with add, remove and reorder; flow = box rows (name + description) plus arrow rows (from, to, optional label). A "Text view" toggle opens DiagramTextEditor |
 | **Flashcard** | Tab radius, a slight stacked-deck offset behind it (two cards peeking), Literata 22-26 for the front term. Flips in 3D (§8). "Hint" is a link button that reveals the first 3 words |
 | **PawTrail (progress)** | A row of small paws: done = solid ink, current = oxblood (gently pulsing opacity), upcoming = dashed `--decor` outline. Plus Courier meta "§2 of 3 · 3 min". It replaces bars everywhere |
 | **PawRing (section status)** | 22-28 px circle: done = solid fill plus paw, current = outline paw (pulse), not started = dashed `--decor` ring |
-| **Stamp** | Courier 12-13/700 uppercase, 1.5 px solid or dashed `--accent` border, radius 3, rotated −2° to 4°, on `--surface`. "EXAM TRAP", "NEXT", "ADDED", "Coming soon · Phase 11" |
+| **Stamp** | Courier 12-13/700 uppercase, 1.5 px solid or dashed `--accent` border, radius 3, rotated −2° to 4°, on `--surface`. "EXAM TRAP", "NEXT", "ADDED". A stamp is its card's one eyebrow |
 | **TrapAside** | A dashed accent box, radius 8, with a Stamp label overlapping the top edge |
 | **KeyTerm** | `<dfn>`: weight 600, normal style, 2 px `--keyterm` underline |
 | **HangingTag** | A kraft label with a punched hole, rotated about 4°, raised-paper shadow. Hero greetings only |
 | **TopBar** | 44 px icon buttons (back, settings), centre wordmark (IM Fell SC 19) or Courier breadcrumb, then the knit band |
 | **BottomNav (mobile)** | `--surface-sunk`, 1.5 px top outline. Tabs: Den (home), Shelf (courses), Import notes, plus Play when Phase 11 lands. Active tab: weight 600 plus a 10 px oxblood paw under the label. Min-height 60 |
-| **Sidebar (desktop ≥ 1024 px)** | 260 px, the same items, plus Yuki small at the bottom |
+| **Sidebar (desktop ≥ 1024 px)** | 260 px, the same items, plus Yuki small at the bottom **only when the screen shows no Yuki of its own** (§9) |
 | **ReadinessMeter** | A paw-trail of 10 paws (filled = ready share) plus Courier "68% exam-ready"; per-topic rows reuse PawRing |
 | **ChecklistRow** (import map, scope picker) | PawRing plus a title, a 44 px row, an indented section list |
 | **Toggle** | 52×32 track; on = ink with a paw on the knob |
-| **Sheet / Dialog** | `--surface`, 2 px outline, radius 14 at the top, a knit band at the top edge |
+| **Sheet / Dialog** | `--surface`, 2 px outline, radius 14 at the top, a knit band at the top edge. Used for secondary panels: the cheat sheet, "Change topic", the reader outline at 1024-1279, a book's colour and folders |
 | **EmptyState** | Yuki (napping, waiting or curious), one line in Literata, one action. From the "Empty & error states" mockup |
 | **OcclusionFigure** (Phase 6, `ui/figures/`) | The image as-is (`alt` = the note's title, else file name) with HTML boxes placed by percentage over it. Covered box: `--surface-sunk` fill, `--outline` border, `--r-xs`, a "?" in `--type-small-size`; the asked box is `--frost` with a `--line-strong` border. Tappable boxes are real buttons with names (focus ring `--accent`). After checking: `--correct` / `--wrong` on the answered box. Hide one (others visible) or hide all, per image |
 | **DiagramFigure** | SVG from the engine's layout: nodes as `--surface` boxes with an `--outline` stroke, arrows and arrowheads in `--line-strong`, labels in `--type-small-size`. The hidden or asked node is `--frost` with a "?"; focus ring `--accent`. Tappable nodes get transparent buttons over them. A visually hidden text list of every layer/arrow for screen readers. Too big: a one-line "too big to draw, edit as text" |
@@ -228,18 +271,27 @@ All motion uses **only `transform` and `opacity`**, never blocks input, and is *
   | celebrate | Topic done | happy plus a stamp nearby |
 
 - **Placement:** big (about 100-180 px) on Welcome, Home, summaries and empty states; small (32-64 px) in the reader footer and sidebar. **Never inside the question or answer area.**
+  - **At most one Yuki per screen** (the Sidebar's Yuki counts; it hides when the screen has its own).
+  - Yuki sits **beside** its speech bubble (YukiSays: Yuki left, bubble right, tail pointing at Yuki), never stacked above it.
+  - Question screens: one small Yuki at the top right only.
+  - Yuki's decorative SVG is hidden from screen readers (`aria-hidden` on the wrapper; the sleepy "zz" are paths, not text).
 - **Settings:** Yuki = full / quiet (small and static, no hops) / off (no Yuki; functional feedback stays). No guilt copy, ever.
 
 ---
 
 ## 10. Layout and breakpoints
-- **Mobile first** at 360-430 px. Gutter 16; bottom nav; one column.
-- **Tablet 768+:** two columns where useful (course: topics plus modes).
-- **Desktop ≥ 1024:**
-  - Sidebar (260) plus content, max-width 1280, centred. A `flex-wrap` row so it stacks on phones.
-  - **Reader:** section outline (left) · text at 60-70 ch (centre) · key terms and tip (right).
+- **Breakpoints are tokens** (`src/lib/design/tokens/breakpoints.css`, custom media compiled at build time): `--tablet` 768, `--desktop` 1024 (the Sidebar appears), `--wide` 1280. Write `@media (--desktop)`, or `@media not all and (--tablet)` below one; a px width literal in `@media` anywhere else fails `tests/unit/lint/breakpoints.test.ts`.
+- **Page container:** max 1180 px, centred in the space next to the Sidebar. Gutters 16 px phone, 24 px tablet and desktop; grid gap 24 px.
+- **Mobile first** at 360-430 px: bottom nav, one column.
+- **Desktop ≥ 1024:** Sidebar (260) plus the container. Screens:
+  - **Home:** two columns. Left: Where you left off + today's suggestion. Right: shelf preview (nearest exams first) + "All courses". Fits one screen at 1440×900 with the rich seed.
+  - **Shelf:** grid `repeat(auto-fill, minmax(300px, 1fr))` (1 column phone, 2 tablet, 3 at ~1180).
+  - **Course page:** doors + topics on the left; map / big picture / links on the right. The cheat sheet opens in a Sheet, never inline.
+  - **Exam prep:** the plan on the left; exam date and exam settings on the right.
+  - **Reader:** at `--wide` three columns: outline 220 px | text max 68ch | key terms + tip 260 px. From `--desktop` to 1279: text + side column (key terms + tip), the outline in a Sheet. Phone: one column, the tip **above** the "Quick questions" button.
   - **Flashcards:** big centred card plus a deck panel, with keyboard hints (Space flip, ← still learning, → know it, H hint).
-- Every drag has a tap alternative (up/down buttons, or tap-to-place). Touch targets ≥ 44 px.
+- **A question fits:** the prompt, options, feedback and button fit without scrolling at 390×844 and 1366×768. When they can't (long options), the feedback and button stay visible in a StickyFooter.
+- Every drag has a tap alternative (up/down buttons, a Menu, or tap-to-place). Touch targets ≥ 44 px.
 
 ---
 
@@ -273,5 +325,21 @@ Each screen is built when its phase arrives, from these components. The mockup n
 | Play hub | `/play` | 11 |
 | Dark mode screens | The lamp theme | **Reskin** (tokens) |
 | Desktop screens | The layouts in §10 | Every phase builds its screens responsively; Reskin adds the Sidebar |
+| (UX review findings) | Width, type, depth, Yuki placement, book colours, Shelf folders, import steps (`docs/UX_FIX_PASS.md`) | **UX/UI fix pass** (2026-11-24) |
 
 **Known mockup issues to correct when building:** the cheat sheet's "How it connects" paragraph overflows on mobile (make it collapsible); all numbers in the mockups are placeholders.
+
+---
+
+## 13. Words students see
+Plain words a student understands; the internal names in code and data stay as they are.
+
+| Where | Shown | Internal |
+|---|---|---|
+| Card status chip | "Just learned" | `learning` (was "New — retest tomorrow") |
+| Card status chip | "Needs work" | `needs-work` |
+| Card status chip | "Almost there" | `provisional` |
+| Card status chip | "Ready" | `exam-ready` |
+| Question screen, under the title | "First time" (or nothing) | phase `new` (no "NEW" label) |
+| Image editor, picture name | "Describe the picture (read aloud to blind users)" | occlusion `title` (was "Name for screen readers") |
+| Exam prep button | "Save exam date" | (was "Save exam") |

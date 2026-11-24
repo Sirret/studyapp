@@ -6,7 +6,7 @@ Spec: `docs/UX_FIX_PASS.md` (user-approved, values are the spec; where a value f
 
 | Date | Phase | Step | Model | What was done | Files | Next | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-11-24 | UX pass | plan | Opus 5.5 | plan approved (Q1–Q14 all as recommended + additions); WIP + Decisions rows | 3 | step 0 DESIGN merge + breakpoint tokens | (this commit) |
+| 2026-11-24 | UX pass | plan | Opus 5.5 | plan approved (Q1–Q14 all as recommended + additions); WIP + Decisions rows | 3 | step 0 DESIGN merge + breakpoint tokens | 1dbe42a |
 
 ## What already exists (reuse; don't rebuild)
 - **Tokens:** `design/tokens/base.css` (sizes 12–44, `--space-2…32`, radii, `--size-px-*`), `semantic.css` (type roles: `--type-label` 12, body 17/150, reading 17/155; `--content-max` 560, `--page-max` 1280, `--sidebar-width` 260, `--screen-gutter` 16, `--card-gap` 12; only shadow `--shadow-raised` flat 2px 3px). `tokens.ts` mirrors colours (`THEME_COLORS`, `COURSE_FILLS`, `TEXT_PAIRS`, `NON_TEXT_PAIRS`); `tests/unit/design/tokens.test.ts` checks theme files + contrast against it (a new colour token must be in `tokens.ts` and both theme files). Stylelint `declaration-strict-value` (not widths, not media queries).
@@ -38,12 +38,12 @@ Spec: `docs/UX_FIX_PASS.md` (user-approved, values are the spec; where a value f
 Each step ends at a checkpoint: commit, a row in the Checkpoint log, the CHECKPOINT line, stop. Test tiers per CLAUDE.md rule 13; `npm run build:test` before any e2e; commits ≤ ~40 files.
 
 - [x] Plan → WIP + Decisions rows (this commit)
-- [ ] **0. DESIGN merge + breakpoint tokens (checkpoint a)**
-  - [ ] Merge Part A into DESIGN.md: §4.1 Book colours (A6), §5 type (A3), §6 spacing/depth (A3/A4), §7 component rows (Card, ListRow, BookCard, YukiSays, Eyebrow, Menu, Stepper, StickyFooter, WalkthroughCard, ZoomFrame, DiagramRows), §9 Yuki placement (A5), §10 layout (A2, question-fit), §13 Words students see (A7). Remove superseded text. `UX_FIX_PASS.md` gets "Part A merged into DESIGN.md (2026-11-24)".
-  - [ ] Install `postcss-custom-media` + `@csstools/postcss-global-data` (`npx -y npm@latest install -D`); `postcss.config.js`; `design/tokens/breakpoints.css` (`--tablet` 768, `--desktop` 1024, `--wide` 1280). Verify Svelte `<style>` blocks get it (rule 12) — fallback per Q1.
-  - [ ] Replace the 10 literals (`max-width: 767.98px` → `not all and (--tablet)`).
-  - [ ] `tests/unit/lint/breakpoints.test.ts` (no px width literal in `@media` under `src/` outside `breakpoints.css`).
-  - [ ] build:test; `layout.spec.ts` + `visual.spec.ts` unchanged (no pixel moves).
+- [x] **0. DESIGN merge + breakpoint tokens (checkpoint a)**
+  - [x] Merge Part A into DESIGN.md: §4.1 Book colours (A6), §5 type (A3), §6 spacing/depth (A3/A4), §7 component rows (Card, ListRow, BookCard, YukiSays, Eyebrow, Menu, Stepper, StickyFooter, WalkthroughCard, ZoomFrame, DiagramRows), §9 Yuki placement (A5), §10 layout (A2, question-fit), §13 Words students see (A7). Remove superseded text. `UX_FIX_PASS.md` gets "Part A merged into DESIGN.md (2026-11-24)".
+  - [x] Install `postcss-custom-media` + `@csstools/postcss-global-data` (`npx -y npm@latest install -D`); `postcss.config.js`; `design/tokens/breakpoints.css` (`--tablet` 768, `--desktop` 1024, `--wide` 1280). Verified: `vitePreprocess({ script: false })` in the kit config (vite.config.ts) runs PostCSS on `<style>`; build output has only plain media queries (8× ≥1024, 1× ≥768, 1× not ≥768). Fallback not needed.
+  - [x] Replace the 10 literals (`max-width: 767.98px` → `not all and (--tablet)`).
+  - [x] `tests/unit/lint/breakpoints.test.ts` (no px width literal in `@media` under `src/` outside `breakpoints.css`).
+  - [x] build:test; `layout.spec.ts` + `visual.spec.ts`: 24 passed, 11 load timeouts on 2 workers, all 11 passed on a 1-worker rerun incl. every screenshot (no pixel moved); UNVERIFIED row "UX pass step 0". Also stale HANDOFF line about literal breakpoints replaced.
 - [ ] **E. Key-terms scope bug + door count flicker (checkpoint c)**
   - [ ] Reproduce: two-topic paste (Networking OSI, then Databases 2NF) → `ImportService` → `readScreen`; which chunk the 2NF notes land in.
   - [ ] Agent: spec-test-writer (Sonnet) brief E → `tests/unit/import/section-boundaries.test.ts`.

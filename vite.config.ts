@@ -1,4 +1,5 @@
 import adapter from '@sveltejs/adapter-static';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { withPwa } from '@vite-pwa/sveltekit';
 import { defineConfig } from 'vite';
 import {
@@ -24,7 +25,10 @@ export default defineConfig(({ mode }) => ({
 		withPwa(
 			{
 				adapter: adapter({ fallback: 'index.html' }),
-				paths: { base }
+				paths: { base },
+				// Runs <style> blocks through PostCSS (postcss.config.js), so components can use the
+				// breakpoint tokens (@media (--desktop)). Scripts are left to Svelte. Decisions "UX pass Q1".
+				preprocess: vitePreprocess({ script: false })
 			},
 			{
 				// Absolute, so nested routes (e.g. /dev/ui) register /sw.js, not ./sw.js.

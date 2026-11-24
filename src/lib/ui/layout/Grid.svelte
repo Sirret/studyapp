@@ -17,7 +17,7 @@
 		min-width: 0;
 	}
 
-	@media (min-width: 1024px) {
+	@media (--desktop) {
 		/* minmax(0, …): a column never grows past its share to fit an input's intrinsic width. */
 		.cols-2 {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
