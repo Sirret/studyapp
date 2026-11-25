@@ -7,6 +7,7 @@ Spec: `docs/UX_FIX_PASS.md` (user-approved, values are the spec; where a value f
 | Date | Phase | Step | Model | What was done | Files | Next | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-24 | UX pass | plan | Opus 5.5 | plan approved (Q1–Q14 all as recommended + additions); WIP + Decisions rows | 3 | step 0 DESIGN merge + breakpoint tokens | 1dbe42a |
+| 2026-11-25 | UX pass | 0 DESIGN merge + breakpoints | Opus 5.5 | Part A merged into DESIGN (§4.1, §5, §6, §7, §9, §10, §13); custom-media breakpoint tokens + guard test; no pixel moved; unit 2624 | 19 | step E: key-terms scope bug (reproduce first), then step 1 | dfc741f |
 
 ## What already exists (reuse; don't rebuild)
 - **Tokens:** `design/tokens/base.css` (sizes 12–44, `--space-2…32`, radii, `--size-px-*`), `semantic.css` (type roles: `--type-label` 12, body 17/150, reading 17/155; `--content-max` 560, `--page-max` 1280, `--sidebar-width` 260, `--screen-gutter` 16, `--card-gap` 12; only shadow `--shadow-raised` flat 2px 3px). `tokens.ts` mirrors colours (`THEME_COLORS`, `COURSE_FILLS`, `TEXT_PAIRS`, `NON_TEXT_PAIRS`); `tests/unit/design/tokens.test.ts` checks theme files + contrast against it (a new colour token must be in `tokens.ts` and both theme files). Stylelint `declaration-strict-value` (not widths, not media queries).
