@@ -1,5 +1,6 @@
 import type { CourseMap } from '#lib/db/schemas/course.ts';
 import type { Block, ImportDocument, ImportError } from './ast.ts';
+import { mapEntries } from './map-entries.ts';
 
 /** The course map an import would store, plus the name the reply gave the course. */
 export interface PlannedMap extends Omit<CourseMap, 'goal' | 'next'> {
@@ -11,7 +12,7 @@ type MapBlock = Extract<
 	{ kind: 'bigpicture' | 'habit' | 'topic' | 'links' | 'cheat' | 'missing' | 'coverage' }
 >;
 
-function addBlock(map: PlannedMap, block: MapBlock): void {
+function addBlock(map: PlannedMap, block: MapBlock, entries: ReadonlySet<Block>): void {
 	switch (block.kind) {
 		case 'bigpicture':
 			map.bigpicture.push(...block.lines);
@@ -20,8 +21,8 @@ function addBlock(map: PlannedMap, block: MapBlock): void {
 			map.habit.push(...block.questions);
 			return;
 		case 'topic':
-			// Only the map form (section lines under it); a content @topic is the builder's.
-			if (block.sections.length === 0 || map.topics.some((t) => t.key === block.key)) return;
+			// Only map entries; a content @topic is the builder's.
+			if (!entries.has(block)) return;
 			map.topics.push({
 				key: block.key,
 				title: block.title,
@@ -75,8 +76,9 @@ export function collectMap(document: ImportDocument): {
 		links: [],
 		missing: []
 	};
+	const entries = mapEntries(document.blocks);
 	for (const block of document.blocks) {
-		if (MAP_KINDS.has(block.kind)) addBlock(map, block as MapBlock);
+		if (MAP_KINDS.has(block.kind)) addBlock(map, block as MapBlock, entries);
 	}
 	return { map, errors: [] };
 }

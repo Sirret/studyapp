@@ -159,9 +159,23 @@ export function sectionTerms(notes: readonly Pick<Note, 'type' | 'payload'>[]): 
 		});
 }
 
+/**
+ * A reader section's key terms: from its own notes whose topic is the section's topic; a section
+ * with none uses its topic's terms, never the course's. The topic check guards courses imported
+ * before the re-import fix (re-importing them fixes them fully).
+ *
+ * @see Decisions log "UX pass Q10"; docs/UX_FIX_PASS.md Part E
+ */
+export function readerTerms(source: ScreenSource, chunkId: ChunkId): string[] {
+	const topicId = source.chunks.get(chunkId)?.topicId ?? source.topic.id;
+	const ofTopic = [...source.notes.values()].filter((note) => note.topicId === topicId);
+	const own = sectionTerms(ofTopic.filter((note) => note.chunkId === chunkId));
+	return own.length > 0 ? own : sectionTerms(ofTopic);
+}
+
 function readScreen(source: ScreenSource, chunkId: ChunkId): LearnScreen {
 	const chunk = source.chunks.get(chunkId);
-	const terms = sectionTerms([...source.notes.values()].filter((note) => note.chunkId === chunkId));
+	const terms = readerTerms(source, chunkId);
 	return {
 		step: 'read',
 		chunkId,

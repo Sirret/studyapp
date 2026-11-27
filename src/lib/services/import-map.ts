@@ -20,13 +20,18 @@ export interface ChecklistItem {
 	partial: boolean;
 }
 
-/** The existing topic an imported one updates: shared lecture, then same key, then same name. */
+/**
+ * The existing topic an imported one updates: same key (a key reopens its own topic, even when
+ * another topic shares a lecture), then shared lecture, then same name.
+ *
+ * @see Decisions log "Import v2: topics by key", "UX pass Part E"
+ */
 export function matchTopic(existing: readonly Topic[], planned: PlannedTopic): Topic | undefined {
 	return (
+		(planned.key ? existing.find((topic) => topic.key === planned.key) : undefined) ??
 		(planned.from.length > 0
 			? existing.find((topic) => sharesLecture(topic.from ?? [], planned.from))
 			: undefined) ??
-		(planned.key ? existing.find((topic) => topic.key === planned.key) : undefined) ??
 		existing.find((topic) => topic.name === planned.name)
 	);
 }

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { ChunkId, NoteId, TopicId } from '#lib/db/schemas/common.ts';
+import type { Chunk, Topic } from '#lib/db/schemas/course.ts';
 import type { Note } from '#lib/db/schemas/note.ts';
 import { SAMPLE_COURSE_REPLY } from '#lib/content/sample-course.ts';
 import { LearnService } from '#lib/services/learn-service.ts';
-import { sectionTerms } from '#lib/services/learn-material.ts';
+import { readerTerms, sectionTerms, type ScreenSource } from '#lib/services/learn-material.ts';
 import { markSection } from '#lib/ui/reader/mark-terms.ts';
 import { studyStack } from './study-fixtures.ts';
 
@@ -49,6 +51,55 @@ describe('sectionTerms', () => {
 		expect(
 			sectionTerms([{ type: 'scenario', payload: { situation: 's', answer: 'a' } } as NoteLike])
 		).toEqual([]);
+	});
+});
+
+describe('readerTerms: scope (UX pass Q10)', () => {
+	const NET = 'net' as TopicId;
+	const DB = 'db' as TopicId;
+	const OSI = 'osi' as ChunkId;
+	const EMPTY = 'empty' as ChunkId;
+	const NORMAL = 'normal' as ChunkId;
+	let count = 0;
+	const note = (topicId: TopicId, chunkId: ChunkId | undefined, made: NoteLike): Note =>
+		({ ...made, id: `n${++count}` as NoteId, topicId, ...(chunkId ? { chunkId } : {}) }) as Note;
+	const chunk = (id: ChunkId, topicId: TopicId): Chunk => ({ id, topicId }) as Chunk;
+	const source = (notes: Note[]): ScreenSource => ({
+		topic: { id: NET } as Topic,
+		chunks: new Map([
+			[OSI, chunk(OSI, NET)],
+			[EMPTY, chunk(EMPTY, NET)],
+			[NORMAL, chunk(NORMAL, DB)]
+		]),
+		notes: new Map(notes.map((n) => [n.id, n])),
+		cards: []
+	});
+
+	it("lists only the section's own notes, not other sections' or topics'", () => {
+		const src = source([
+			note(NET, OSI, fact('TCP')),
+			note(NET, OSI, fact('UDP')),
+			note(NET, EMPTY, fact('Router')),
+			note(DB, NORMAL, cloze('A {{2NF}} table removes {{partial dependencies}}.'))
+		]);
+		expect(readerTerms(src, OSI)).toEqual(['TCP', 'UDP']);
+	});
+
+	it('ignores a note filed under the section but belonging to another topic', () => {
+		const src = source([
+			note(NET, OSI, fact('TCP')),
+			note(DB, OSI, cloze('A {{2NF}} table removes {{partial dependencies}}.'))
+		]);
+		expect(readerTerms(src, OSI)).toEqual(['TCP']);
+	});
+
+	it("a section with no terms uses its topic's terms, never the course's", () => {
+		const src = source([
+			note(NET, OSI, fact('TCP')),
+			note(NET, undefined, keyterm('Packet')),
+			note(DB, NORMAL, fact('2NF'))
+		]);
+		expect(readerTerms(src, EMPTY)).toEqual(['TCP', 'Packet']);
 	});
 });
 

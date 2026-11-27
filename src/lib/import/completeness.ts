@@ -1,4 +1,5 @@
 import type { Block, ImportDocument } from './ast.ts';
+import { mapEntries } from './map-entries.ts';
 
 /** Whether a paste ended: with `@end`, stopped cleanly at `@next`, or cut off. */
 export type ReplyStatus = 'complete' | 'stopped' | 'cut';
@@ -21,10 +22,11 @@ export interface Completeness {
 
 const V2_KINDS = new Set<Block['kind']>(['map', 'topic', 'section']);
 
-/** The index of the last block that opens a content topic (`@topic` without section lines, `@deck`). */
+/** The index of the last block that opens a content topic (a `@topic` not in the map, `@deck`). */
 function lastTopicIndex(blocks: readonly Block[]): number {
+	const entries = mapEntries(blocks);
 	return blocks.findLastIndex(
-		(block) => block.kind === 'deck' || (block.kind === 'topic' && block.sections.length === 0)
+		(block) => block.kind === 'deck' || (block.kind === 'topic' && !entries.has(block))
 	);
 }
 

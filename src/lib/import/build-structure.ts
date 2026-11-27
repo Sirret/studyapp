@@ -49,6 +49,8 @@ export interface BuildState {
 	sectionOpen: boolean;
 	tag?: string;
 	priority: Priority;
+	/** The `@topic` blocks that are course-map entries (`mapEntries`). */
+	mapEntries: ReadonlySet<Block>;
 }
 
 export function directiveLabel(block: Block): string {
@@ -177,7 +179,7 @@ export function applyStructure(state: BuildState, block: StructureBlock): void {
 		case 'deck':
 			return openTopic(state, block.name, { name: block.name });
 		case 'topic':
-			if (block.sections.length > 0) return; // a map entry
+			if (state.mapEntries.has(block)) return;
 			return openTopic(state, block.key, { name: block.title, key: block.key, from: block.from });
 		case 'tag':
 			if (requireTopic(state, block)) state.tag = block.name;

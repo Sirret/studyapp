@@ -3,6 +3,7 @@ import type { Priority } from '#lib/db/schemas/common.ts';
 import { generateCards, type CardSpec, type NoteContent } from '#lib/engine/cardgen.ts';
 import type { Block, ImportDocument, ImportError } from './ast.ts';
 import { toDrafts, type NoteBlock } from './build-drafts.ts';
+import { mapEntries } from './map-entries.ts';
 import { collectMap, type PlannedMap } from './build-map.ts';
 import {
 	applyStructure,
@@ -197,11 +198,13 @@ export function buildPlan(
 		errors: [],
 		missingImages: [],
 		sectionOpen: false,
-		priority: 'normal'
+		priority: 'normal',
+		mapEntries: new Set()
 	};
 	const done = checkCompleteness(document);
 	const { map, errors: mapErrors } = collectMap(document);
 	const { blocks } = done.document;
+	state.mapEntries = mapEntries(blocks);
 	blocks.forEach((block, index) => applyBlock(state, block, blocks, index));
 	markPartial(state, done, map);
 	return {

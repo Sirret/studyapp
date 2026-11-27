@@ -66,4 +66,29 @@ test.describe('learn', () => {
 		await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
 		await expect(page.locator('[data-exam-date]')).toBeVisible();
 	});
+
+	test('door counts show their final value from the first paint (UX pass Part E)', async ({
+		page
+	}) => {
+		await openLearnCourse(page);
+		const url = page.url();
+		await page.addInitScript(() => {
+			const seen: string[] = [];
+			(window as unknown as { doorTexts: string[] }).doorTexts = seen;
+			new MutationObserver(() => {
+				const learn = [...document.querySelectorAll('main a')].find((a) =>
+					a.textContent?.includes('Learn')
+				);
+				const text = learn?.textContent?.replace(/\s+/g, ' ').trim();
+				if (text && seen.at(-1) !== text) seen.push(text);
+			}).observe(document, { subtree: true, childList: true, characterData: true });
+		});
+		await page.goto(url);
+		await expect(page.getByRole('link', { name: /Learn/ })).toContainText('5 sections to read');
+		await page.waitForLoadState('networkidle');
+		const texts = await page.evaluate(
+			() => (window as unknown as { doorTexts: string[] }).doorTexts
+		);
+		expect(texts).toHaveLength(1);
+	});
 });

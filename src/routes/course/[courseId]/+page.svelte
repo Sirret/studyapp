@@ -53,6 +53,8 @@
 	async function refresh(): Promise<void> {
 		try {
 			const wiring = await import('#lib/services/study-wiring.ts');
+			// Door counts read card paths: refresh them first so the count shown is final (UX Part E).
+			await wiring.ensureCardPaths();
 			[today, topics, scope, lastImport] = await Promise.all([
 				wiring.coursePlanService.today(courseId),
 				wiring.learnService.topics(courseId),
