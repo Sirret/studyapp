@@ -139,14 +139,14 @@ Students colour each course's book from this fixed set (no free picker). Colour 
 |---|---|---|---|
 | Display (screen titles, section titles) | **IM Fell English**, italic | 30-34 px / 1.1-1.15 (desktop up to 44) | Short headings only. **Never body, answers or buttons** |
 | Wordmark and small headings | **IM Fell English SC** | 17-19 px, letter-spacing 0.08-0.1em | "Snowpack", "How it works", "Topics" |
-| Body, questions, answers, buttons | **Literata** (400/500/600, italic 400) | **17 px phone, 18 px from desktop (≥ 1024)**; UI text line-height **1.45** | The workhorse. Answers 18 px |
+| Body, questions, answers, buttons | **Literata** variable (body 450, 500, 600; italic 400) | **17 px phone, 18 px from desktop (≥ 1024)**; UI text line-height **1.45** | The workhorse. Answers 18 px |
 | Reading text (reader, summaries) | **Literata** | Body size, line-height **1.6**, max line length **68ch**, paragraph spacing **0.8em** | Long readings are split into short paragraphs (§10 Reader) |
 | Small labels, meta, counters, status | **Literata**, sentence case | At least **13 px** | "Section 2 of 6", "Just learned", counts. Not uppercase, not Courier |
 | Eyebrow (one per card or section) | **Courier Prime** 700 | 13 px UPPERCASE, letter-spacing **0.06em** | The only Courier caps text: one per card or section. Stamps and the mode door labels (LEARN…) count as that card's eyebrow (Decisions "UX pass Q5"). Never more than ~6 words |
 
 **Type scale (px):** 13, 15, 16, 17, 18, 20, 26, 30, 34, 44. No text below 13 px; secondary body text no smaller than 15 px.
 
-**Literata weight:** body 400 vs 450 (variable font) is compared by eye on paper in both themes at 1366 and 390 px; the user picks, and the result is recorded here (pending, UX pass step 1).
+**Literata weight:** body text (body, small, caption) is **450**, from the variable font (`literata-latin-wght-normal.woff2`, one file for every upright weight); answers and buttons 500, strong 600. Italic stays the static 400 file. The user picked 450 over 400 after a side-by-side in both themes at 1366 and 390 px (2026-11-30; Decisions "UX pass Q2").
 
 **Fonts must work offline.** Self-host them (e.g. `@fontsource/literata`, `@fontsource/im-fell-english`, `@fontsource/im-fell-english-sc`, `@fontsource/courier-prime`; verify the package names). Use the Latin subset only and only the weights listed. Have the service worker precache them. **No Google Fonts link at runtime.** Fallback stack: `Georgia, serif` (Courier: `'Courier New', monospace`).
 

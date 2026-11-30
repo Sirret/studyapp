@@ -11,30 +11,15 @@
 
 /*
  * Self-hosted fonts, Latin subset, only the weights DESIGN §5 lists; the service worker precaches
- * them, so they work offline. Literata 400 is preloaded from app.html.
+ * them, so they work offline. The variable Literata file is preloaded from app.html.
  */
+/* Literata upright is one variable file (weights 200-900): body 450, answers and buttons 500, strong 600 (DESIGN §5, Decisions "UX pass Q2"). */
 @font-face {
 	font-family: Literata;
 	font-style: normal;
-	font-weight: 400;
+	font-weight: 200 900;
 	font-display: swap;
-	src: url('/fonts/literata-latin-400-normal.woff2') format('woff2');
-}
-
-@font-face {
-	font-family: Literata;
-	font-style: normal;
-	font-weight: 500;
-	font-display: swap;
-	src: url('/fonts/literata-latin-500-normal.woff2') format('woff2');
-}
-
-@font-face {
-	font-family: Literata;
-	font-style: normal;
-	font-weight: 600;
-	font-display: swap;
-	src: url('/fonts/literata-latin-600-normal.woff2') format('woff2');
+	src: url('/fonts/literata-latin-wght-normal.woff2') format('woff2');
 }
 
 @font-face {
