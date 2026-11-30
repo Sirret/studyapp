@@ -46,11 +46,4 @@
 	--grain-opacity: var(--grain-light);
 
 	--scrim: var(--palette-black-30);
-	--on-course: var(--c-ink);
-	--course-lavender: var(--palette-course-lavender);
-	--course-peach: var(--palette-course-peach);
-	--course-sage: var(--palette-course-sage);
-	--course-sky: var(--palette-course-sky);
-	--course-rose: var(--palette-course-rose);
-	--course-butter: var(--palette-course-butter);
 }

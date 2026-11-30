@@ -42,7 +42,7 @@
 			<Card padding="none">
 				<TopBar knit={false}>
 					{#snippet leading()}<Icon icon={X} size="nav" label="Close" />{/snippet}
-					{#snippet middle()}<Chip color="lavender">Databases</Chip><PhaseLabel
+					{#snippet middle()}<Chip color="plum">Databases</Chip><PhaseLabel
 							phase="recall"
 						/>{/snippet}
 					{#snippet below()}<ProgressStrip done={8} total={20} />{/snippet}

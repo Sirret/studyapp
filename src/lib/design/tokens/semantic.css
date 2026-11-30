@@ -76,6 +76,24 @@
 	--page-max: var(--size-px-1280);
 	--sidebar-width: var(--size-px-260);
 
+	/* Book colours (DESIGN §4.1): each cover and the text on it, the same in both themes */
+	--course-oxblood: var(--c-oxblood);
+	--on-course-oxblood: var(--c-wool);
+	--course-pine: var(--c-pine);
+	--on-course-pine: var(--c-wool);
+	--course-night: var(--c-night);
+	--on-course-night: var(--c-wool);
+	--course-plum: var(--c-plum);
+	--on-course-plum: var(--c-wool);
+	--course-teal: var(--c-teal);
+	--on-course-teal: var(--c-wool);
+	--course-slate: var(--c-slate);
+	--on-course-slate: var(--c-wool);
+	--course-brass: var(--c-brass);
+	--on-course-brass: var(--c-ink);
+	--course-blush: var(--c-blush);
+	--on-course-blush: var(--c-ink);
+
 	/* Radii (DESIGN §6). --r-lg is the previous design's, until it goes unused */
 	--r-xs: var(--radius-3);
 	--r-sm: var(--radius-8);

@@ -7,7 +7,7 @@
  * @see DESIGN §3, §4 and §11
  */
 
-/** Semantic colour tokens (DESIGN §4), plus the course-name colour. */
+/** Semantic colour tokens (DESIGN §4). */
 export type ColorToken =
 	| 'bg'
 	| 'bg-deep'
@@ -36,8 +36,7 @@ export type ColorToken =
 	| 'keyterm'
 	| 'on-dark-fill'
 	| 'on-light-fill'
-	| 'glow'
-	| 'on-course';
+	| 'glow';
 
 export type ThemeName = 'light' | 'dark';
 
@@ -71,8 +70,7 @@ export const THEME_COLORS: Readonly<Record<ThemeName, Readonly<Record<ColorToken
 		keyterm: '#c79e6e',
 		'on-dark-fill': '#efe3cc',
 		'on-light-fill': '#1d2230',
-		glow: '#e0913a',
-		'on-course': '#1d2230'
+		glow: '#e0913a'
 	},
 	dark: {
 		bg: '#231c16',
@@ -102,34 +100,40 @@ export const THEME_COLORS: Readonly<Record<ThemeName, Readonly<Record<ColorToken
 		keyterm: '#8a6a45',
 		'on-dark-fill': '#efe3cc',
 		'on-light-fill': '#231c16',
-		glow: '#e3a35c',
-		'on-course': '#231c16'
+		glow: '#e3a35c'
 	}
 };
 
-/** Course colour names, in the order new courses get them (DESIGN §3.1). */
-export const COURSE_COLORS = ['lavender', 'peach', 'sage', 'sky', 'rose', 'butter'] as const;
+/** Book colour names, in the order new courses take them (DESIGN §4.1; `CourseColorSchema`). */
+export const COURSE_COLORS = [
+	'oxblood',
+	'pine',
+	'night',
+	'plum',
+	'teal',
+	'slate',
+	'brass',
+	'blush'
+] as const;
 export type CourseColor = (typeof COURSE_COLORS)[number];
 
-/** Course fills per theme, for the contrast test. */
-export const COURSE_FILLS: Readonly<Record<ThemeName, Readonly<Record<CourseColor, string>>>> = {
-	light: {
-		lavender: '#b9a9f5',
-		peach: '#f7be9b',
-		sage: '#a9d3b5',
-		sky: '#a8cbef',
-		rose: '#f2b3c2',
-		butter: '#f3dc92'
-	},
-	dark: {
-		lavender: '#8f7fe0',
-		peach: '#e59a6e',
-		sage: '#6faf83',
-		sky: '#6e9fd6',
-		rose: '#d8849a',
-		butter: '#cdb050'
-	}
+/** Each book's cover and the text on it, the same in both themes (DESIGN §4.1). */
+export const BOOK_COLORS: Readonly<Record<CourseColor, { cover: string; text: string }>> = {
+	oxblood: { cover: '#7a2621', text: '#efe3cc' },
+	pine: { cover: '#2e4a3b', text: '#efe3cc' },
+	night: { cover: '#1c2740', text: '#efe3cc' },
+	plum: { cover: '#5b3256', text: '#efe3cc' },
+	teal: { cover: '#2f5d62', text: '#efe3cc' },
+	slate: { cover: '#3e5a7a', text: '#efe3cc' },
+	brass: { cover: '#d4b26a', text: '#1d2230' },
+	blush: { cover: '#e7b3a6', text: '#1d2230' }
 };
+
+/** Light covers: on paper they take the card's ink border (DESIGN §4.1). */
+export const LIGHT_COVERS: readonly CourseColor[] = ['brass', 'blush'];
+
+/** The lamp line: the 1 px light border dark covers get in lamp-light (DESIGN §6). */
+export const LAMP_LINE = '#b8a68a';
 
 /** Text on these backgrounds must reach 4.5:1 (WCAG AA). `decor` is never text. @see DESIGN §11 */
 export const TEXT_PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [

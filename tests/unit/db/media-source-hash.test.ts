@@ -195,10 +195,10 @@ describe('Dexie version 3 over a version 2 database', () => {
 		v2.close();
 	}
 
-	it('opens at version 3 with the sourceHash index', async () => {
+	it('opens at the current version (4) with the sourceHash index', async () => {
 		opened = createDb(dbName);
 		await opened.open();
-		expect(opened.verno).toBe(3);
+		expect(opened.verno).toBe(4);
 		const indexes = opened.media.schema.indexes.map((index) => index.name);
 		expect(indexes).toContain('sourceHash');
 		expect(indexes).toContain('hash');

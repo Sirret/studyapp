@@ -53,7 +53,7 @@ export function makeCourse(overrides: Partial<Course> = {}): Course {
 		name: 'course',
 		status: 'active',
 		examFormat: 'recall',
-		color: 'sky',
+		color: 'slate',
 		...overrides
 	};
 }

@@ -25,7 +25,7 @@ const courseFields = {
 	name: 'Networks',
 	status: 'active',
 	examFormat: 'mixed',
-	color: 'sky'
+	color: 'slate'
 } as const;
 
 describe('repositories', () => {

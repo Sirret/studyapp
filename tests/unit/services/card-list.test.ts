@@ -22,7 +22,7 @@ const course: Course = {
 	name: 'Networks',
 	status: 'active',
 	examFormat: 'mixed',
-	color: 'sky'
+	color: 'slate'
 };
 
 function topic(id: string, name: string, order: number): Topic {

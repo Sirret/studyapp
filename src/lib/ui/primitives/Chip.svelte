@@ -53,37 +53,44 @@
 		white-space: nowrap;
 	}
 
-	.lavender,
-	.peach,
-	.sage,
-	.sky,
-	.rose,
-	.butter {
-		--chip-fg: var(--on-course);
+	.oxblood {
+		--chip-bg: var(--course-oxblood);
+		--chip-fg: var(--on-course-oxblood);
 	}
 
-	.lavender {
-		--chip-bg: var(--course-lavender);
+	.pine {
+		--chip-bg: var(--course-pine);
+		--chip-fg: var(--on-course-pine);
 	}
 
-	.peach {
-		--chip-bg: var(--course-peach);
+	.night {
+		--chip-bg: var(--course-night);
+		--chip-fg: var(--on-course-night);
 	}
 
-	.sage {
-		--chip-bg: var(--course-sage);
+	.plum {
+		--chip-bg: var(--course-plum);
+		--chip-fg: var(--on-course-plum);
 	}
 
-	.sky {
-		--chip-bg: var(--course-sky);
+	.teal {
+		--chip-bg: var(--course-teal);
+		--chip-fg: var(--on-course-teal);
 	}
 
-	.rose {
-		--chip-bg: var(--course-rose);
+	.slate {
+		--chip-bg: var(--course-slate);
+		--chip-fg: var(--on-course-slate);
 	}
 
-	.butter {
-		--chip-bg: var(--course-butter);
+	.brass {
+		--chip-bg: var(--course-brass);
+		--chip-fg: var(--on-course-brass);
+	}
+
+	.blush {
+		--chip-bg: var(--course-blush);
+		--chip-fg: var(--on-course-blush);
 	}
 
 	.tab {

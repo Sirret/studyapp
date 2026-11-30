@@ -71,15 +71,15 @@
 				today
 				capMinutes={60}
 				segments={[
-					{ name: 'Networks', color: 'lavender', minutes: 40 },
-					{ name: 'Databases', color: 'peach', minutes: 10 }
+					{ name: 'Networks', color: 'plum', minutes: 40 },
+					{ name: 'Databases', color: 'blush', minutes: 10 }
 				]}
 			/>
 			<DayBar
 				label="Thu 14"
 				capMinutes={30}
-				segments={[{ name: 'Databases', color: 'peach', minutes: 30 }]}
-				exams={[{ name: 'Networks', color: 'lavender' }]}
+				segments={[{ name: 'Databases', color: 'blush', minutes: 30 }]}
+				exams={[{ name: 'Networks', color: 'plum' }]}
 			/>
 			<DayBar label="Fri 15" capMinutes={0} segments={[]} />
 		</div>

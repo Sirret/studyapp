@@ -48,16 +48,16 @@
 	<GuideRow label="Card: plain, raised, with a course stripe">
 		<Card>A plain card holds one group of content.</Card>
 		<Card raised>A raised card has the printed paper shadow.</Card>
-		<Card stripe="sage">Networking — 25 min planned</Card>
+		<Card stripe="pine">Networking — 25 min planned</Card>
 	</GuideRow>
 	<GuideRow label="Chips and course tabs">
 		<Chip>Neutral</Chip>
-		<Chip color="lavender">Databases</Chip>
-		<Chip color="peach">Networking</Chip>
-		<Chip color="sky">OS</Chip>
+		<Chip color="plum">Databases</Chip>
+		<Chip color="blush">Networking</Chip>
+		<Chip color="slate">OS</Chip>
 		{#each ['Databases', 'Networking'] as name (name)}
 			<Chip
-				color={name === 'Databases' ? 'lavender' : 'peach'}
+				color={name === 'Databases' ? 'plum' : 'blush'}
 				selected={tab === name}
 				onselect={() => (tab = name)}>{name}</Chip
 			>

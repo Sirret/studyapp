@@ -61,19 +61,10 @@
 	--palette-black-30: rgb(0 0 0 / 30%);
 	--palette-black-50: rgb(0 0 0 / 50%);
 
-	/* Course colours: light fill, lamp fill (kept until the course components are rebuilt) */
-	--palette-course-lavender: #b9a9f5;
-	--palette-course-lavender-night: #8f7fe0;
-	--palette-course-peach: #f7be9b;
-	--palette-course-peach-night: #e59a6e;
-	--palette-course-sage: #a9d3b5;
-	--palette-course-sage-night: #6faf83;
-	--palette-course-sky: #a8cbef;
-	--palette-course-sky-night: #6e9fd6;
-	--palette-course-rose: #f2b3c2;
-	--palette-course-rose-night: #d8849a;
-	--palette-course-butter: #f3dc92;
-	--palette-course-butter-night: #cdb050;
+	/* Book colours not in the palette above (DESIGN §4.1) */
+	--c-plum: #5b3256;
+	--c-teal: #2f5d62;
+	--c-slate: #3e5a7a;
 
 	/* Type families (DESIGN §5): self-hosted, Latin subset */
 	--font-im-fell: 'IM Fell English', georgia, serif;

@@ -105,8 +105,17 @@ export type Placement = z.infer<typeof PlacementSchema>;
 export const ExamFormatSchema = z.enum(['recall', 'recognition', 'mixed']);
 export type ExamFormat = z.infer<typeof ExamFormatSchema>;
 
-/** @see DATA_MODEL §3.1 */
-export const CourseColorSchema = z.enum(['lavender', 'peach', 'sage', 'sky', 'rose', 'butter']);
+/** The eight book colours, in the order new courses take them. @see DATA_MODEL §3.1, DESIGN §4.1 */
+export const CourseColorSchema = z.enum([
+	'oxblood',
+	'pine',
+	'night',
+	'plum',
+	'teal',
+	'slate',
+	'brass',
+	'blush'
+]);
 export type CourseColor = z.infer<typeof CourseColorSchema>;
 
 /** Material types, for `p0` defaults. @see DATA_MODEL §4.1 */
