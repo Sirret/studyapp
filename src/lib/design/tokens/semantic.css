@@ -25,7 +25,10 @@
 	--type-wordmark-size: var(--size-18);
 	--type-wordmark-tracking: var(--tracking-10);
 	--type-body-size: var(--size-17);
-	--type-body-leading: var(--leading-150);
+	--type-body-size-desktop: var(--size-18);
+	--leading-ui: var(--leading-145);
+	--leading-reading: var(--leading-160);
+	--type-body-leading: var(--leading-ui);
 	--type-body-weight: var(--weight-400);
 	--type-strong-weight: var(--weight-600);
 	--type-answer-size: var(--size-18);
@@ -37,16 +40,18 @@
 	--type-caption-size: var(--size-13);
 	--type-caption-leading: var(--leading-130);
 	--type-caption-weight: var(--weight-400);
-	--type-label-size: var(--size-12);
+	--type-label-size: var(--size-13);
 	--type-label-size-lg: var(--size-13);
 	--type-label-weight: var(--weight-700);
-	--type-label-tracking: var(--tracking-08);
+	--type-label-tracking: var(--tracking-06);
 	--type-label-tracking-wide: var(--tracking-14);
 	--type-button-size: var(--size-18);
 	--type-button-weight: var(--weight-500);
 	--type-chip-size: var(--size-15);
-	--type-reading-size: var(--size-17);
-	--type-reading-leading: var(--leading-155);
+	--type-reading-size: var(--type-body-size);
+	--type-reading-leading: var(--leading-reading);
+	--para-gap: var(--para-08);
+	--measure-reading: var(--measure-68);
 	--type-term-size: var(--size-26);
 	--measure-min: var(--measure-45);
 	--measure-max: var(--measure-65);
@@ -61,6 +66,10 @@
 	--gap-xl: var(--space-24);
 	--gap-2xl: var(--space-32);
 	--screen-gutter: var(--space-16);
+	--grid-gap: var(--space-24);
+	--section-gap: var(--space-24);
+	--card-padding: var(--space-16);
+	--page-container: var(--size-px-1180);
 	--reader-gutter: var(--space-20);
 	--card-gap: var(--space-12);
 	--content-max: var(--size-px-560);
@@ -82,6 +91,10 @@
 	--border-width: var(--size-px-2);
 	--border-dashed: var(--size-px-1-5);
 	--shadow-raised: var(--size-px-2) var(--size-px-3) 0 var(--c-ink-20);
+	--shadow-soft: 0 var(--size-px-1) var(--size-px-2) var(--shadow-soft-color);
+	--card-border: var(--hairline) solid var(--line-strong);
+	/* Lamp-light: a 1 px light border on dark door and cover fills; none on paper (DESIGN §6) */
+	--lamp-line-border: var(--hairline) solid var(--lamp-line);
 
 	/* Control sizes (DESIGN §7, §10, §11) */
 	--touch-min: var(--size-px-44);
@@ -205,5 +218,20 @@
 		--dur-card-flip: 0ms;
 		--dur-flurry: 0ms;
 		--dur-walk: 0ms;
+	}
+}
+
+/* Wider screens (DESIGN §5, §6, §10): gutters 24 from tablet; body 18, section 32, card padding 20 from desktop */
+@media (--tablet) {
+	:root {
+		--screen-gutter: var(--space-24);
+	}
+}
+
+@media (--desktop) {
+	:root {
+		--type-body-size: var(--type-body-size-desktop);
+		--section-gap: var(--space-32);
+		--card-padding: var(--space-20);
 	}
 }

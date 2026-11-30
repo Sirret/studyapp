@@ -17,6 +17,8 @@
 	--decor: var(--l-text-faint);
 	--line: var(--l-line);
 	--line-strong: var(--l-line);
+	--shadow-soft-color: var(--l-shadow);
+	--lamp-line: var(--l-text-soft);
 	--outline: var(--l-text);
 	--btn-primary-bg: var(--l-text);
 	--btn-primary-fg: var(--l-bg);

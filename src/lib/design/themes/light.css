@@ -17,6 +17,8 @@
 	--decor: var(--c-ink-faint);
 	--line: var(--c-line);
 	--line-strong: var(--c-line-strong);
+	--shadow-soft-color: var(--c-ink-08);
+	--lamp-line: transparent;
 	--outline: var(--c-ink);
 	--btn-primary-bg: var(--c-ink);
 	--btn-primary-fg: var(--c-paper-raised);
