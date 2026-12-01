@@ -37,7 +37,7 @@
 			</dd>
 		</div>
 		<div>
-			<dt>Exam-ready or secure</dt>
+			<dt>Ready or long-term secure</dt>
 			<dd>
 				{#if figure}{@render figure(ready)}{:else}{ready}{/if}
 			</dd>

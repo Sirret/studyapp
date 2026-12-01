@@ -1,6 +1,10 @@
-<!-- Speech bubble (DESIGN §7, §9): Yuki talking, Literata italic, at most two short lines. -->
+<!--
+	Speech bubble (DESIGN §7, §9): Yuki talking, Literata italic, at most two short lines. Use it
+	through YukiSays (Yuki left, tail pointing at Yuki); `tail="none"` when Yuki is off.
+	`tail="bottom"` is the old stacked layout, removed once the screens move to YukiSays (step 2).
+-->
 <script lang="ts">
-	let { text, tail = 'left' }: { text: string; tail?: 'left' | 'bottom' } = $props();
+	let { text, tail = 'left' }: { text: string; tail?: 'left' | 'bottom' | 'none' } = $props();
 </script>
 
 <p class="bubble tail-{tail}">{text}</p>
@@ -23,7 +27,7 @@
 		font-weight: var(--type-body-weight);
 	}
 
-	.bubble::before {
+	.bubble:not(.tail-none)::before {
 		content: '';
 		position: absolute;
 		width: var(--size-px-10);

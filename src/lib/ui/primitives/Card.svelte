@@ -1,7 +1,8 @@
 <!--
-	Card (DESIGN §6, §7): raised paper with a 2 px outline and the medium radius; `raised` adds the
-	flat printed shadow. An optional course-colour stripe runs along the top. At most one motif per
-	card.
+	Card (DESIGN §6, §7): paper-raised on the paper page, a 1 px line-strong border, the one soft
+	shadow and the medium radius; padding 16 px phone, 20 px desktop (`--card-padding`). `raised`
+	swaps the soft shadow for the flat printed one (hanging tags, sticky notes). An optional book
+	colour stripe runs along the top. At most one motif and one eyebrow per card.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -33,14 +34,15 @@
 <style>
 	.card {
 		--card-bg: var(--surface);
-		--card-padding: var(--gap-lg);
+		--card-pad: var(--card-padding);
 
 		position: relative;
 		overflow: hidden;
-		padding: var(--card-padding);
-		border: var(--border-width) solid var(--outline);
+		padding: var(--card-pad);
+		border: var(--card-border);
 		border-radius: var(--r-md);
 		background: var(--card-bg);
+		box-shadow: var(--shadow-soft);
 		color: var(--text);
 	}
 
@@ -49,15 +51,15 @@
 	}
 
 	.pad-lg {
-		--card-padding: var(--gap-xl);
+		--card-pad: var(--gap-xl);
 	}
 
 	.pad-none {
-		--card-padding: 0;
+		--card-pad: 0;
 	}
 
 	.striped {
-		padding-top: calc(var(--card-padding) + var(--size-px-4));
+		padding-top: calc(var(--card-pad) + var(--size-px-4));
 	}
 
 	.striped::before {

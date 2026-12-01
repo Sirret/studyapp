@@ -61,7 +61,7 @@
 		<div class="wide"><ProgressStrip done={12} total={30} /></div>
 		<div class="wide"><ProgressStrip done={4} total={30} runner={false} /></div>
 	</GuideRow>
-	<GuideRow label="Status badges (stamp style)">
+	<GuideRow label="Status badges (sentence case, icon + words)">
 		{#each CARD_STATUSES as status (status)}<StatusBadge {status} />{/each}
 	</GuideRow>
 	<GuideRow label="Day bars (Plan)">

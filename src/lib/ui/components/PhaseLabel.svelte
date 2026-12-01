@@ -1,4 +1,7 @@
-<!-- Phase label (DESIGN §5): the current session phase as an uppercase caption. -->
+<!--
+	Phase label (DESIGN §5, §13): the current session phase as a Literata sentence-case caption
+	(13 px). The `new` phase reads "First time", never a "NEW" label.
+-->
 <script lang="ts">
 	import type { SessionPhase } from '#lib/db/schemas/session.ts';
 
@@ -6,7 +9,7 @@
 
 	const LABEL: Record<SessionPhase, string> = {
 		warmup: 'Warm-up',
-		new: 'New',
+		new: 'First time',
 		recall: 'Recall',
 		discrimination: 'Compare',
 		cleanup: 'Cleanup'
@@ -18,11 +21,9 @@
 <style>
 	.phase {
 		color: var(--text-soft);
-		font-family: var(--font-label);
-		font-size: var(--type-label-size);
+		font-family: var(--font-body);
+		font-size: var(--type-caption-size);
 		line-height: var(--type-caption-leading);
-		font-weight: var(--type-label-weight);
-		letter-spacing: var(--type-label-tracking-wide);
-		text-transform: uppercase;
+		font-weight: var(--type-caption-weight);
 	}
 </style>

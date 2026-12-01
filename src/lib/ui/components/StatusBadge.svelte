@@ -1,7 +1,7 @@
 <!--
-	Status badge (DESIGN §7 Stamp style): a Courier label with an icon and the status label, never colour alone.
-	Exam-ready, Long-term secure and One-night triage use the paw, snowflake and moon motifs; the
-	rest use Lucide. Labels follow DATA_MODEL §4.4.
+	Status badge (DESIGN §5, §7, §13): an icon and the status in Literata sentence case (13 px), never
+	colour alone. Ready, Long-term secure and One-night triage use the paw, snowflake and moon motifs;
+	the rest use Lucide. Students see the §13 words; the internal names (DATA_MODEL §4.4) stay.
 -->
 <script lang="ts">
 	import { Circle, Contrast, RefreshCw, Sparkles } from '@lucide/svelte';
@@ -15,10 +15,10 @@
 
 	const LABEL: Record<CardStatus, string> = {
 		unseen: 'Not seen yet',
-		learning: 'New — retest tomorrow',
+		learning: 'Just learned',
 		'needs-work': 'Needs work',
-		provisional: 'Provisional',
-		'exam-ready': 'Exam-ready',
+		provisional: 'Almost there',
+		'exam-ready': 'Ready',
 		secure: 'Long-term secure',
 		'one-night': 'One-night triage'
 	};
@@ -58,12 +58,10 @@
 		border-radius: var(--r-xs);
 		background: var(--surface);
 		color: var(--text);
-		font-family: var(--font-label);
-		font-size: var(--type-label-size);
+		font-family: var(--font-body);
+		font-size: var(--type-caption-size);
 		line-height: var(--type-caption-leading);
-		font-weight: var(--type-label-weight);
-		letter-spacing: var(--type-label-tracking);
-		text-transform: uppercase;
+		font-weight: var(--type-button-weight);
 		white-space: nowrap;
 	}
 

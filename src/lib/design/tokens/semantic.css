@@ -75,6 +75,7 @@
 	--content-max: var(--size-px-560);
 	--page-max: var(--size-px-1280);
 	--sidebar-width: var(--size-px-260);
+	--book-card-min: var(--size-px-300);
 
 	/* Book colours (DESIGN §4.1): each cover and the text on it, the same in both themes */
 	--course-oxblood: var(--c-oxblood);

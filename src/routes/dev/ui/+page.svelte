@@ -5,6 +5,7 @@
 	import DelightGuide from '#lib/ui/styleguide/DelightGuide.svelte';
 	import FiguresGuide from '#lib/ui/styleguide/FiguresGuide.svelte';
 	import LayoutGuide from '#lib/ui/styleguide/LayoutGuide.svelte';
+	import PageGuide from '#lib/ui/styleguide/PageGuide.svelte';
 	import PrimitivesGuide from '#lib/ui/styleguide/PrimitivesGuide.svelte';
 	import StudyFlowGuide from '#lib/ui/styleguide/StudyFlowGuide.svelte';
 	import TokensGuide from '#lib/ui/styleguide/TokensGuide.svelte';
@@ -24,4 +25,5 @@
 	<YukiGuide />
 	<DelightGuide />
 	<LayoutGuide />
+	<PageGuide />
 </main>

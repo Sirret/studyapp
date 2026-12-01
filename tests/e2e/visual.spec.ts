@@ -20,7 +20,8 @@ const SECTIONS = [
 	'figures',
 	'yuki',
 	'delight',
-	'layout'
+	'layout',
+	'page'
 ] as const;
 
 test.describe('style guide visuals', () => {
