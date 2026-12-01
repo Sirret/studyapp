@@ -27,6 +27,9 @@ const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" w
 <text x="80" y="106">Host</text><text x="200" y="106">Switch</text>
 <text x="320" y="106">Host</text><text x="200" y="46">Router</text></g></svg>`;
 
+/** The sample picture as a URL, for pieces that take a plain <img> (ZoomFrame). */
+export const GUIDE_PICTURE_URL = `data:image/svg+xml,${encodeURIComponent(PICTURE)}`;
+
 /** Gives the sample picture for any id. */
 export const GUIDE_MEDIA: MediaLoader = () =>
 	Promise.resolve(new Blob([PICTURE], { type: 'image/svg+xml' }));

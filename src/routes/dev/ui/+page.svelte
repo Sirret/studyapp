@@ -5,6 +5,7 @@
 	import DelightGuide from '#lib/ui/styleguide/DelightGuide.svelte';
 	import FiguresGuide from '#lib/ui/styleguide/FiguresGuide.svelte';
 	import LayoutGuide from '#lib/ui/styleguide/LayoutGuide.svelte';
+	import ControlsGuide from '#lib/ui/styleguide/ControlsGuide.svelte';
 	import PageGuide from '#lib/ui/styleguide/PageGuide.svelte';
 	import PrimitivesGuide from '#lib/ui/styleguide/PrimitivesGuide.svelte';
 	import StudyFlowGuide from '#lib/ui/styleguide/StudyFlowGuide.svelte';
@@ -26,4 +27,5 @@
 	<DelightGuide />
 	<LayoutGuide />
 	<PageGuide />
+	<ControlsGuide />
 </main>

@@ -267,6 +267,10 @@ export const DIAGRAM_LAYOUT_SWEEPS = 4;
 /** Space between a stack's rows, in layout units (a stack reads as one column of layers). */
 export const DIAGRAM_STACK_GAP = 8;
 
+// UX pass — ZoomFrame (DESIGN §7): zooming a picture for editing on a phone.
+/** Zoom range and one press of the zoom buttons (1 = the picture fits the frame's width). */
+export const ZOOM = { min: 1, max: 3, step: 0.5 } as const;
+
 // Dev seed — `/dev/seed`, test and dev builds only (Decisions log "Pre-review step: /dev/seed").
 /** Seed for the synthetic study history, so every seeded run is the same. */
 export const DEV_SEED_RNG_SEED = 20261124;

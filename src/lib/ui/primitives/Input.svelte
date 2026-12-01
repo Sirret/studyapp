@@ -2,9 +2,11 @@
 	Text input (DESIGN §7): paper with a 2 px outline, radius 12, 52 px, Literata 18; focus draws a
 	3 px accent ring. A first-letter hint shows the revealed letters faded and underlined before
 	the text. The label is required for screen readers; set
-	`hideLabel` when the prompt already says what to type.
+	`hideLabel` when the prompt already says what to type. `leading` and `trailing` hold an icon or
+	a small button inside the box (SearchField).
 -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
 	type Props = Omit<HTMLInputAttributes, 'value' | 'size'> & {
@@ -14,6 +16,8 @@
 		hint?: string | null;
 		size?: 'md' | 'lg';
 		ref?: HTMLInputElement | undefined;
+		leading?: Snippet;
+		trailing?: Snippet;
 	};
 
 	let {
@@ -23,6 +27,8 @@
 		hint = null,
 		size = 'md',
 		ref = $bindable(),
+		leading,
+		trailing,
 		...rest
 	}: Props = $props();
 	const id = $props.id();
@@ -31,6 +37,7 @@
 <div class="field {size}">
 	<label for={id} class:sr-only={hideLabel}>{label}</label>
 	<div class="box">
+		{#if leading}{@render leading()}{/if}
 		{#if hint}<span class="hint" aria-hidden="true">{hint}</span>{/if}
 		<input
 			{...rest}
@@ -41,6 +48,7 @@
 			autocapitalize="off"
 			spellcheck="false"
 		/>
+		{#if trailing}{@render trailing()}{/if}
 	</div>
 </div>
 
