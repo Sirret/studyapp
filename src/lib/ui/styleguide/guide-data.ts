@@ -24,6 +24,7 @@ export const SAMPLE_IMPORT_PREVIEW = {
 		{ name: 'Lecture 2: Relational Algebra', chunks: 4, notes: 15, cards: 24 }
 	],
 	noteCounts: { keyterm: 6, fact: 8, cloze: 9, compare: 2, scenario: 5 },
+	boxCounts: { placed: 0, toPlace: 0 },
 	cardCount: 42,
 	chunkCount: 7,
 	generatedChunkCount: 0,

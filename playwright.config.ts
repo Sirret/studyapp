@@ -1,6 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+/**
+ * `npm run test:e2e:base` sets E2E_BASE_PATH (e.g. /studyapp): the build is served under that
+ * sub-path, as on GitHub Pages, on its own port so a root-served preview is never reused.
+ */
+const BASE_PATH = process.env.E2E_BASE_PATH ?? '';
+const PORT = BASE_PATH ? 4174 : 4173;
 const isCi = Boolean(process.env.CI);
 // `npm run verify` (also what CI runs) sets E2E_VERIFY: one worker, so a slow machine can't fail a
 // test by load alone, and its own JSON report, so a later partial run can't overwrite its counts.
@@ -22,10 +27,19 @@ export default defineConfig({
 	reporter: [
 		['list'],
 		['html', { outputFolder: 'playwright-report', open: 'never' }],
-		['json', { outputFile: isVerify ? 'test-results/e2e-verify.json' : 'test-results/e2e.json' }]
+		[
+			'json',
+			{
+				outputFile: BASE_PATH
+					? 'test-results/e2e-base.json'
+					: isVerify
+						? 'test-results/e2e-verify.json'
+						: 'test-results/e2e.json'
+			}
+		]
 	],
 	use: {
-		baseURL: `http://localhost:${PORT}`,
+		baseURL: BASE_PATH ? `http://localhost:${PORT}${BASE_PATH}/` : `http://localhost:${PORT}`,
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure',
 		// Finalising every test's video on browser close timed out under load locally (the repo is in
@@ -45,7 +59,7 @@ export default defineConfig({
 		{ name: 'laptop', use: { ...devices['Desktop Chrome'] }, grep: /@both/ }
 	],
 	webServer: {
-		command: `npm run preview -- --port ${PORT} --strictPort`,
+		command: `npm run preview -- --port ${PORT} --strictPort${BASE_PATH ? ` --base ${BASE_PATH}` : ''}`,
 		port: PORT,
 		reuseExistingServer: !isCi
 	}

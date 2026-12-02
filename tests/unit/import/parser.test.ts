@@ -141,7 +141,12 @@ describe('parseImport', () => {
 			]);
 			const { document, errors } = parseImport('@occlusion a.png\nDisk\nbox: CPU');
 			expect(errors).toEqual([
-				{ line: 2, message: 'Under @occlusion, write only "box: <label>" lines.' }
+				{
+					line: 2,
+					// Decisions log "Import: box positions": the message names the new line forms too.
+					message:
+						'Under @occlusion, write only "box: <label>", "box: <label> @ x y w h" or "hide: all | one" lines.'
+				}
 			]);
 			expect(document.blocks[0]).toMatchObject({ kind: 'occlusion', labels: ['CPU'] });
 		});

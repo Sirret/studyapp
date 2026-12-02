@@ -6,10 +6,18 @@ import type { Course } from '#lib/db/schemas/course.ts';
 import type { CourseId } from '#lib/db/schemas/common.ts';
 export { buildPrompt, GIVING_LABELS, IMAGES_TIP, PDF_TIP } from '#lib/import/prompt-v2.ts';
 export type { Giving, Intake } from '#lib/import/prompt-v2.ts';
+export type { BuiltinCourseView } from './builtin-courses.ts';
 export { buildFixPrompt } from '#lib/import/fix-prompt.ts';
 import { db, logger } from './app.ts';
 import { recentFirst } from './course-order.ts';
 import { ImportService } from './import-service.ts';
+import { BUILTIN_COURSES, builtinImageUrl } from '#lib/content/builtin/index.ts';
+import {
+	addBuiltinCourses as addBuiltins,
+	builtinCourseViews,
+	type BuiltinCourseView,
+	type BuiltinDeps
+} from './builtin-courses.ts';
 import { seedSampleCourse } from './sample-course.ts';
 import { StorageGuard } from './storage-guard.ts';
 import { WebImageEncoder } from './web-image-encoder.ts';
@@ -64,6 +72,47 @@ export function addSampleCourse(): Promise<CourseId | null> {
 		}
 	})();
 	return adding;
+}
+
+/** Fetches a bundled image (served under the base path, precached for offline use). */
+async function loadBuiltinImage(name: string): Promise<Blob> {
+	const url = builtinImageUrl(name);
+	if (!url) throw new Error(`No bundled image ${name}`);
+	const response = await fetch(url);
+	if (!response.ok) throw new Error(`${name}: ${response.status}`);
+	return response.blob();
+}
+
+const builtinDeps: BuiltinDeps = {
+	kv,
+	courses: store.courses,
+	importer: importService,
+	loadImage: loadBuiltinImage
+};
+
+/** The built-in courses, each marked "Added" when it is already on the shelf. */
+export function builtinCourseList(): Promise<BuiltinCourseView[]> {
+	return builtinCourseViews(builtinDeps, BUILTIN_COURSES);
+}
+
+let addingBuiltins: Promise<CourseId[]> | null = null;
+
+/**
+ * "Add my courses": adds the picked built-in courses through the real import pipeline. A second
+ * tap while it runs gets the same promise. A failure is logged and rethrown for the sheet to show.
+ *
+ * @see builtin-courses.ts
+ */
+export function addBuiltinCourses(ids: readonly string[]): Promise<CourseId[]> {
+	addingBuiltins ??= addBuiltins(builtinDeps, BUILTIN_COURSES, ids)
+		.catch((error: unknown) => {
+			logger.error('builtin', 'built-in courses not added', { error: String(error) });
+			throw error;
+		})
+		.finally(() => {
+			addingBuiltins = null;
+		});
+	return addingBuiltins;
 }
 
 /** The import screen's course list, most recently used first. */

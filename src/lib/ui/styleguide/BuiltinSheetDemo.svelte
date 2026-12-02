@@ -1,0 +1,35 @@
+<!--
+	Style guide demo of "Add my courses" (BuiltinCoursesSheet): one course already added, two ticked.
+	Its own open state, so the light and the lamp-light pane each open their own sheet.
+-->
+<script lang="ts">
+	import type { BuiltinCourseView } from '#lib/services/builtin-courses.ts';
+	import BuiltinCoursesSheet from '../home/BuiltinCoursesSheet.svelte';
+	import Button from '../primitives/Button.svelte';
+
+	const COURSES: BuiltinCourseView[] = [
+		{
+			id: 'infosec',
+			title: 'Information Security',
+			description: 'Information Security and Ethical Hacking · 7 topics',
+			added: true
+		},
+		{
+			id: 'datacoms',
+			title: 'Data Communications',
+			description: 'Data Communication and Computer Networks · 5 topics',
+			added: false
+		},
+		{
+			id: 'database2',
+			title: 'Database Systems II',
+			description: 'Indexes, B+ trees, queries, normalization, transactions · 7 topics',
+			added: false
+		}
+	];
+
+	let open = $state(false);
+</script>
+
+<Button variant="secondary" onclick={() => (open = true)}>Add my courses</Button>
+<BuiltinCoursesSheet bind:open courses={COURSES} adding={false} onadd={() => (open = false)} />

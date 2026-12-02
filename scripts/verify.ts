@@ -16,7 +16,8 @@ const STEPS = [
 	'test',
 	'build:test',
 	'bundle-check',
-	'test:e2e:built'
+	'test:e2e:built',
+	'test:e2e:base'
 ];
 
 /** Playwright reads E2E_VERIFY: one worker and its own report, `test-results/e2e-verify.json`. */

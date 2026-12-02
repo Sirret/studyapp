@@ -31,8 +31,9 @@ function resolveContent(
 			type: 'occlusion',
 			payload: {
 				mediaId: requireMedia(mediaIds, content.file),
-				boxes: [],
-				...(content.unplaced?.length ? { unplaced: content.unplaced } : {})
+				boxes: content.boxes ?? [],
+				...(content.unplaced?.length ? { unplaced: content.unplaced } : {}),
+				...(content.hide ? { hide: content.hide } : {})
 			}
 		};
 	}

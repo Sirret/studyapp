@@ -132,7 +132,7 @@
 			{#snippet action()}<PawLoader />{/snippet}
 		</EmptyState>
 	{:else if plan.courses.length === 0}
-		<Welcome {adding} onsample={trySample} />
+		<Welcome {adding} onsample={trySample} onadded={() => void refresh()} />
 	{:else}
 		<Hero
 			title="Welcome back."

@@ -42,6 +42,23 @@ export function countNoteTypes(plan: ImportPlan): Partial<Record<NoteType, numbe
 	return counts;
 }
 
+/** Image boxes in the plan: placed by the import, or labels still to place. */
+export interface BoxCounts {
+	placed: number;
+	toPlace: number;
+}
+
+/** How many image boxes the plan places, and how many labels wait for the editor. */
+export function countBoxes(plan: ImportPlan): BoxCounts {
+	const counts: BoxCounts = { placed: 0, toPlace: 0 };
+	for (const { content } of plan.topics.flatMap((topic) => topic.notes)) {
+		if (content.type !== 'occlusion') continue;
+		counts.placed += content.boxes?.length ?? 0;
+		counts.toPlace += content.unplaced?.length ?? 0;
+	}
+	return counts;
+}
+
 /** The notes and sections marked `[CHECK]`, with their first line of text, in line order. */
 export function checkedItems(plan: ImportPlan, text: string): CheckedItem[] {
 	const sourceLines = splitLines(text);

@@ -21,6 +21,7 @@ import { addsRecords, ImportBatchDrafter } from './import-batch.ts';
 import { saveErrorMessage, type StorageGuard } from './storage-guard.ts';
 import {
 	checkedItems,
+	countBoxes,
 	countNoteTypes,
 	flagGaps,
 	imageIdentity,
@@ -28,6 +29,7 @@ import {
 	sha256Hex,
 	summarize,
 	topicPreview,
+	type BoxCounts,
 	type CheckedItem,
 	type LabelsToPlace
 } from './import-preview-parts.ts';
@@ -58,7 +60,7 @@ export interface PreparedImage {
 	blob: Blob;
 }
 
-export type { ChangedDiagram, EncodedImage, LabelsToPlace };
+export type { BoxCounts, ChangedDiagram, EncodedImage, LabelsToPlace };
 
 /** Decodes and re-encodes images. The browser version lives in `web-image-encoder.ts`. */
 export interface ImageEncoder {
@@ -82,6 +84,8 @@ export interface ImportPreview {
 	errors: ImportError[];
 	topics: TopicPreview[];
 	noteCounts: Partial<Record<NoteType, number>>;
+	/** Image boxes the import places, and labels left to place in the editor. */
+	boxCounts: BoxCounts;
 	cardCount: number;
 	chunkCount: number;
 	generatedChunkCount: number;
@@ -210,6 +214,7 @@ export class ImportService {
 			errors: [...parsed.errors, ...built.errors].sort((a, b) => a.line - b.line),
 			topics: plan.topics.map((topic) => topicPreview(topic, matchTopic(existing, topic))),
 			noteCounts: countNoteTypes(plan),
+			boxCounts: countBoxes(plan),
 			cardCount: plan.topics.flatMap((topic) => topic.notes).flatMap((note) => note.cards).length,
 			chunkCount: plan.topics.flatMap((topic) => topic.chunks).length,
 			generatedChunkCount: plan.topics

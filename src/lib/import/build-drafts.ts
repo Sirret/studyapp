@@ -92,6 +92,26 @@ function draftsPerLine(block: Extract<NoteBlock, { entries: unknown }>): Draft[]
 	}
 }
 
+/**
+ * An `@occlusion` block: placed boxes get IDs (as if drawn in the editor), plain labels wait in
+ * `unplaced`. Keys are left out when empty, so older imports plan exactly as before.
+ *
+ * @see Decisions log "Import: box positions"
+ */
+function occlusionContent(
+	block: Extract<NoteBlock, { kind: 'occlusion' }>,
+	newId: () => string
+): PlannedContent {
+	const boxes = (block.boxes ?? []).map((box) => ({ id: newId(), ...box }));
+	return {
+		type: 'occlusion',
+		file: block.file,
+		...(block.labels.length > 0 ? { unplaced: block.labels } : {}),
+		...(boxes.length > 0 ? { boxes } : {}),
+		...(block.hide ? { hide: block.hide } : {})
+	};
+}
+
 /** Blocks that make one note in all. */
 function singleContent(
 	block: Exclude<NoteBlock, { entries: unknown }>,
@@ -105,9 +125,7 @@ function singleContent(
 		case 'compare':
 			return { type: 'compare', payload: { items: block.items, rows: block.rows } };
 		case 'occlusion':
-			return block.labels.length > 0
-				? { type: 'occlusion', file: block.file, unplaced: block.labels }
-				: { type: 'occlusion', file: block.file };
+			return occlusionContent(block, newId);
 		case 'diagramStack':
 		case 'diagramFlow':
 			return diagramContent(block, newId);

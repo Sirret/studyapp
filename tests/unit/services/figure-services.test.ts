@@ -296,16 +296,23 @@ describe('DiagramService', () => {
 	});
 });
 
-describe('CardListService.editorHref', () => {
-	it('links image and diagram notes to their editors, and nothing else', async () => {
-		const image = await noteOf('occlusion');
-		const flow = await noteOf('diagram', 'Query processing');
-		const href = (note: Note) =>
-			env.cardList.editorHref({ courseId: note.courseId, noteId: note.id, type: note.type });
-		expect(href(image)).toBe(`/course/${env.courseId}/image/${image.id}`);
-		expect(href(flow)).toBe(`/course/${env.courseId}/diagram/${flow.id}`);
-		expect(
-			env.cardList.editorHref({ courseId: env.courseId, noteId: image.id, type: 'keyterm' })
-		).toBeNull();
+describe('CardListService.editorRoute', () => {
+	it('gives image and diagram notes their editor route IDs, so the page adds the base path', () => {
+		expect(env.cardList.editorRoute('occlusion')).toBe('/course/[courseId]/image/[noteId]');
+		expect(env.cardList.editorRoute('diagram')).toBe('/course/[courseId]/diagram/[noteId]');
+	});
+
+	it('gives every other note type no editor', () => {
+		for (const type of [
+			'keyterm',
+			'fact',
+			'cloze',
+			'sequence',
+			'compare',
+			'scenario',
+			'example'
+		] as const) {
+			expect(env.cardList.editorRoute(type)).toBeNull();
+		}
 	});
 });

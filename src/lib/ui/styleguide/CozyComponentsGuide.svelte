@@ -17,6 +17,7 @@
 	import ReadinessMeter from '../components/ReadinessMeter.svelte';
 	import Stamp from '../components/Stamp.svelte';
 	import TrapAside from '../components/TrapAside.svelte';
+	import BuiltinSheetDemo from './BuiltinSheetDemo.svelte';
 	import GuideRow from './GuideRow.svelte';
 	import GuideSection from './GuideSection.svelte';
 
@@ -124,6 +125,9 @@
 			<ChecklistRow title="Web security" state="done" meta="imported" label="Imported" />
 			<ChecklistRow title="Digital forensics" state="todo" meta="to come" label="To come" />
 		</div>
+	</GuideRow>
+	<GuideRow label="Add my courses sheet (built-in courses: ticked, unticked, Added)">
+		<BuiltinSheetDemo />
 	</GuideRow>
 </GuideSection>
 

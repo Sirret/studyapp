@@ -1,6 +1,12 @@
 import type { Chunk } from '#lib/db/schemas/course.ts';
 import type { Priority } from '#lib/db/schemas/common.ts';
-import { generateCards, type CardSpec, type NoteContent } from '#lib/engine/cardgen.ts';
+import {
+	generateCards,
+	occlusionBoxCards,
+	type CardSpec,
+	type NoteContent,
+	type OcclusionBox
+} from '#lib/engine/cardgen.ts';
 import type { Block, ImportDocument, ImportError } from './ast.ts';
 import { toDrafts, type NoteBlock } from './build-drafts.ts';
 import { mapEntries } from './map-entries.ts';
@@ -22,11 +28,18 @@ import { imageKey } from './zip.ts';
 
 /**
  * A note's content before its image exists in `media`: occlusion names the file instead, with
- * the labels of its `box:` lines (no boxes and no cards until they are placed).
+ * the labels of its `box:` lines (no cards until they are placed) and any boxes the import placed.
  */
 export type PlannedContent =
 	| Exclude<NoteContent, { type: 'occlusion' }>
-	| { type: 'occlusion'; file: string; unplaced?: string[] };
+	| {
+			type: 'occlusion';
+			file: string;
+			unplaced?: string[];
+			/** Boxes from `box: <label> @ x y w h` lines (Decisions log "Import: box positions"). */
+			boxes?: OcclusionBox[];
+			hide?: 'one' | 'all';
+	  };
 
 /** A section (chunk) about to be written. @see DATA_MODEL §3.3 */
 export interface PlannedChunk extends Pick<
@@ -139,7 +152,10 @@ function addNotes(state: BuildState, block: NoteBlock, blocks: Block[], index: n
 			...(isAdded ? { isGenerated: true } : {}),
 			priority: state.priority,
 			tags,
-			cards: draft.content.type === 'occlusion' ? [] : generateCards(draft.content).result
+			cards:
+				draft.content.type === 'occlusion'
+					? occlusionBoxCards(draft.content.boxes ?? [])
+					: generateCards(draft.content).result
 		});
 	}
 }

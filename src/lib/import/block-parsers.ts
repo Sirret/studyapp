@@ -2,6 +2,7 @@ import { CLOZE_SPAN, clozeAnswers } from '#lib/engine/cardgen.ts';
 import { BlockSchema, type Block, type ImportError, type PairEntry } from './ast.ts';
 import { parseCompare } from './compare-parser.ts';
 import { parseDiagram } from './diagram-parser.ts';
+import { parseOcclusion } from './occlusion-parser.ts';
 import type { DirectiveToken, TextToken } from './lexer.ts';
 
 /** A directive with the text lines under it. */
@@ -193,41 +194,6 @@ const parseExample: BlockParser = (raw) => {
 		name: raw.argument,
 		steps
 	});
-};
-
-const BOX_LINE = /^box:\s*(.*)$/;
-
-/**
- * `@occlusion <file>`, with optional `box: <label>` lines: labels seen in the picture, placed by
- * the student in the editor. Another line under it is an error; the block is still kept.
- *
- * @see BUILD_PLAN §4.1, §7.1; Decisions log "Phase 6 step 6"
- */
-const parseOcclusion: BlockParser = (raw) => {
-	const errors: ImportError[] = [];
-	const labels: string[] = [];
-	for (const { line, text } of raw.lines) {
-		const label = BOX_LINE.exec(text)?.[1]?.trim();
-		if (label) {
-			if (!labels.includes(label)) labels.push(label);
-		} else {
-			errors.push({ line, message: 'Under @occlusion, write only "box: <label>" lines.' });
-		}
-	}
-	if (raw.argument === '') {
-		return { errors: [{ line: raw.line, message: '@occlusion needs a file name.' }, ...errors] };
-	}
-	return finishBlock(
-		raw,
-		{
-			kind: 'occlusion',
-			line: raw.line,
-			isChecked: isBlockChecked(raw),
-			file: raw.argument,
-			labels
-		},
-		errors
-	);
 };
 
 const parseCoverage: BlockParser = (raw) => {

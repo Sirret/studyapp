@@ -54,8 +54,14 @@
 		(Object.keys(NOTE_LABELS) as NoteType[])
 			.filter((type) => preview.noteCounts[type])
 			.map((type) => countOf(preview.noteCounts[type] ?? 0, NOTE_LABELS[type]))
+			.concat(preview.noteCounts.occlusion ? [boxLine(preview.boxCounts)] : [])
 			.join(' · ')
 	);
+
+	/** "4 boxes placed, 0 to place" (Decisions log "Import: box positions"). */
+	function boxLine({ placed, toPlace }: ImportPreview['boxCounts']): string {
+		return `${countOf(placed, 'box placed', 'boxes placed')}, ${toPlace} to place`;
+	}
 	const hasDetails = $derived(
 		preview.plan.coverage.length > 0 ||
 			preview.unusedImages.length > 0 ||

@@ -1,0 +1,818 @@
+@map Information Security and Ethical Hacking
+@bigpicture
+Security protects assets by keeping confidentiality, integrity and availability, through the cycle prevent, detect, respond, recover (foundations).
+Secure design builds those controls in from the start with least privilege, layers and safe defaults (design).
+Threats and malware show how attackers exploit weaknesses (threats); web security applies the defenses to websites (web).
+Scanning finds weaknesses before attackers do (scanning), forensics shows what happened afterwards (forensics), and governance sets the policies that direct it all (governance).
+@habit
+Which CIA goal is at stake: confidentiality, integrity or availability?
+Is it an asset, a threat, a vulnerability or a risk?
+Which control stage is it: prevent, detect, respond or recover?
+Is the action authorized and inside the agreed scope?
+@topic foundations Security Foundations and Network Defenses | from: Lecture I, Lecture V
+What network security is and the CIA triad
+Assets, threats, vulnerabilities and risk
+Authentication, authorization and accounting
+Firewalls, IDS, IPS and monitoring
+Encryption and secure communication
+Segmentation, least privilege and defense in depth
+The control cycle and good practice
+@topic design Principles of Secure Design | from: Lecture II
+Security by design and least privilege
+Defense in depth, secure by default and attack surface
+Fail-safe defaults, separation of duties and trust boundaries
+Resilience, data handling and simplicity
+Added by the chatbot (check these)
+@topic threats Threats, Attacks and Malware | from: Lecture III, Lecture X
+Threats versus attacks
+Social engineering and credential attacks
+DoS/DDoS, network attacks and web attacks
+Insider threats and the attack lifecycle
+What malware is and its eight types
+Ransomware, spyware, rootkits and botnets
+How malware gets in, signs and impact
+Preventing and responding to malware
+@topic web Web Security | from: Lecture VI
+Web security, its four parts and common threats
+HTTPS, TLS and access control
+Secure application practices, cookies and sessions
+WAF, architecture, testing and best practices
+Added by the chatbot (check these)
+@topic scanning Scanning Networks | from: Lecture VII
+What scanning is and its five types
+Host discovery, ports and services
+Workflow, tools and reading results
+Risks, limits and defensive use
+Added by the chatbot (check these)
+@topic forensics Digital Forensics | from: Lecture IV
+What forensics is and the six evidence types
+The forensic process and preserving evidence
+Artifacts and network evidence
+Mobile and cloud, chain of custody and reporting
+@topic governance Security Policy and Governance | from: Lecture VIII
+What a security policy is and the four document types
+Governance framework, roles and risk management
+Key policies and the policy lifecycle
+Compliance, awareness and good governance
+@links
+design -> foundations : least privilege and defense in depth build on the basic controls
+threats -> foundations : threats exploit vulnerabilities and break the CIA goals
+threats -> design : least privilege and layers limit what insiders and malware can reach
+web -> foundations : web apps reuse the access chain, encryption and the control cycle
+web -> threats : SQL injection, XSS, CSRF and DoS are attacks from the threats topic
+scanning -> threats : scanning is what attackers do in reconnaissance, used here defensively
+forensics -> threats : forensics investigates incidents such as malware infections
+governance -> foundations : policy is the process part of people, process and technology
+governance -> design : separation of duties and risk-based decisions appear in both
+@cheat Ordered processes in the course
+| | steps in order | number of steps |
+| Control cycle | prevent, detect, respond, recover | 4 |
+| Network incident response | monitor, detect, analyze, contain, recover | 5 |
+| Attack lifecycle | reconnaissance, initial access, execution, persistence, impact | 5 |
+| Malware response | detect, contain, investigate, eradicate, recover | 5 |
+| Forensic process | identify, acquire, preserve, examine, analyze, report | 6 |
+| Chain of custody | collect, seal/store, transfer, examine, report | 5 |
+| Scanning workflow | define scope, discover hosts, scan ports, identify services, validate findings, report | 6 |
+| Policy lifecycle | develop, approve, communicate, implement, review | 5 |
+| Risk management | identify assets, assess risk, treat risk, monitor | 4 |
+@missing
+none
+
+@topic foundations Security Foundations and Network Defenses | from: Lecture I, Lecture V
+@summary
+Network security protects users, devices, data and services.
+Its three goals are confidentiality, integrity and availability (the CIA triad).
+Threats exploit vulnerabilities and create risk; controls reduce that risk.
+Core controls are AAA, firewalls, IDS/IPS, encryption, segmentation and least privilege.
+Security is a cycle: prevent, detect, respond, recover, built from people, process and technology.
+@section What network security is and the CIA triad
+@priority high
+@read
+Network security is the combination of policies, technologies, controls and practices used to protect network resources: users, devices, data and services. It covers devices, communication links, applications, identities, data and services, and it is a continuous process rather than a product you install once.
+
+Every control serves three goals, the CIA triad. Confidentiality means only authorized people or systems can access information, preventing unauthorized disclosure. Integrity means information stays accurate and complete and is protected from unauthorized change or destruction. Availability means authorized users can reach systems and data when they need them.
+
+A fourth objective sits next to the triad: authorization, which controls who and what can access network resources.
+
+When you meet any attack or control, ask which goal it protects or breaks. A data leak breaks confidentiality, tampering breaks integrity, and an outage breaks availability.
+@tip
+C-I-A = Secret, Unchanged, Up.
+@fact
+The three goals of the CIA triad :: *confidentiality*, *integrity*, *availability*
+@scenario
+A stranger reads customer records they were never allowed to see :: confidentiality
+A file is changed by someone who had no approval :: integrity
+A website cannot be reached because it is flooded with requests :: availability
+@section Assets, threats, vulnerabilities and risk
+@priority high
+@read
+Security thinking starts from four terms. An asset is something valuable that should be protected, such as data, devices, services or identities. A threat is a potential cause of harm or unwanted impact. A vulnerability is a weakness that may be exploited. Risk is the potential impact of a threat exploiting a vulnerability.
+
+So the chain is: asset plus threat plus vulnerability gives risk, and security controls exist to reduce that risk. How high a risk is (low, medium or high) depends on two things: likelihood and impact.
+
+Once a risk is known, there are four ways to treat it: avoid it, reduce or mitigate it, transfer or share it, or accept it.
+
+Common threats include malware, phishing, DoS/DDoS, unauthorized access, credential attacks, network attacks and insider misuse. Each one is covered in the threats topic.
+@tip
+Threat = what could hurt you. Vulnerability = the weak spot. Risk = what you could lose.
+@fact
+Risk in security :: the potential *impact* of a *threat* exploiting a *vulnerability*
+Four risk treatment options :: *avoid*, *reduce/mitigate*, *transfer/share*, *accept*
+@cloze
+The level of a risk depends on {{likelihood}} and {{impact}}.
+@scenario
+A server runs unpatched software that could be exploited :: vulnerability
+Customer data that the company must protect :: asset
+@section Authentication, authorization and accounting
+@priority high
+@read
+Access is controlled by a short chain called AAA. Authentication verifies who a user, device or service claims to be, using a password, certificate, biometrics or MFA. Authorization decides what that authenticated identity is allowed to do, using roles, permissions and policies. Accounting (or auditing) records activity in logs, audit trails and alerts, for monitoring, investigation and compliance.
+
+The same chain is often drawn with an identify step at the front and audit at the end: identify, authenticate, authorize, audit. The order matters: you cannot decide what someone may do before you know who they are.
+
+Example: a student logs in (authentication), can reach only the systems they are permitted to use (authorization), and their activity is logged (accounting).
+
+Account security adds MFA, a strong password policy, account lockout controls, and access reviews with logging.
+@tip
+Who are you? What may you do? What did you do?
+@fact
+AAA in network security :: *authentication*, *authorization*, *accounting*
+Four ways to authenticate :: *password*, *certificate*, *biometrics*, *MFA*
+@scenario
+The access step that checks who you are, and always comes first :: authentication
+The access step that decides what you may do, after you log in :: authorization
+@sequence Access control chain
+Identify
+Authenticate
+Authorize
+Audit
+@scenario
+After logging in, a user is checked for permission to open the payroll report :: authorization
+@section Firewalls, IDS, IPS and monitoring
+@priority normal
+@read
+A firewall controls network traffic according to a security policy. It sits between an untrusted network and the internal network, and it filters traffic, enforces policy, separates trust zones and logs relevant events. Rules match on source, destination, port, protocol or application, and firewalls are commonly placed at the perimeter, in the data center or on a host.
+
+There are four common forms: packet filtering, stateful inspection, proxy or application firewalls, and next-generation firewalls. Good practice is default-deny where appropriate, limiting unnecessary ports and services, reviewing rules, and monitoring and testing changes.
+
+A firewall alone is not enough. An IDS (intrusion detection system) monitors activity and raises alerts; it detects but does not block, and its alerts need investigation. An IPS (intrusion prevention system) can actively block malicious traffic; it usually sits inline and must be tuned so it does not block legitimate traffic. A SIEM correlates security events and gives central visibility, supporting the SOC team's investigation and response.
+@fact
+A firewall's job :: *controls traffic* according to a *security policy*
+Firewall rule match criteria :: *source*, *destination*, *port*, *protocol*, *application*
+Four common forms of firewall :: *packet filtering*, *stateful inspection*, *proxy/application*, *next-generation*
+@scenario
+A system that detects suspicious activity and raises alerts, but does not block :: IDS
+A system that sits inline with traffic and can block malicious activity :: IPS
+@section Encryption and secure communication
+@priority normal
+@read
+Encryption uses an algorithm and a key to turn readable plaintext into ciphertext, which is hard to understand without the right key. It protects information while it is stored (at rest) or sent (in transit).
+
+There are two kinds. Symmetric encryption uses the same secret key to encrypt and decrypt. Asymmetric encryption uses a public/private key pair and supports secure key exchange and digital signatures.
+
+In transit, protection comes from HTTPS/TLS, VPN tunnels, secure administration protocols and encrypted wireless links. Cryptography aims at four goals: confidentiality, integrity, authentication and secure key management.
+
+Operational practice: use current secure protocols, protect keys and certificates, disable obsolete protocols, and monitor certificate expiry.
+@tip
+Symmetric = one shared key. Asymmetric = a key pair.
+@scenario
+Encryption that uses one shared secret key to encrypt and decrypt :: symmetric
+Encryption with a public/private key pair that supports digital signatures :: asymmetric
+@fact
+Four cryptographic goals :: *confidentiality*, *integrity*, *authentication*, *secure key management*
+Four ways to protect data in transit :: *HTTPS/TLS*, *VPN tunnels*, *secure administration protocols*, *encrypted wireless links*
+@cloze
+Encryption turns readable plaintext into {{ciphertext}} using an algorithm and a {{key}}.
+@section Segmentation, least privilege and defense in depth
+@priority normal
+@read
+Segmentation splits a network into separate zones, for example users, servers, guests and management, with a policy or firewall controlling the traffic between them. Its purposes are to reduce the attack surface, separate trust levels, limit lateral movement and control sensitive systems. Examples are guest versus corporate Wi-Fi, user versus server VLANs, management networks and a DMZ for public services. It is built with VLANs, ACLs, firewalls and microsegmentation.
+
+Least privilege gives users and systems only the access they need for their tasks. Together with segmentation it means a compromise in one area is less likely to spread.
+
+Defense in depth uses multiple complementary controls so no single mechanism carries all the weight: Internet, firewall, segmentation, endpoint, data. Controls fall into three families: network controls (firewalls, ACLs, IDS/IPS, secure remote access), identity controls (MFA, least privilege, role-based access, privileged access management) and data and endpoint controls (encryption, secure configuration, endpoint protection, backups).
+@fact
+Four reasons to segment a network :: *reduce attack surface*, *separate trust levels*, *limit lateral movement*, *control sensitive systems*
+Four controls used for segmentation :: *VLANs*, *ACLs*, *firewalls*, *microsegmentation*
+Least privilege :: giving users and systems *only the access needed* for their *tasks*
+@scenario
+Public web servers are placed in their own zone, separate from the internal network :: DMZ
+@section The control cycle and good practice
+@priority high
+@read
+All security controls fit four stages. Prevent: firewalls, access control, patching, secure configuration, MFA. Detect: IDS/IPS, logging, monitoring, endpoint alerts. Respond: containment, isolation, incident response, communication. Recover: backups, restoration, continuity, lessons learned. Controls reduce the likelihood or impact of incidents.
+
+Network incident response runs in five steps: monitor, detect, analyze, contain, recover. Investigating means validating the alert, correlating events, identifying affected assets and preserving evidence; responding means isolating, blocking malicious traffic and resetting credentials.
+
+Effective security combines people (awareness and safe behavior), process (policies and response plans) and technology (controls and monitoring), and it is a shared responsibility. Six best practices: inventory (know your assets), harden (disable unneeded services, patch), least privilege, MFA, segment, and monitor (central logs, anomaly detection).
+@tip
+PDRR = Prevent, Detect, Respond, Recover.
+@sequence Control cycle
+Prevent
+Detect
+Respond
+Recover
+@sequence Network incident response
+Monitor
+Detect
+Analyze
+Contain
+Recover
+@fact
+Three things effective security combines :: *people*, *process*, *technology*
+Six network security best practices :: *inventory*, *harden*, *least privilege*, *MFA*, *segment*, *monitor*
+@scenario
+Restoring systems from backup after an attack :: recover
+Isolating an affected system so an incident cannot spread :: contain
+
+@topic design Principles of Secure Design | from: Lecture II
+@summary
+Secure design builds security in from the beginning instead of adding it afterwards.
+Core principles: least privilege, defense in depth, secure by default, fail-safe defaults, a small attack surface and separation of duties.
+Systems are designed for incidents, protect data through its whole life, and stay simple and usable.
+@section Security by design and least privilege
+@priority high
+@read
+Security by design means considering threats, trust boundaries, data protection and recovery before anything is built. It runs in three stages: requirements (identify assets, users, trust boundaries and security objectives), design (choose the architecture and controls that reduce exposure), and build and test (validate controls, monitor weaknesses and improve). Security requirements are defined alongside functional and performance requirements, because early decisions prevent vulnerabilities that are expensive to fix later.
+
+Least privilege gives each user, process and device only the access its role requires. It limits access by role, task, time and resource. With too much access, one compromised account can reach many systems; with least privilege it has few paths to sensitive assets. The goal is to minimise the damage from mistakes or compromised identities.
+
+Examples: admin rights only when needed, and application service accounts with limited permissions. It is implemented with RBAC, ABAC, privileged access management and periodic access reviews.
+@sequence Security by design stages
+Requirements
+Design
+Build & Test
+@fact
+Least privilege limits access by :: *role*, *task*, *time*, *resource*
+Ways to implement least privilege :: *RBAC*, *ABAC*, *privileged access management*, *periodic access reviews*
+@cloze
+The goal of least privilege is to minimise the {{damage}} from mistakes or compromised identities.
+@section Defense in depth, secure by default and attack surface
+@priority normal
+@read
+Defense in depth means no single control is the only line of defense. Independent layers each add a barrier, so one failed control does not expose everything. The five layers are perimeter or edge, network segmentation, host or endpoint, application, and data or identity.
+
+Secure by default means the safest practical configuration is the starting point: minimal services, limited permissions and secure protocols. Unused services, ports, accounts and features are disabled, and anything extra or risky needs deliberate opt-in. Important security configuration changes are recorded so they can be audited. Users should not need deep security knowledge to get a safe baseline.
+
+Minimizing the attack surface follows one rule: fewer exposed components mean fewer chances to exploit. Reduce four things: services, interfaces, dependencies and exposure. In practice: disable unnecessary services and ports, limit management interfaces and remote access, keep libraries and firmware controlled, and never expose internal systems directly to untrusted networks.
+@tip
+Layers = an onion. Defaults = start locked. Surface = fewer doors.
+@fact
+Five layers of defense in depth :: *perimeter/edge*, *network segmentation*, *host/endpoint*, *application*, *data/identity*
+Four things to reduce to minimize the attack surface :: *services*, *interfaces*, *dependencies*, *exposure*
+@scenario
+A new product ships with minimal services and limited permissions, and extras need explicit opt-in :: secure by default
+@section Fail-safe defaults, separation of duties and trust boundaries
+@priority high
+@read
+Fail-safe defaults (also called fail secure) decide what happens when something goes wrong: on an error, the system denies or restricts access until the problem is fixed. The unsafe opposite grants access or bypasses protection on error. For example, if authentication is unavailable, sensitive resources must not automatically become public. Recovery means alert, log, restore service and investigate. Failure paths must be tested, not only normal operation, and availability needs may require carefully designed fallbacks.
+
+Secure by default is about the starting state; fail-safe is about behavior on an error.
+
+Separation of duties means no single person or process controls all critical steps where splitting them reduces fraud or misuse: a requester, a separate approver and an administrator. Trust boundaries mark where untrusted data enters, where privileges change and where sensitive resources begin. Access that crosses a trust boundary must be checked by policy.
+@scenario
+The principle about the starting state: begin with the safest configuration :: secure by default
+The principle about errors: deny or restrict access when something fails :: fail-safe defaults
+@sequence Failure recovery actions
+Alert
+Log
+Restore service
+Investigate
+@scenario
+When the login service fails, the system denies access instead of letting everyone in :: fail-safe defaults
+One person requests a payment and a different person approves it :: separation of duties
+@cloze
+Trust boundaries show where {{untrusted}} data enters and where {{privileges}} change.
+@section Resilience, data handling and simplicity
+@priority normal
+@read
+Systems are designed for incidents with a resilience cycle: detect (monitoring, logs, alerts), contain (isolate affected systems), recover (restore a trusted state) and learn (review and improve controls). This needs protected, tested backups of important data and configurations, and knowing the critical services and recovery priorities before an incident.
+
+Data is protected through its whole lifecycle: collect only what is needed, use it with limited access and purpose, store it encrypted and protected, share it only with authorization and secure transfer, and dispose of it by deleting or destroying it safely. Useful design questions: what data is sensitive, who needs it, where does it travel, how long is it kept, and what happens after a compromise?
+
+Good secure design is simple (fewer unnecessary components), usable (users can follow secure workflows, so the safe action is easy) and maintainable (controls stay effective over time). Secure coding means validating input, handling errors safely, protecting secrets and avoiding hard-coded credentials.
+@sequence Resilience cycle
+Detect
+Contain
+Recover
+Learn
+@sequence Data lifecycle
+Collect
+Use
+Store
+Share
+Dispose
+@fact
+Three qualities of good secure design :: *simple*, *usable*, *maintainable*
+@section Added by the chatbot (check these)
+@priority normal
+@read
+[ADDED] The slides name these access-control methods without explaining them. RBAC (role-based access control) gives access according to a person's job role. ABAC (attribute-based access control) decides using attributes of the user, the resource and the situation, such as time or location. Privileged access management tightly controls and records administrator-level accounts. A periodic access review checks that people still need the access they have. The attack surface is the total set of points where an attacker could try to get in.
+@fact
+RBAC compared with ABAC :: access by *job role* versus access by *attributes* [ADDED]
+Privileged access management :: tightly controls and records *administrator-level accounts* [ADDED]
+@link foundations
+Which principle gives each user only the access needed for the task, in both secure design and network best practice? :: least privilege
+
+@topic threats Threats, Attacks and Malware | from: Lecture III, Lecture X
+@summary
+A threat is a possible cause of harm; an attack is an actual attempt to exploit a weakness.
+Attack families: social engineering, credential attacks, DoS/DDoS, network attacks, web attacks and insiders.
+Attacks move through five stages, from reconnaissance to impact.
+Malware has eight major types, gets in through seven routes, and is handled by prevention plus detect, contain, investigate, eradicate, recover.
+@section Threats versus attacks
+@priority high
+@read
+Threats reach the network and produce impact; the three headline threats are malware, phishing and DoS/DDoS.
+
+Six terms fit together. A threat is a potential cause of harm, such as malware, an insider or a natural event. A vulnerability is a weakness in software, configuration, process or human behavior. An attack is an attempt to exploit a vulnerability to achieve an objective. An asset is what must be protected: data, devices, services and identities. Impact is the loss: of confidentiality, integrity, availability, money or trust. Risk is the potential for a threat to exploit a vulnerability and cause harm.
+
+The key difference: a threat is a possibility, while an attack is something actually being done.
+@tip
+Threat = could happen. Attack = is happening.
+@scenario
+A potential source of harm, something that could happen :: threat
+An actual attempt to exploit a weakness, something happening :: attack
+@fact
+In security, an attack :: an attempt to *exploit a vulnerability* to achieve an *objective*
+Impact of an attack :: loss of *confidentiality*, *integrity*, *availability*, *money* or *trust*
+@scenario
+A weakness in how staff handle passwords :: vulnerability
+@section Social engineering and credential attacks
+@priority high
+@read
+Social engineering attacks people rather than technology. Phishing uses deceptive messages, websites or requests to trick people into revealing information or taking an unsafe action. The chain is: a deceptive message ("Urgent: verify your account now"), then a user action (click a link, reveal a credential, open an attachment), then the impact (credential theft, malware, unauthorized access). Spear phishing targets a particular person or organization with tailored content. Pretexting uses a made-up scenario or identity to obtain information or access. Defenses: awareness, verifying unusual requests, MFA, email filtering and reporting.
+
+Weak or stolen credentials give a direct path in. Brute force repeatedly tries many possible passwords. Credential stuffing uses stolen username/password pairs from other breaches. Password spraying tries a few common passwords across many accounts. Credential theft obtains passwords through phishing, malware or exposed secrets. Defenses: strong unique passwords, MFA, rate limiting, account lockout policies and monitoring.
+@tip
+Spraying = few passwords, many accounts. Stuffing = stolen pairs reused.
+@sequence Phishing chain
+Deceptive message
+User action
+Potential impact
+@fact
+Four password and credential attacks :: *brute force*, *credential stuffing*, *password spraying*, *credential theft*
+Five defenses against credential attacks :: *strong unique passwords*, *MFA*, *rate limiting*, *account lockout policies*, *monitoring*
+@scenario
+Trying a few common passwords against many accounts :: password spraying
+Reusing stolen username/password pairs from other breaches :: credential stuffing
+An attacker invents a fake identity as an IT technician to get a password :: pretexting
+A phishing email written specifically for one company's finance manager :: spear phishing
+@section DoS/DDoS, network attacks and web attacks
+@priority normal
+@read
+A denial-of-service attack aims to reduce or prevent the availability of a service. It comes from one source (DoS) or many distributed sources (DDoS), sending large volumes of traffic or resource-heavy requests that consume capacity. Users see slow responses, dropped connections or an unavailable service. Detect it with traffic baselines, alerts and anomaly detection; defend with rate limiting, filtering, redundancy, capacity planning, distributed architecture and tested response plans.
+
+Network attacks target communication, routing, protocols and exposed services. Man-in-the-middle places the attacker between two parties to watch or change traffic. Spoofing pretends to be another device, user, address or service. Scanning probes systems for hosts, ports, services or weaknesses. Session attacks steal, predict or abuse logged-in sessions.
+
+Web and application attacks: SQL injection (malicious input changes a database query), cross-site scripting or XSS (untrusted script runs in another user's browser), broken access control (a user reaches data or functions beyond their authorization) and insecure file upload (dangerous files are accepted). Defenses: input validation, parameterized queries, output encoding, authorization checks and secure file handling.
+@fact
+Four network-based attacks :: *man-in-the-middle*, *spoofing*, *scanning*, *session attacks*
+Four web and application attacks :: *SQL injection*, *XSS*, *broken access control*, *insecure file upload*
+Five defenses against web and application attacks :: *input validation*, *parameterized queries*, *output encoding*, *authorization checks*, *secure file handling*
+@scenario
+Traffic from many sources floods a service until users cannot reach it :: DDoS
+An attacker sits between two parties and alters their traffic :: man-in-the-middle
+Malicious input changes the meaning of a database query :: SQL injection
+@section Insider threats and the attack lifecycle
+@priority high
+@read
+Risk also comes from authorized users, contractors and compromised internal accounts. A malicious insider intentionally misuses legitimate access. A negligent insider accidentally exposes data or weakens security. A compromised account lets an attacker operate through a legitimate identity. The counters are least privilege (limit unnecessary access), separation of duties (reduce concentration of sensitive privileges) and logging (monitor important actions and anomalies).
+
+Many attacks follow five stages, from discovery to impact. Reconnaissance gathers information about the target. Initial access gains an entry point. Execution runs malicious activity. Persistence maintains access. Impact steals, alters, disrupts or destroys. Because attacks are a sequence, defenders place preventive, detective and response controls at several stages instead of relying on one control.
+
+To reduce the risk of attacks, combine all four stages of the control cycle with technology, processes and user behavior, and keep monitoring and improving.
+@tip
+Lifecycle: Recon, In, Run, Stay, Hurt.
+@sequence Attack lifecycle
+Reconnaissance
+Initial access
+Execution
+Persistence
+Impact
+@fact
+Three kinds of insider threat :: *malicious insider*, *negligent insider*, *compromised account*
+Three counters to insider threats :: *least privilege*, *logging*, *separation of duties*
+@scenario
+An employee accidentally emails a customer list to the wrong person :: negligent insider
+An attacker gathers information about a target before attacking :: reconnaissance
+@section What malware is and its eight types
+@priority high
+@read
+Malware is software or firmware intentionally designed or inserted to perform unauthorized actions that harm confidentiality, integrity or availability, and it can also give attackers access and control. It can steal information, disrupt operations, provide unauthorized access or enable extortion.
+
+There are eight major types: virus, worm, trojan, ransomware, spyware, rootkit, botnet and adware. Types overlap, and real campaigns often combine several.
+
+The classic three differ in how they spread. A virus attaches to or modifies legitimate files and replicates when the infected host file is run. A worm spreads by itself across systems and networks, without needing a host file. A trojan is disguised as, or hidden in, something that looks legitimate.
+@tip
+Virus needs a host, worm walks alone, trojan tricks you.
+@fact
+The eight major types of malware :: *virus*, *worm*, *trojan*, *ransomware*, *spyware*, *rootkit*, *botnet*, *adware*
+@scenario
+Malware that attaches to files and spreads when the host file runs :: virus
+Malware that spreads by itself across networks with no host file :: worm
+Malware disguised as something legitimate :: trojan
+@cloze
+Besides confidentiality, integrity and availability, malware threatens {{access}} and control.
+@section Ransomware, spyware, rootkits and botnets
+@priority normal
+@read
+Ransomware denies access to data or systems, usually by encrypting them, and demands payment. Its chain is initial access, compromise, data theft, encryption and extortion. In double extortion the attackers also steal data and threaten to publish it. Disruption can last well beyond the encryption, through investigation and recovery. Defensive priorities: resilient backups, patching, MFA, endpoint protection and tested recovery plans.
+
+Three more types have one-word roles. Spyware observes and steals: it monitors activity and collects credentials or user behavior. A rootkit hides and persists: it keeps privileged access and conceals malicious activity from security controls. A botnet coordinates: it is a collection of compromised devices controlled together for attacks. Defend with endpoint protection, monitoring, access controls and network visibility.
+@tip
+Spy watches, Root hides, Bot obeys.
+@sequence Ransomware chain
+Initial access
+Compromise
+Data theft
+Encryption
+Extortion
+@fact
+Double extortion in ransomware :: stealing data and *threatening to publish it* as well as *encrypting* it
+@scenario
+Malware that quietly records keystrokes and sends passwords to the attacker :: spyware
+Malware that hides itself and keeps privileged access :: rootkit
+Thousands of infected devices controlled together for one attack :: botnet
+@section How malware gets in, signs and impact
+@priority normal
+@read
+Malware gets in through seven routes: phishing or social engineering, malicious attachments, compromised websites, unpatched software, stolen credentials, removable media, and device or network compromise.
+
+Signs of infection show up in four places. Endpoint: slowdowns, crashes, pop-ups, unknown applications, processes or browser extensions. Identity: unknown accounts or unusual authentication activity. Network: unusual connections or data transfers. Data: unexpected encrypted files, ransom notes, inaccessible data, or security tools being disabled.
+
+The impact is operational and security impact together: data loss or theft, service disruption, financial loss, privacy breach, reputational damage and recovery costs.
+
+Each route points to a defense: patching closes unpatched software, MFA protects against stolen credentials, and training answers phishing.
+@fact
+Seven ways malware gets in :: *phishing/social engineering*, *malicious attachments*, *compromised websites*, *unpatched software*, *stolen credentials*, *removable media*, *device/network compromise*
+Four places to look for signs of malware :: *endpoint*, *identity*, *network*, *data*
+Six impacts of malware :: *data loss/theft*, *service disruption*, *financial loss*, *privacy breach*, *reputational damage*, *recovery costs*
+@section Preventing and responding to malware
+@priority high
+@read
+Prevention has five parts. Patch: keep operating systems, applications and security tools updated. MFA: strong identity controls, especially for email, remote access and privileged accounts. Protect: endpoint protection or EDR, application controls and network monitoring. Train: help users recognize phishing and suspicious files or links. Backup: tested, offline or otherwise resilient backups of critical data.
+
+Detection and response follow five steps. Detect: watch endpoint, identity and network signs. Contain: isolate affected systems to stop the spread. Investigate: preserve evidence and find affected accounts, systems and data. Eradicate: remove the malware, close the entry path and fix the vulnerabilities. Recover: restore trusted systems and data, then watch for recurrence.
+
+Compare it with network incident response (monitor, detect, analyze, contain, recover): malware response has investigate and eradicate in the middle.
+@tip
+Prevention: Patch, MFA, Protect, Train, Backup.
+@fact
+Five parts of malware prevention :: *patch*, *MFA*, *protect*, *train*, *backup*
+@sequence Malware response
+Detect
+Contain
+Investigate
+Eradicate
+Recover
+@scenario
+An infected laptop is disconnected from the network to stop malware spreading :: contain
+Removing the malware and closing the way it got in :: eradicate
+@link foundations
+Which CIA goal does a DoS/DDoS attack mainly break? :: availability
+@link design
+Which design principle limits how much a malicious insider can reach? :: least privilege
+
+@topic web Web Security | from: Lecture VI
+@summary
+Web security protects websites, web apps, APIs, servers, browsers and their data.
+A web system has four parts and faces six common threats.
+Protection comes from HTTPS/TLS, the access chain, secure coding, cookie and session controls, a WAF and layered architecture.
+Testing, monitoring and best practices keep it secure: assess, protect, detect, respond, recover.
+@section Web security, its four parts and common threats
+@priority high
+@read
+Web security protects websites, web applications, APIs, servers, browsers and the data they process. It must handle both technical weaknesses and human behavior, and its goals are confidentiality, integrity, availability, authentication and accountability.
+
+A web system has four parts, each needing protection: the browser or client (the user's device and browser), the web or API server (application logic and APIs), the database (stored application data), and identity and monitoring (authentication, logs and alerts).
+
+Six common web threats: phishing (fake messages or sites steal credentials), malware, SQL injection (untrusted input alters database queries), XSS (injected script runs in a user's browser), CSRF (a user is tricked into sending an unwanted request) and DoS/DDoS (services overwhelmed with traffic).
+
+Key difference: in XSS the attacker's script runs in the victim's browser; in CSRF the victim's own browser sends a request they did not mean to send.
+@fact
+Four parts of a web system :: *browser/client*, *web/API server*, *database*, *identity and monitoring*
+Six common web threats :: *phishing*, *malware*, *SQL injection*, *XSS*, *CSRF*, *DoS/DDoS*
+@scenario
+Injected script runs in the victim's browser :: XSS
+The victim's browser is tricked into sending a request they didn't mean :: CSRF
+@section HTTPS, TLS and access control
+@priority high
+@read
+HTTPS uses TLS to provide encryption and server authentication. The browser first completes a TLS handshake with the web server, and after that the traffic is encrypted HTTPS. Certificates bind a website's identity to a public key. Use current TLS versions and avoid obsolete protocols and ciphers.
+
+Exam trap: TLS protects data in transit between browser and server, but it does not make the application itself secure. An HTTPS site can still have SQL injection.
+
+Web apps use the same access chain: identify, authenticate, authorize, audit. Authentication uses passwords, passkeys, biometrics, tokens and MFA to verify identity. Authorization uses roles and permissions that follow least privilege and deny unnecessary access. Audit logs important security events and reviews them for unusual activity. In short: verify identity, then restrict what each identity can do.
+@fact
+What HTTPS uses TLS for :: *encryption* and *server authentication*
+@cloze
+In HTTPS, the browser and server first complete a {{TLS handshake}}, after which traffic is {{encrypted}}.
+Certificates bind a website's identity to a {{public key}}.
+@scenario
+A site uses HTTPS but an attacker still changes its database through a search box :: SQL injection
+@section Secure application practices, cookies and sessions
+@priority normal
+@read
+Six secure web application practices: validate, sanitize or encode, authenticate, authorize, log and patch. In detail: validate input on the server, using allowlists where practical; use parameterized queries to reduce injection; encode output to reduce XSS; use secure session management, strong cookie settings and timeouts; store passwords with modern password-hashing algorithms, never reversible encryption; and keep frameworks, libraries and server components patched.
+
+Cookies and sessions keep a user logged in between requests, so protecting them protects the user's identity. Five controls: secure cookies (the Secure and HttpOnly attributes plus a suitable SameSite policy), session protection (unpredictable session IDs, expiry, secure handling), browser controls (security headers, careful cross-origin rules), content security policy (restricts where scripts and other content may load from) and CSRF protection (anti-CSRF tokens wherever cookie-based login is used).
+@fact
+Six secure web application practices :: *validate*, *sanitize/encode*, *authenticate*, *authorize*, *log*, *patch*
+Five cookie, session and browser controls :: *secure cookies*, *session protection*, *browser controls*, *content security policy*, *CSRF protection*
+Three cookie attributes :: *Secure*, *HttpOnly*, *SameSite*
+@cloze
+Passwords should be stored with {{password hashing}}, not reversible encryption.
+@scenario
+A browser rule that limits which sources a page may load scripts from :: content security policy
+@section WAF, architecture, testing and best practices
+@priority normal
+@read
+A web application firewall (WAF) sits between the Internet and the web app and database as an extra filtering layer. It has three jobs: traffic inspection (examining HTTP/HTTPS requests and responses against rules), blocking (suspicious patterns such as known injection attempts) and visibility (logs and security signals for monitoring).
+
+Defense in depth across the web stack is a path: users and browsers, then a CDN with DDoS protection, then a WAF or reverse proxy, then the application or API, then the database or storage, with logs, SIEM and monitoring watching the whole path.
+
+Security testing has four parts: code review (static analysis finds insecure code before deployment), vulnerability scans, penetration tests (authorized simulated attacks) and monitoring and response. Testing is repeated as apps and threats change.
+
+Six best practices: HTTPS everywhere, enable MFA, least privilege, patch regularly, back up critical data, and prepare an incident plan. Security is continuous: assess, protect, detect, respond, recover.
+@tip
+Request path: User, CDN, WAF, App, Data, and logs watch all of it.
+@fact
+Three jobs of a WAF :: *traffic inspection*, *blocking*, *visibility*
+Four parts of web security testing :: *code review*, *vulnerability scan*, *penetration test*, *monitor and respond*
+Six web security best practices :: *HTTPS everywhere*, *MFA*, *least privilege*, *patch regularly*, *back up critical data*, *incident plan*
+@sequence Web security architecture path
+Users/browsers
+CDN/DDoS protection
+WAF/reverse proxy
+Application/API
+Database/storage
+@section Added by the chatbot (check these)
+@priority normal
+@read
+[ADDED] A CDN (content delivery network) spreads content across many servers close to users, which also helps absorb floods of traffic. A reverse proxy stands in front of the web servers and forwards requests to them, so the servers are not exposed directly. A vulnerability scan is an automated check for known weaknesses, while a penetration test is a person carrying out an authorized, simulated attack to see what can really be exploited.
+@fact
+A CDN in web security :: spreads content across *many servers* and helps *absorb traffic floods* [ADDED]
+Penetration test compared with a vulnerability scan :: an *authorized simulated attack*, not just an *automated check* [ADDED]
+@link foundations
+In a web app, which step of the access chain decides what a logged-in user may do? :: authorize
+@link threats
+Which attack does a CDN with DDoS protection defend against? :: DoS/DDoS
+
+@topic scanning Scanning Networks | from: Lecture VII
+@summary
+Network scanning examines a network to find reachable hosts and exposed services.
+It has five types and a six-step workflow inside an authorized scope.
+Results must be verified and put in context before reporting.
+Scanning has risks and limits, and defensively it is repeated to confirm fixes.
+@section What scanning is and its five types
+@priority normal
+@read
+Network scanning examines a network or range of host addresses to identify reachable systems and exposed services. Its aims are to identify, measure, assess and improve. It supports asset discovery, vulnerability assessment, troubleshooting and defensive monitoring, and it may look at hosts, ports, services, protocols and sometimes operating-system details.
+
+The results are live hosts, open ports and running services.
+
+There are five types: host discovery (which devices are reachable), port scanning (which ports are open), service detection (what runs behind a port), OS detection (which operating system a host runs) and vulnerability scanning (known weaknesses).
+
+The most important rule: all scanning must be done within an authorized scope. Scanning without permission is unauthorized.
+@fact
+The five types of network scanning :: *host discovery*, *port scanning*, *service detection*, *OS detection*, *vulnerability scanning*
+The four aims of network scanning :: *identify*, *measure*, *assess*, *improve*
+@cloze
+All network scanning must be performed within an {{authorized scope}}.
+@section Host discovery, ports and services
+@priority high
+@read
+Host discovery finds which IP addresses or devices appear reachable, using ICMP checks, ARP discovery on local networks, or carefully scoped TCP/UDP probes. The results become the active asset list for the rest of the assessment. Firewalls, filtering and powered-off machines can cause false negatives.
+
+Port scanning looks at the ports of a host. Ports identify logical endpoints used by network applications, and each port is observed as open, closed or filtered. Common examples: TCP 22 (SSH), 25 (SMTP), 53 (DNS), 80 (HTTP) and 443 (HTTPS).
+
+Exam trap: a port number alone does not prove which application or version is running. That takes service detection, which identifies the service behind an open port (for example port 443, HTTPS, a web server, its version and configuration). Version information helps vulnerability management and inventory, but banners can be incomplete, misleading or deliberately hidden.
+@fact
+Three states of a scanned port :: *open*, *closed*, *filtered*
+Three host discovery methods :: *ICMP checks*, *ARP discovery*, *TCP/UDP probes*
+@cloze
+Port 22 is {{SSH}}, port 25 is {{SMTP}}, port 53 is {{DNS}}, port 80 is {{HTTP}} and port 443 is {{HTTPS}}.
+@scenario
+A scan shows port 443 open, and the tester checks which web server and version answer :: service detection
+@section Workflow, tools and reading results
+@priority high
+@read
+A scan follows six steps in order: define scope, discover hosts, scan ports, identify services, validate findings and report. All of it happens inside the authorized testing boundary, which is why defining the scope comes first.
+
+Four common tools: Nmap (host discovery, port scanning and service detection), Masscan (very high-speed port scanning, needing careful scope and rate control), Netcat (basic TCP/UDP connectivity testing) and vulnerability scanners (discovery plus checks for known weaknesses). Choose the tool for the goal and avoid unnecessary network load.
+
+Reading results is its own process: observed, verified, contextualized, reported. Separate confirmed observations from assumptions, verify unexpected open ports with authorized follow-up checks, compare results with the asset inventory, prioritize by exposure, business importance and validated risk, and document time, scope, tool settings and evidence so the scan can be reproduced. A scan result is a starting point for judgment, not the final answer.
+@tip
+Scope first, report last.
+@sequence Scanning workflow
+Define scope
+Discover hosts
+Scan ports
+Identify services
+Validate findings
+Report
+@fact
+Four common scanning tools :: *Nmap*, *Masscan*, *Netcat*, *vulnerability scanner*
+@sequence Interpreting scan results
+Observed
+Verified
+Contextualized
+Reported
+@scenario
+A tool built for very high-speed port scanning of large ranges :: Masscan
+@section Risks, limits and defensive use
+@priority normal
+@read
+Scanning has five risks and limits: network load, false positives and negatives, firewall filtering, service disruption, and detection by security controls. To reduce harm, use safe rates, maintenance windows and explicit authorization.
+
+Used defensively, scanning is a repeating habit: discover, reduce exposure, monitor, remediate and re-scan to confirm the fixes. In practice: keep an accurate inventory of authorized hosts and services, disable services that are not needed, use segmentation and firewall rules to reduce exposure, check that security baselines match the real configuration, and connect scanning to vulnerability management, monitoring and incident response.
+
+Two links to earlier topics: an aggressive scan that disrupts a service harms availability, and scanning looks exactly like an attacker's reconnaissance, which is why explicit authorization is required.
+@fact
+Five risks and limits of scanning :: *network load*, *false positives/negatives*, *firewall filtering*, *service disruption*, *detection by security controls*
+Three safe scanning practices :: *safe rates*, *maintenance windows*, *explicit authorization*
+@sequence Defensive use of scanning
+Discover
+Reduce exposure
+Monitor
+Remediate
+Re-scan
+@scenario
+A tester scans a company network without the owner's permission; which safe practice is missing? :: explicit authorization
+@section Added by the chatbot (check these)
+@priority normal
+@read
+[ADDED] A false positive is a problem the scan reports that is not real; a false negative is a real problem the scan misses. ICMP is the protocol behind ping, and ARP maps IP addresses to MAC addresses on a local network, which is why ARP discovery only works locally.
+@fact
+A false positive in scanning :: a reported problem that is *not real* [ADDED]
+A false negative in scanning :: a real problem that the scan *misses* [ADDED]
+@link foundations
+Which CIA goal is harmed when an aggressive scan disrupts a service? :: availability
+@link threats
+Which attack lifecycle stage does network scanning resemble? :: reconnaissance
+
+@topic forensics Digital Forensics | from: Lecture IV
+@summary
+Digital forensics collects, preserves, examines and presents digital evidence.
+Evidence comes in six types and is handled through a six-step process.
+Integrity is protected by imaging, write protection, hashing, documentation and secure storage, and the chain of custody records every handoff.
+Analysis separates findings from inferences and ends in an objective report.
+@section What forensics is and the six evidence types
+@priority normal
+@read
+Digital forensics is a disciplined process for handling digital evidence: collecting, preserving, examining and presenting it. It examines data from computers, mobile devices, networks, cloud services and other systems. The goal is to find out what happened, when, how, and what evidence supports the findings. Forensic work must be repeatable, documented and fit the legal or organizational context. Its three themes are evidence, integrity and analysis.
+
+Evidence comes in six types. Computer: files, operating-system artifacts, logs and user activity. Mobile: calls, messages, apps, photos, location data. Network: packets, flow records, firewall and authentication logs. Cloud: service logs, account activity, cloud storage and audit records. Memory: running processes, network connections and other volatile data. Removable media: USB drives, external disks and memory cards.
+
+Volatile evidence, such as memory, disappears when a device is shut down, so it is captured early.
+@fact
+Digital forensics :: *collecting*, *preserving*, *examining* and *presenting* digital evidence
+The six types of digital evidence :: *computer*, *mobile*, *network*, *cloud*, *memory*, *removable media*
+@cloze
+Memory evidence such as running processes is {{volatile}} and is lost when the device is shut down.
+@section The forensic process and preserving evidence
+@priority high
+@read
+The forensic process has six steps. Identify: find the relevant devices, accounts, data and potential evidence. Acquire: collect the data in ways that minimize changes to the source. Preserve: protect integrity, document every action and protect the evidence from unauthorized access. Examine and analyze: extract artifacts, correlate events and interpret findings. Report: document methods, observations, limitations and conclusions clearly.
+
+The original evidence must be protected from unnecessary change. Five things do that. A forensic image is a bit-for-bit or otherwise suitable copy, so analysts work on the copy. Write protection reduces the chance of modifying the source media. Hash verification uses cryptographic hashes to prove the collected data has not changed. Documentation records who collected the evidence, when, where and how. Secure storage restricts access and protects against loss or tampering.
+@tip
+Preserve first, then analyze.
+@sequence Digital forensic process
+Identify
+Acquire
+Preserve
+Examine
+Analyze
+Report
+@fact
+Five elements of evidence acquisition and preservation :: *forensic image*, *write protection*, *hash verification*, *documentation*, *secure storage*
+@scenario
+Comparing a hash value before and after copying to prove the copy is unchanged :: hash verification
+Analysts work on an exact copy so the original drive stays untouched :: forensic image
+@section Artifacts and network evidence
+@priority normal
+@read
+Small traces help rebuild what users and systems did. Four kinds of artifact: files (content plus metadata such as timestamps, ownership and attributes), logs (system and application events), browser artifacts (history, downloads, cookies and cached content) and timestamps (timeline evidence). Deleted files may leave recoverable remnants, and operating systems keep event logs, configuration data, caches and recent-file records.
+
+Timestamps need care, because time zones, clock settings and application behavior can change them.
+
+Network forensics uses network traffic, logs, correlation and a timeline to rebuild communications. Evidence includes packet captures, flow records, firewall logs, DNS logs and authentication records. Investigators correlate several sources instead of trusting one log entry. When traffic is encrypted and its content is hidden, metadata and endpoint evidence become especially important.
+@fact
+Four kinds of file system artifacts :: *files*, *logs*, *browser*, *timestamps*
+Four elements of network forensics :: *network traffic*, *logs*, *correlation*, *timeline*
+@cloze
+Timestamps must be read carefully because {{time zones}}, clock settings and application behavior can affect them.
+When traffic is {{encrypted}}, metadata and {{endpoint}} evidence matter more.
+@section Mobile and cloud, chain of custody and reporting
+@priority normal
+@read
+Mobile and cloud investigations bring five issues: mobile devices (messages, app data, media, configuration), cloud services (audit logs, account activity, storage records), synchronization (copies of data exist across devices and services), remote evidence (authorized access to provider-held records may be needed) and legal context (collection must follow the law, policy and authorization).
+
+The chain of custody tracks evidence as it moves: collect, seal or store, transfer, examine, report. Record the evidence's identity, the collector, date and time, location and acquisition method; document every transfer or access; keep it in secure storage; use hashes; and keep notes detailed enough for another qualified person to reproduce the work.
+
+Analysis and reporting use five ideas: timeline analysis, artifact correlation, finding versus inference (a finding is directly observed, an inference is concluded from findings), limitations (missing data and uncertainty) and an objective report. Six best practices: preserve originals, document everything, verify integrity, minimize alteration, corroborate findings and respect authorization.
+@sequence Chain of custody
+Collect
+Seal/Store
+Transfer
+Examine
+Report
+@fact
+Five issues in mobile and cloud forensics :: *mobile devices*, *cloud services*, *synchronization*, *remote evidence*, *legal context*
+Six digital forensics best practices :: *preserve originals*, *document everything*, *verify integrity*, *minimize alteration*, *corroborate findings*, *respect authorization*
+@scenario
+In forensics, something directly observed in the evidence :: finding
+In forensics, a conclusion drawn from findings :: inference
+@link foundations
+Which CIA goal does hash verification protect for evidence? :: integrity
+@link threats
+Which malware response step does forensic analysis support most? :: investigate
+
+@topic governance Security Policy and Governance | from: Lecture VIII
+@summary
+Governance directs how an organization protects information, systems and technology.
+A security policy states purpose, scope and responsibility, and works with standards, procedures and guidelines.
+Leadership, risk management, policy, controls and assurance form the framework.
+Policies have a lifecycle, are made real through awareness and enforcement, and are checked by compliance, audit and metrics.
+@section What a security policy is and the four document types
+@priority high
+@read
+Security governance is how an organization directs the protection of its information, systems and technology. It sets direction, oversight and accountability, and aligns security with the organization's priorities.
+
+A security policy is a formal statement of security requirements and expected behavior. It sets rules for protecting information, systems, users and technology, and defines responsibilities, acceptable behavior, access requirements and the consequences of violations. Policies must be clear, practical, approved by the right authority and communicated to users. Every policy states three things: its purpose (what must be protected and how), its scope (which systems, users, locations and information it covers) and responsibility (the owners and accountable roles).
+
+Four document types serve different purposes. A policy is high-level mandatory direction: what is required? A standard is a specific mandatory requirement: what minimum level is required? A procedure gives step-by-step instructions: how is it done? A guideline is recommended practice: what is advisable? Only guidelines are optional.
+@tip
+Policy = what. Standard = how much. Procedure = how. Guideline = advice.
+@fact
+The three parts of a security policy :: *purpose*, *scope*, *responsibility*
+The four document types around policy :: *policy*, *standards*, *procedures*, *guidelines*
+@scenario
+The document type that answers: what is required? :: policy
+The document type that answers: what minimum level is required? :: standard
+The document type that answers: how is it done? :: procedure
+The only optional document type, answering: what is advisable? :: guideline
+A document that says passwords must be at least 12 characters with MFA :: standard
+Step-by-step instructions for setting up MFA on a new account :: procedure
+@section Governance framework, roles and risk management
+@priority high
+@read
+The governance framework has five parts. Leadership sets priorities, accountability and resources. Risk management identifies threats, vulnerabilities, impacts and treatment options. Security policy turns the organization's expectations into security requirements. Controls put those requirements in place through people, processes and technology. Assurance checks whether the security measures work as intended.
+
+Six roles share responsibility. The board or leadership sets direction, approves the risk appetite and provides oversight. Security leadership coordinates strategy, policy and risk activities. IT and network teams implement and operate technical controls. Users and staff follow policies and report concerns. Risk and compliance assess requirements and monitor compliance. Internal audit provides independent assurance and review.
+
+Risk management is a four-step flow: identify assets, assess risk (threats, vulnerabilities, likelihood, impact), treat risk (mitigate, transfer, avoid or accept) and monitor changes. Significant decisions are documented with accountable owners.
+@fact
+Five parts of the security governance framework :: *leadership*, *risk management*, *security policy*, *controls*, *assurance*
+Six governance roles :: *board/leadership*, *security leadership*, *IT/network teams*, *users/staff*, *risk/compliance*, *internal audit*
+@sequence Risk management flow
+Identify assets
+Assess risk
+Treat risk
+Monitor
+@scenario
+The group that provides independent assurance and review of security :: internal audit
+@section Key policies and the policy lifecycle
+@priority normal
+@read
+Organizations keep a set of policies rather than one document. Six key policies: acceptable use (rules for using the organization's devices, networks and services), access control (accounts, authentication and authorization), data protection (classification, handling, storage and sharing of information), incident response (reporting, escalation, containment and recovery responsibilities), business continuity (availability, resilience, backup and recovery expectations) and third-party security (requirements for suppliers and service providers).
+
+Policies are living documents with a five-step lifecycle. Develop: identify the business need, risks, scope and requirements. Approve: get authorization from the right governance authority. Communicate: make the policy accessible and explain responsibilities. Implement: support it with standards, procedures and technical controls. Review: update it when risks, technology, laws or needs change.
+@tip
+Lifecycle: Develop, Approve, Communicate, Implement, Review = DACIR.
+@fact
+Six key security policies :: *acceptable use*, *access control*, *data protection*, *incident response*, *business continuity*, *third-party security*
+@sequence Policy lifecycle
+Develop
+Approve
+Communicate
+Implement
+Review
+@scenario
+The policy that sets security requirements for suppliers and service providers :: third-party security
+The policy that covers classifying and sharing information :: data protection
+@section Compliance, awareness and good governance
+@priority normal
+@read
+Governance needs evidence that requirements are followed. Compliance checks whether required policies, laws, regulations or contracts are being met. An audit independently examines controls, evidence and processes. Assurance is the confidence that security controls work effectively. Metrics track measures such as patching, incidents, access reviews and training, and continuous improvement uses findings and incidents to strengthen policies.
+
+A policy only works when people understand and follow it. Awareness and enforcement run in four steps: educate (role-appropriate training), communicate (keep requirements visible and explain why, not only what), enforce (apply rules consistently and fairly, with clear reporting channels) and improve (learn from incidents and audits).
+
+Six good governance practices: clear accountability (every decision has an owner), risk-based decisions, documented policies, separation of duties, regular review, and evidence and metrics. Governance is continuous: direct, assess, implement, monitor, improve.
+@fact
+Five ideas in compliance, audit and assurance :: *compliance*, *audit*, *assurance*, *metrics*, *continuous improvement*
+Six good security governance practices :: *clear accountability*, *risk-based decisions*, *documented policies*, *separation of duties*, *regular review*, *evidence and metrics*
+@cloze
+{{Compliance}} checks whether rules are met, an {{audit}} independently examines evidence, and {{assurance}} is confidence that controls work.
+@sequence Awareness and enforcement
+Educate
+Communicate
+Enforce
+Improve
+@link foundations
+In people, process and technology, which part do policies belong to? :: process
+@link design
+Which design principle also appears among good governance practices? :: separation of duties
+@end

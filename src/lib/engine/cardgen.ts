@@ -17,6 +17,27 @@ export interface CardSpec {
 	path: ExerciseKind[];
 }
 
+/** One box on an image note. */
+export type OcclusionBox = ContentOf<'occlusion'>['payload']['boxes'][number];
+
+/**
+ * One card per labelled box. A box with no label yet has no card; `unplaced` labels have none
+ * either (Phase 6 Q10–Q13). Shared by the editor and the import, which places boxes from
+ * `box: <label> @ x y w h` lines (Decisions log "Import: box positions").
+ *
+ * @see DATA_MODEL §4.3
+ */
+export function occlusionBoxCards(
+	boxes: readonly Pick<OcclusionBox, 'id' | 'label'>[]
+): CardSpec[] {
+	return boxes
+		.filter((box) => box.label.trim() !== '')
+		.map((box) => ({
+			variant: `box:${box.id}`,
+			path: ['occlusionBank', 'occlusionDrag', 'occlusionType']
+		}));
+}
+
 /** Matches one cloze answer, as `{{answer}}`. Stateless in `matchAll` and `replace`. */
 export const CLOZE_SPAN = /\{\{(.*?)\}\}/g;
 
@@ -107,13 +128,7 @@ function cardsForNote(note: NoteContent): CardSpec[] {
 		case 'diagram':
 			return diagramCards(note);
 		case 'occlusion':
-			// A box with no label yet has no card; `unplaced` labels have none either (Phase 6 Q10–Q13).
-			return note.payload.boxes
-				.filter((box) => box.label.trim() !== '')
-				.map((box) => ({
-					variant: `box:${box.id}`,
-					path: ['occlusionBank', 'occlusionDrag', 'occlusionType']
-				}));
+			return occlusionBoxCards(note.payload.boxes);
 		default:
 			return assertNever(note);
 	}
