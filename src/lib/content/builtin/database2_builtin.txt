@@ -1,0 +1,630 @@
+@map Database Systems II
+@bigpicture
+A database system manages large, shared, valuable data better than plain files, through data models, abstraction levels and an engine (intro).
+Relational algebra is the procedural language underneath SQL: operators that take relations and return relations (algebra).
+Indexes such as B+ trees make finding records fast (index), and query processing turns SQL into relational algebra and picks the cheapest plan (query).
+Normalization removes redundancy by splitting tables (normal).
+Transactions keep data correct with the ACID properties (trans), and recovery restores a correct state after failures (recovery).
+@habit
+Which relational algebra operator is it, and is it unary or binary?
+Index: does its search key set the file's order (primary or secondary), and does it have an entry for every value (dense or sparse)?
+Which normal form is broken: repeating groups, a partial dependency, or a transitive dependency?
+Which ACID property is at stake, and which transaction state is it in?
+@topic intro Database System Fundamentals | from: Lecture 1
+Databases, data and information
+Why database systems instead of files
+Data models and levels of abstraction
+SQL, design and the database engine
+@topic algebra Relational Algebra | from: Lecture 2
+Select, project and composition
+Union, intersection, difference and Cartesian product
+@topic index Indexing, B+ Trees and B-Trees | from: Lecture 3
+Indexes and how to judge them
+Primary indexes: dense and sparse
+Secondary indexes
+B+ tree structure and node limits
+Building a B+ tree
+B-trees versus B+ trees
+@topic query Query Processing and Optimization | from: Lecture 4
+The three steps of query processing
+The query processing diagram
+Cost, materialization, pipelining and optimization
+@topic normal Normalization | from: Lecture 4
+Redundancy, anomalies and first normal form
+Functional dependencies
+Second and third normal form
+@topic trans Transactions | from: Lecture 5
+Transactions and the ACID properties
+Transaction states and the shadow database
+Concurrent execution, schedules and serializability
+@topic recovery Recovery Systems | from: Lecture 5
+Recovery, faults, errors and failures
+The four types of failure
+Recovery techniques
+Added by the chatbot (check these)
+@links
+algebra -> intro : SQL queries are translated into relational algebra by the query processor
+query -> algebra : the parser turns SQL into relational algebra, and the optimizer chooses between equivalent expressions
+query -> index : indexes give the optimizer cheaper ways to retrieve data
+normal -> query : normalized tables must be joined again at query time
+trans -> intro : the transaction-management component keeps the database consistent
+recovery -> trans : recovery restores atomicity and durability after failures
+@cheat Course quick reference
+| | what it is | key rule |
+| Select (σ) | picks rows by a condition | horizontal, unary |
+| Project (Π) | picks columns | vertical, removes duplicates |
+| Primary index | search key sets file order | one per file, dense or sparse |
+| Secondary index | search key in another order | many allowed, must be dense |
+| B+ tree | balanced tree, keys repeated in leaves | internal node has n/2 to n children |
+| B-tree | each key stored only once | extra pointers, deeper tree |
+| 1NF | single values, no repeating groups | choose a primary key |
+| 2NF | 1NF, no partial dependency | move part-key attributes out |
+| 3NF | 2NF, no transitive dependency | move non-key to non-key out |
+| Atomicity | all or nothing | recovery manager |
+| Durability | committed changes survive failures | recovery manager |
+@missing
+none
+
+@topic intro Database System Fundamentals | from: Lecture 1
+@summary
+A database is an organized collection of data; a DBMS turns data into information, knowledge and action.
+File systems caused redundancy, isolation, integrity, atomicity, concurrency and security problems; database systems solve them.
+Data models describe data; three levels of abstraction (physical, logical, view) hide complexity.
+The engine has a storage manager, a query processor and transaction management, run by a DBA.
+@section Databases, data and information
+@priority normal
+@read
+A database is any organized collection of data, such as a telephone book, an airline reservation system or vehicle registration records.
+
+Data is unprocessed information. Information is data organized and communicated in a meaningful way. Knowledge is information evaluated and organized so it can be used purposefully. The ultimate purpose of a database management system is to turn data into information, then knowledge, then action.
+
+There are two types of database. Relational databases store data in linked tables, connecting tables by including identifying data from one table in another (examples: healthcare, e-commerce, library and airline systems). Non-relational databases store data in flexible formats, handle large and varied data, scale well and are reached through APIs (example: MongoDB; used for social media, big data, IoT and real-time feeds).
+
+DBMSs are desktop databases (single-user, on a personal computer) or server databases (multi-user, with mechanisms for reliability and consistency).
+
+Terms: a field is one category of information (Name); a record is one item's data (one student); a file is a group of similar records; a table's columns are attributes and its rows are records.
+@tip
+Data → Information → Knowledge → Action.
+@sequence Purpose of a DBMS
+Data
+Information
+Knowledge
+Action
+@scenario
+Unprocessed facts, such as raw numbers :: data
+Data organized and presented in a meaningful way :: information
+A database that stores data in flexible formats and scales across large varied data, like MongoDB :: non-relational
+A DBMS built for many users with reliability and consistency mechanisms :: server database
+One category of information, such as Name or Address :: field
+@section Why database systems instead of files
+@priority high
+@read
+A database system is a collection of interrelated data plus a set of programs to access it, in an environment that is convenient and efficient. It manages data that is highly valuable, relatively large, and used by many users and applications at the same time.
+
+Early applications were built directly on file systems, which caused these problems:
+Data redundancy and inconsistency: the same information duplicated in different files and formats.
+Difficulty accessing data: a new program was needed for every new task.
+Data isolation: data scattered across multiple files and formats.
+Integrity problems: rules such as "balance > 0" were buried in program code and hard to change.
+Atomicity of updates: a failure could leave partial updates, for example money taken from one account but never added to the other.
+Concurrent access anomalies: two people withdrawing 50 from a balance of 100 at the same moment can leave a wrong balance.
+Security problems: hard to give users access to some data but not all.
+
+Database systems offer solutions to all of these.
+@fact
+Seven problems of file systems that databases solve :: *redundancy and inconsistency*, *difficulty accessing data*, *data isolation*, *integrity problems*, *atomicity of updates*, *concurrent access*, *security problems*
+@scenario
+A transfer fails halfway, so money leaves one account but never reaches the other :: atomicity
+Two people update the same balance at the same moment and the result is wrong :: concurrent access
+A rule like "balance > 0" is hidden inside program code :: integrity problems
+The same customer address is stored in several files and the copies disagree :: redundancy and inconsistency
+@section Data models and levels of abstraction
+@priority high
+@read
+A major purpose of a database system is to give users an abstract view of the data, hiding how it is stored.
+
+A data model is a collection of tools for describing data, data relationships, data semantics and data constraints. The models are the relational model, the entity-relationship model (mainly for design), object-based models (object-oriented and object-relational) and the semi-structured model; older ones are the network and hierarchical models. In the relational model, all data is stored in tables (proposed by Ted Codd, Turing Award 1981).
+
+Data abstraction has three levels. The physical level describes how a record is stored. The logical level describes what data is stored and the relationships among it. The view level is what application programs and users see; views can also hide information, such as salaries, for security.
+
+Physical data independence is the ability to change the physical schema without changing the logical schema, because applications depend only on the logical schema.
+@diagram stack Levels of abstraction
+View level :: what users and applications see
+Logical level :: what data is stored and how it relates
+Physical level :: how each record is stored
+@fact
+Data model :: a collection of tools for describing *data*, *relationships*, *semantics* and *constraints*
+Physical data independence :: changing the *physical schema* without changing the *logical schema*
+@scenario
+The abstraction level that describes how a record is stored :: physical level
+The abstraction level that describes what data is stored and its relationships :: logical level
+The abstraction level that can hide a salary from users :: view level
+The data model where all data is stored in tables :: relational model
+@section SQL, design and the database engine
+@priority normal
+@read
+SQL is a nonprocedural query language: a query takes one or more tables as input and always returns one table. It is not a complete programming language, so it is embedded in a host language or reached through an API such as ODBC or JDBC.
+
+Database design has two parts: logical design (deciding the schema, a good set of relation schemas) and physical design (deciding the physical layout).
+
+The database engine has three functional components: the storage manager, the query processor and transaction management. The storage manager is the interface between stored data and the programs and queries; it works with the operating system's file manager and stores, retrieves and updates data efficiently. Its parts are the authorization and integrity manager, transaction manager, file manager and buffer manager, and it keeps data files, the data dictionary (metadata about the schema) and indices. Transaction management keeps the database consistent despite failures, and the concurrency-control manager controls concurrent transactions.
+
+Architectures: centralized, client-server, parallel and distributed. The DBA (database administrator) has central control: defines the schema and storage, grants access, does maintenance and backups, manages disk space and monitors jobs.
+@fact
+Three components of the database engine :: *storage manager*, *query processor*, *transaction management*
+Four components of the storage manager :: *authorization and integrity manager*, *transaction manager*, *file manager*, *buffer manager*
+@scenario
+The part of the storage manager that stores metadata about the database schema :: data dictionary
+The person with central control over the database system :: DBA
+A query language where you say what you want, not how to get it :: nonprocedural
+
+@topic algebra Relational Algebra | from: Lecture 2
+@summary
+Relational algebra is a procedural query language: operations take one or two relations and return a new relation.
+Unary operations work on one relation: select (σ) picks rows, project (Π) picks columns.
+Binary operations work on two relations: union, intersection, set difference and Cartesian product.
+Union, intersection and difference need union-compatible relations; Cartesian product does not.
+@section Select, project and composition
+@priority high
+@read
+Relational algebra is a procedural query language. Each operation takes one or two relations as input and produces a new relation, without changing the originals. The five basic operations are select, project, union, intersection and Cartesian product, plus set difference.
+
+Unary operations involve one relation: select and project.
+
+Select, written with sigma (σ), picks the rows (tuples) that meet a condition, called a predicate, and copies them into a new table. It works horizontally. The predicate can use the comparison operators <, >, =, <=, >= and <>, and combine conditions with and (^) and or (˅).
+
+Project, written with pi (Π), picks the chosen columns of a table and leaves the others out. It works vertically, and because a relation is a set, duplicate rows are removed.
+
+Operators can be composed (nested): the result of one operation is a relation, so it can be the input of another. The order matters.
+@tip
+Select = rows (horizontal). Project = columns (vertical).
+@fact
+Relational algebra :: a *procedural* query language whose operations take relations and return a *new relation*
+@scenario
+The operator written with sigma (σ) that picks rows by a condition :: select
+The operator written with pi (Π) that picks columns and removes duplicates :: project
+An operation that works on only one relation :: unary
+@cloze
+Select works on a table {{horizontally}}, while project works {{vertically}}.
+@section Union, intersection, difference and Cartesian product
+@priority normal
+@read
+Binary operations take two relations and produce a new relation without changing the originals.
+
+Union, intersection and set difference need the two relations to be union compatible: they must have the same degree (the same number of attributes), and the corresponding attributes must have the same domains.
+
+Union (∪) of R and S gives the tuples in R, in S, or in both, with no duplicates. It is commutative: R ∪ S = S ∪ R. Intersection (∩) gives the tuples in both R and S, and is also commutative. Set difference (−), R − S, gives the tuples in R that are not in S; it is not commutative.
+
+The Cartesian product (×), also called the cross product, combines every tuple of R with every tuple of S. It does not need union compatibility, so R and S can have different degrees.
+@tip
+Union = either. Intersection = both. Difference = R but not S. Product = every pair.
+@fact
+Two conditions for union compatibility :: *same degree*, *same domains*
+@scenario
+Tuples that are in R, in S, or in both :: union
+Tuples that are in both R and S :: intersection
+Tuples that are in R but not in S :: set difference
+Every tuple of R paired with every tuple of S :: Cartesian product
+The binary operation that does not need union compatibility :: Cartesian product
+@link intro
+Is SQL procedural or nonprocedural, unlike relational algebra? :: nonprocedural
+
+@topic index Indexing, B+ Trees and B-Trees | from: Lecture 3
+@summary
+An index speeds up retrieval at the cost of slower writes and more space.
+Ordered indexes are primary (key sets the file order) or secondary (another order); primary ones are dense or sparse, secondary ones must be dense.
+B+ trees stay balanced and efficient as data grows; a node of order n holds up to n pointers and n-1 keys.
+B-trees store each key only once, but have bigger nodes, deeper trees and harder updates.
+@section Indexes and how to judge them
+@priority normal
+@read
+A database index is a data structure that speeds up data retrieval on a table, at the cost of slower writes and more storage space. It works like the index at the back of a textbook: the entries are sorted, so a topic is found quickly, and the index is much smaller than the book.
+
+A search key is an attribute, or set of attributes, used to look up records in a file. A file can have several indices on different search keys.
+
+There are two basic types of index. An ordered index keeps search-key values in sorted order and links each to its records. A hash index spreads values uniformly across buckets, and a hash function decides which bucket each value goes to.
+
+No technique is best for everything. Each is judged on five factors: access types (finding records with a given value or in a range), access time, insertion time (finding the place and updating the index), deletion time (finding the item and updating the index) and space overhead (usually worth it if moderate).
+@tip
+Five factors: types, plus three times (access, insertion, deletion), plus space.
+@fact
+Database index :: a data structure that *speeds up retrieval* but *slows writes* and uses more space
+Search key :: an *attribute* or set of attributes used to *look up records* in a file
+Five factors for judging an index :: *access types*, *access time*, *insertion time*, *deletion time*, *space overhead*
+@scenario
+An index whose bucket for each value is chosen by a hash function :: hash index
+@section Primary indexes: dense and sparse
+@priority high
+@read
+If a file is stored in sequential order, a primary index is an index whose search key also defines that order. Primary indices are also called clustering indices, and they come in two types.
+
+A dense index has an index record for every search-key value in the file. Each entry holds the value and a pointer to the first data record with it; the other records with that value follow straight after, because the file is sorted on the same key.
+
+A sparse index has index records for only some search-key values (in the example: Brighton, Mianus and Redwood). To find a record, take the index entry with the largest search-key value less than or equal to the one you want, start at the record it points to, and follow the file's pointers until you reach the record.
+
+Dense versus sparse: dense lookups are generally faster; sparse indices need less space and less maintenance on insertions and deletions. The designer trades access time against space overhead.
+@tip
+Dense = every key. Sparse = some keys; start at the largest key not above the target.
+@occlusion sparse_index_drawn.png
+hide: all
+box: Brighton @ 0.0462 0.0938 0.1846 0.0938
+box: Mianus @ 0.0462 0.1875 0.1846 0.0938
+box: Redwood @ 0.0462 0.2812 0.1846 0.0938
+@fact
+Primary index :: an index whose *search key* also defines the file's *sequential order*
+@scenario
+An index with an entry for every search-key value :: dense index
+An index with entries for only some search-key values :: sparse index
+Another name for a primary index :: clustering index
+The index type that needs less space and less maintenance :: sparse index
+@cloze
+In a sparse index, start from the entry with the {{largest}} search-key value that is less than or equal to the target.
+@section Secondary indexes
+@priority normal
+@read
+A secondary index is built on columns that are not the primary key, to speed up queries on those columns. Its search key gives an order different from the file's sequential order, so it is also called a non-clustering index.
+
+A secondary index must be dense: it has an entry for every search-key value and a pointer to every record in the file, because the records with one value can be anywhere in the file.
+
+Primary versus secondary: a sequential scan in primary index order is efficient, because the records are stored physically in that order. Secondary indices speed up queries that use other keys, but they add significant overhead whenever the database is modified. So the designer chooses secondary indices by estimating how often queries and modifications happen.
+
+A file can have only one primary index, but many secondary indices.
+@tip
+Primary = Physical order. Secondary = Some other order, and always dense.
+@scenario
+An index whose search key order differs from the file's order :: secondary index
+Another name for a secondary index :: non-clustering index
+@cloze
+A file can have only {{one}} primary index but {{many}} secondary indices.
+A secondary index must be {{dense}}.
+@section B+ tree structure and node limits
+@priority high
+@read
+Index-sequential files get slower as they grow, for both lookups and sequential scans. The B+ tree fixes this: it is the most widely used index structure that stays efficient through insertions and deletions. It is balanced: every path from the root to a leaf has the same length.
+
+Each node holds up to n − 1 search keys (K1 < K2 < ... in sorted order) and n pointers. Keys guide the search; pointers lead to the next level. The number of pointers in a node is its fanout. In a leaf, pointer Pi points to the record with key Ki, or to a bucket of pointers to such records.
+
+Node limits for order n:
+A node that is not the root or a leaf has between n/2 (rounded up) and n children.
+A leaf has between (n − 1)/2 (rounded up) and n − 1 values.
+If the root is not a leaf, it has at least 2 children.
+If the root is a leaf (the only node), it has between 0 and n − 1 values.
+
+Example, n = 4: up to 3 keys and 4 pointers; internal nodes have 2 to 4 children; leaves hold 2 to 3 values.
+@fact
+B+ tree :: a *balanced* tree index where every root-to-leaf path has the *same length*
+Fanout :: the *number of pointers* in a node
+@example Node limits for n = 6
+Maximum pointers in a node :: 6
+Maximum keys in a node :: 5
+Minimum children of a non-root internal node :: 3
+Minimum values in a leaf :: 3
+@cloze
+If the root of a B+ tree is not a leaf, it has at least {{2}} children.
+@section Building a B+ tree
+@priority high
+@read
+Worked example: build a B+ tree from the keys 2, 3, 5, 7, 11, 17, 19, 23, 29, 31, first with n = 4 (3 keys and 4 pointers per node) and then with n = 6.
+
+With n = 4: inserting 2, 3 and 5 fills one leaf (2 3 5). Inserting 7 would make 4 keys, too many, so the leaf splits into 2 3 and 5 7, and 5 is copied up into a new root. 11 joins the right leaf (5 7 11). Inserting 17 overflows it, so it splits into 5 7 and 11 17, and the root becomes 5 11. 19 and 23 cause another split, pushing 19 up (5 11 19). After 29 and 31 the root itself overflows and splits, giving the final tree: root 19, internal nodes 5 11 and 29, and leaves 2 3 | 5 7 | 11 17 | 19 23 | 29 31.
+
+With n = 6 each node holds up to 5 keys, so the tree grows more slowly: root 7 19 above the leaves 2 3 5 | 7 11 17 | 19 23 29 31.
+
+The rule is always the same: insert into the leaf; if it overflows, split it and push a key up to the parent, which may split too.
+@tip
+Insert into the leaf. Overflow means split, then push a key up.
+@occlusion bplus_tree_n4.png
+hide: all
+box: 19 @ 0.4203 0.0948 0.0533 0.1131
+box: 5 @ 0.3250 0.4434 0.0533 0.1131
+box: 11 @ 0.3789 0.4434 0.0533 0.1131
+box: 29 @ 0.5157 0.4434 0.0533 0.1131
+@occlusion bplus_tree_n6.png
+hide: all
+box: 7 @ 0.3582 0.1455 0.0566 0.1737
+box: 19 @ 0.4155 0.1455 0.0566 0.1737
+@example B+ tree with n = 4, first inserts
+Insert 2, 3, 5 :: one leaf holds 2 3 5
+Insert 7 :: leaf splits into 2 3 and 5 7
+Key copied up to the new root :: 5
+@cloze
+After inserting all ten keys with n = 4, the root of the B+ tree holds {{19}}.
+With n = 6, the root of the B+ tree holds {{7}} and {{19}}.
+@section B-trees versus B+ trees
+@priority normal
+@read
+A B-tree is like a B+ tree, but it removes the redundant storage of search-key values: each key appears only once in the whole tree. So every key in a nonleaf node needs an extra pointer, Bi, to the record or bucket for that key. Leaf nodes are the same as in a B+ tree, and the Pi pointers in nonleaf nodes are tree pointers, as in B+ trees. Because of the extra pointers, nonleaf nodes hold fewer keys (m − 1 instead of n − 1).
+
+Advantages of B-trees: they may use fewer tree nodes than the matching B+ tree, and a key can sometimes be found before reaching a leaf.
+
+Disadvantages: only a small fraction of keys are found early; nonleaf nodes are larger, so fanout is lower and the tree is usually deeper; insertion and deletion are more complicated; and implementation is harder.
+
+In the n = 4 B-tree for the same ten keys, the final tree has root 5 17 29 above the leaves 2 3 | 7 11 | 19 23 | 31, and no key is repeated.
+@tip
+B-tree = each key stored once, but heavier nodes and a deeper tree.
+@occlusion btree_n4.png
+hide: all
+box: 5 @ 0.4016 0.1455 0.0659 0.1737
+box: 17 @ 0.4682 0.1455 0.0659 0.1737
+box: 29 @ 0.5349 0.1455 0.0659 0.1737
+@fact
+B-tree :: a tree index where each *search key* appears *only once*
+Two advantages of B-trees :: *fewer tree nodes*, *key sometimes found before a leaf*
+Four disadvantages of B-trees :: *few keys found early*, *lower fanout and deeper tree*, *harder insertion and deletion*, *harder implementation*
+@scenario
+The tree index where search keys are repeated between internal nodes and leaves :: B+ tree
+@link intro
+Which storage-manager structure gives fast access to data items by pointing to records with a given value? :: indices
+
+@topic query Query Processing and Optimization | from: Lecture 4
+@summary
+Query processing turns a high-level SQL query into an efficient relational algebra plan in three steps: parsing and translation, optimization, evaluation.
+The optimizer uses statistical data to pick the lowest-cost evaluation plan.
+Cost is measured in disk accesses, CPU time and communication.
+Materialization saves each operation's output in a temporary relation; pipelining does not.
+@section The three steps of query processing
+@priority high
+@read
+Query processing is a three-step process that turns a high-level query (SQL) into an equivalent but more efficient lower-level query in relational algebra. The goal is to turn user-friendly queries into forms the database can run efficiently.
+
+A query is a command the user writes in SQL to work with a database, for example to get customer names.
+
+Step 1, parsing and translation: the parser checks the syntax and verifies the relations; the translator turns the query into an equivalent relational algebra expression. Example: select name from customer becomes Πname(customer).
+
+Step 2, optimization: the system compares possible execution plans, looking at resource use, and chooses the most efficient one.
+
+Step 3, evaluation: the database engine runs the chosen plan, processes the data and produces the output.
+@tip
+Parse, Optimize, Evaluate: P-O-E.
+@sequence Steps of query processing
+Parsing and translation
+Optimization
+Evaluation
+@scenario
+The part that checks the query's syntax and verifies the relations :: parser
+The part that turns SQL into relational algebra :: translator
+@section The query processing diagram
+@priority normal
+@read
+The full diagram connects eight parts. The query goes into the parser and translator, which produce relational algebra. The optimizer takes the relational algebra and, using statistical data about the database, picks the cheapest plan. The result is an evaluation plan. The evaluation engine takes the plan, applies it to the data, and produces the output.
+
+Two definitions: relational algebra annotated with instructions on how to evaluate it is an evaluation primitive, and a sequence of primitive operations that can evaluate a query is a query evaluation plan.
+
+Optimizer example: for SELECT ENAME FROM EMP, ASG WHERE EMP.ENO = ASG.ENO AND DUR > 37, plan 1 takes the Cartesian product EMP × ASG and then selects; plan 2 first selects DUR > 37 on ASG and then joins with EMP. The optimizer picks plan 2, because it avoids the large and expensive intermediate Cartesian product.
+@tip
+Select first, join later: shrink the data before combining it.
+@diagram flow Query processing
+Query -> Parser and translator
+Parser and translator -> Relational algebra
+Relational algebra -> Optimizer
+Statistical data -> Optimizer
+Optimizer -> Evaluation plan
+Evaluation plan -> Evaluation engine
+Data -> Evaluation engine
+Evaluation engine -> Output
+@scenario
+What the optimizer uses to estimate the cost of each plan :: statistical data
+A sequence of primitive operations that can evaluate a query :: query evaluation plan
+Relational algebra annotated with instructions on how to evaluate it :: evaluation primitive
+@cloze
+The optimizer prefers the plan that avoids the large intermediate {{Cartesian product}}.
+@section Cost, materialization, pipelining and optimization
+@priority normal
+@read
+The cost of evaluating a query is measured in three resources: disk accesses, CPU time (for a query in a distributed or parallel database), and the cost of communication.
+
+There are two ways to evaluate an expression with several operations. In materialization, the output of every operation is saved in a temporary relation for later use, starting from the lowest-level operations. In pipelining, outputs are not saved in temporary relations; operations run at the same time, also starting from the lowest level. An example for both is Πcustomer(σbalance<2500(account) joined with customer).
+
+Query optimization is selecting the most efficient query-evaluation plan from the many possible strategies, especially for complex queries. It matters for two reasons: resource efficiency (fewer disk accesses and less CPU time) and performance (faster queries).
+@tip
+Materialize = make a temporary table. Pipeline = pass it straight on.
+@fact
+Three measures of query cost :: *disk accesses*, *CPU time*, *communication*
+Two reasons query optimization matters :: *resource efficiency*, *performance*
+@scenario
+Saving each operation's output in a temporary relation :: materialization
+Operations run at the same time without saving temporary relations :: pipelining
+@link algebra
+Which relational algebra operator does the optimizer try to avoid because it builds a huge intermediate result? :: Cartesian product
+
+@topic normal Normalization | from: Lecture 4
+@summary
+Data redundancy is the biggest problem in a database; it causes insert, update and delete anomalies.
+Normalization removes redundancy by splitting tables, in steps: 1NF, 2NF, 3NF.
+Functional dependencies (A → B) show what to split.
+2NF removes partial dependencies; 3NF removes transitive dependencies.
+@section Redundancy, anomalies and first normal form
+@priority high
+@read
+The biggest problem to solve in a database is data redundancy, because it causes three anomalies: the insert anomaly, the update anomaly and the delete anomaly. Example: a teacher's degree and phone number repeated on every row for each subject they teach.
+
+Normalization is the process of removing redundant data from tables to improve storage efficiency, data integrity and scalability. It usually splits a table into several, which must be joined again each time a query needs them. It is needed because tables taken from forms or unstructured files, such as an Excel sheet, are usually unnormalized.
+
+The steps are first normal form (1NF), then second (2NF), then third (3NF).
+
+1NF has four rules: each attribute name is unique, each attribute value is single, each row is unique, and there are no repeating groups. Also choose a primary key, which is unique, not null and unchanging, and can be one attribute or several combined. Example: a cell holding two students and two scores breaks 1NF; give each student their own row.
+@tip
+1NF: one value per cell, no repeating groups.
+@fact
+Three anomalies caused by data redundancy :: *insert anomaly*, *update anomaly*, *delete anomaly*
+Four rules of first normal form :: *unique attribute names*, *single values*, *unique rows*, *no repeating groups*
+Normalization :: removing *redundant data* from tables by *splitting* them
+@sequence Steps of normalization
+1NF
+2NF
+3NF
+@section Functional dependencies
+@priority normal
+@read
+Attribute B is functionally dependent on attribute A if any two records with the same value of A must have the same value of B. It is written A → B, read "A determines B" or "B depends on A".
+
+Example: employee name → email address, because every row for Sok San shows the same email, whichever project the row lists.
+
+If EmpNum is the primary key, then EmpNum → EmpEmail, EmpFname, EmpLname must hold, since one employee number identifies one set of values.
+
+The attribute on the left-hand side of a functional dependency is the determinant. In EmpNum → EmpEmail, EmpNum is the determinant of EmpEmail.
+
+Functional dependencies are the tool for the next two normal forms: a partial dependency and a transitive dependency are both kinds of functional dependency that 2NF and 3NF remove.
+@tip
+Same A, same B: A pins B down.
+@fact
+Functional dependency :: whenever two records have the *same A value*, they have the *same B value*
+@scenario
+The attribute on the left-hand side of a functional dependency :: determinant
+@cloze
+A → B is read "A {{determines}} B" or "B depends on A".
+@section Second and third normal form
+@priority high
+@read
+Second normal form (2NF): the table is already in 1NF, and every non-key attribute depends on the whole primary key. Partial dependencies are moved to another table. Example: with primary key {CourseID, SemesterID}, Course Name depends only on CourseID, part of the key. That is a partial dependency. Fix: move CourseID and Course Name into a new table, remove the repeated rows so it stays in 1NF, and link the tables by CourseID.
+
+Third normal form (3NF): the table is already in 2NF, and no non-key attribute depends on another non-key attribute. Transitive dependencies are moved to another table. Example: with key StudyID, Teacher Tel depends on Teacher Name, and both are non-key. That is a transitive dependency. Fix: move Teacher Name and Teacher Tel into a new table, remove repeated rows, and in practice add a Teacher ID as the primary key instead of using the name.
+@tip
+Partial = depends on part of the key. Transitive = depends through another non-key attribute.
+@scenario
+A non-key attribute depends on only part of a composite primary key :: partial dependency
+A non-key attribute depends on another non-key attribute :: transitive dependency
+The normal form that removes partial dependencies :: 2NF
+The normal form that removes transitive dependencies :: 3NF
+@link query
+Which relational operation brings split tables back together at query time? :: join
+
+@topic trans Transactions | from: Lecture 5
+@summary
+A transaction is a unit of program execution that reads and may update data, and cannot be divided.
+The ACID properties (atomicity, consistency, isolation, durability) keep data correct.
+A transaction moves through five states: active, partially committed, committed, failed, aborted.
+Concurrent execution improves throughput and response time; a schedule is serializable if it equals some serial schedule.
+@section Transactions and the ACID properties
+@priority high
+@read
+A transaction is a unit of program execution that accesses and possibly updates data items in the database: a group of tasks that cannot be divided further. Two issues must be handled: failures of many kinds (hardware failures, system crashes) and concurrent execution of several transactions.
+
+To keep data correct, the system ensures the ACID properties. Atomicity: either all operations of the transaction are reflected in the database, or none are. Consistency: running a transaction on its own keeps the database consistent. Isolation: transactions may run at the same time, but each is unaware of the others, and intermediate results are hidden. Durability: once a transaction completes, its changes persist even if the system fails.
+
+Example: transfer 50 from A to B (read A, A = A − 50, write A, read B, B = B + 50, write B). Consistency: A + B is unchanged. Atomicity: if it fails after writing A but before writing B, none of it may show. Durability: once the user is told it succeeded, the transfer must survive failures. Isolation: another transaction must not see A + B in the middle.
+@tip
+ACID: All or nothing, Correct, Invisible to others, Doesn't disappear.
+@fact
+The four ACID properties :: *atomicity*, *consistency*, *isolation*, *durability*
+Transaction :: a *unit of program execution* that accesses and possibly *updates* data
+@scenario
+Either all of a transaction's operations happen or none do :: atomicity
+Once committed, changes survive a system crash :: durability
+Other transactions must not see the half-finished transfer :: isolation
+The sum of A and B is the same after the transfer :: consistency
+@section Transaction states and the shadow database
+@priority high
+@read
+A transaction is always in one of five states. Active is the starting state, while it executes. Partially committed comes after its final statement has run. Failed comes when normal execution can no longer continue. Aborted comes after the transaction has been rolled back and the database restored to its state before the transaction started; it can then be restarted (only if there was no internal logic error) or killed. Committed comes after successful completion.
+
+From active, a transaction goes to partially committed or to failed; from partially committed, to committed or to failed; and from failed, to aborted.
+
+The recovery-management component implements atomicity and durability. The shadow-database scheme assumes one active transaction at a time: a pointer called db_pointer always points to the current consistent copy, all updates go to a shadow copy, and db_pointer is switched to the shadow copy only after the transaction partially commits and its pages are written to disk. If it fails, the old copy is still there. It assumes disks don't fail, suits text editors, and is very inefficient for large databases, because each transaction copies the whole database.
+@diagram flow Transaction states
+Active -> Partially committed : last statement runs
+Active -> Failed : error
+Partially committed -> Committed : success
+Partially committed -> Failed : error
+Failed -> Aborted : rolled back
+@scenario
+The state after the final statement has run, before it is fully done :: partially committed
+The state after the transaction has been rolled back and the database restored :: aborted
+The starting state while the transaction executes :: active
+The component that implements atomicity and durability :: recovery-management component
+@cloze
+In the shadow-database scheme, the pointer {{db_pointer}} always points to the current consistent copy.
+@section Concurrent execution, schedules and serializability
+@priority normal
+@read
+Running several transactions at the same time has two advantages: higher processor and disk use, giving better throughput (one transaction uses the CPU while another reads from disk), and lower average response time (short transactions don't wait behind long ones).
+
+A schedule is a sequence showing the order in which the instructions of concurrent transactions run. It must contain all the instructions of those transactions, and keep the order of instructions within each transaction.
+
+The basic assumption is that each transaction on its own keeps the database consistent, so running them one after another (a serial schedule) keeps it consistent too. A concurrent schedule is serializable if it is equivalent to a serial schedule.
+
+Example: T1 transfers 50 from A to B and T2 transfers 10% of A's balance to B. Schedule 1 is serial (T1 then T2). Schedule 2 interleaves them but is equivalent to schedule 1, so A + B is preserved. Schedule 3 is concurrent and does not preserve A + B, so it is not serializable.
+@fact
+Two advantages of concurrent execution :: *better throughput*, *reduced average response time*
+@scenario
+A sequence showing the order in which instructions of concurrent transactions run :: schedule
+A schedule that runs transactions one after another :: serial schedule
+A concurrent schedule that is equivalent to a serial schedule :: serializable
+@link intro
+Which component of the database engine controls the interaction among concurrent transactions? :: concurrency-control manager
+
+@topic recovery Recovery Systems | from: Lecture 5
+@summary
+Recovery restores a system to its normal operating state after a failure.
+A fault leads to an error, which can lead to a system failure.
+Distributed databases face four failure types: transaction, site, media and communication.
+Recovery techniques are backward and forward error recovery, log-based recovery (undo and redo) and write-ahead logging.
+@section Recovery, faults, errors and failures
+@priority normal
+@read
+Recovery means restoring a system to its normal operating state. After a failure, the process must recover to a correct state. Four ways to recover a process: reclaim the resources given to it, undo its changes to the database, restart it, or restart it from the point of failure and continue.
+
+Four terms describe how things go wrong. A fault is an abnormal physical condition, such as a design error, a manufacturing problem, damage or an outside disturbance. An error is the part of the system state that differs from its intended value. An erroneous state is a state that could lead to a system failure through a sequence of valid transitions. A system failure is when the system does not meet its requirements.
+
+So a fault causes an error, the error puts the system in an erroneous state, and that can lead to a failure.
+@sequence How a failure develops
+Fault
+Error
+Erroneous state
+System failure
+@scenario
+An abnormal physical condition such as damage or a manufacturing problem :: fault
+The part of the system state that differs from its intended value :: error
+The system does not meet its requirements :: system failure
+@section The four types of failure
+@priority high
+@read
+A distributed database must deal with four types of failure, caused by hardware or software (software failures usually come from bugs).
+
+Transaction failures (aborts): caused by an error in the transaction, such as incorrect input data, or by a detected or possible deadlock. Some concurrency-control methods also abort a transaction that tries to access data another transaction is using.
+
+Site (system) failures: always assumed to lose the contents of main memory, so anything in the buffers is lost. The failed site becomes unreachable from the other sites. A total failure means all sites fail at once; a partial failure means only some do.
+
+Media failures: the secondary storage holding the database fails, through operating system errors or hardware faults such as head crashes or controller failures. All or part of the stored database is treated as destroyed.
+
+Communication failures: unique to distributed systems. The common ones are errors in messages, messages in the wrong order, lost messages and communication line failures. They are detected with timers and timeouts.
+
+Controlling failure: abort affected transactions, broadcast a site-failure message, check periodically whether the site has recovered, and, after restart, abort all partial transactions that were active at the failure.
+@fact
+Four types of failure in a distributed database :: *transaction failures*, *site failures*, *media failures*, *communication failures*
+@scenario
+A head crash destroys part of the disk holding the database :: media failure
+A transaction aborts because of incorrect input data or a deadlock :: transaction failure
+A server crashes and loses its main memory, so other sites can't reach it :: site failure
+Messages between sites are lost or arrive in the wrong order :: communication failure
+@cloze
+A {{total}} failure means all sites fail at once; a {{partial}} failure means only some do.
+@section Recovery techniques
+@priority normal
+@read
+Recovery techniques are extra components and algorithms that stop erroneous states from becoming failures and restore a correct state so processing can continue. There are three: backward and forward error recovery, log-based recovery, and the write-ahead logging protocol.
+
+Forward-error recovery removes the errors from the current state, if they can be fully assessed, and continues forward. It has less overhead, but limited use: only when the impact of the faults is understood, so it cannot be a general mechanism.
+
+Backward-error recovery restores the system to an earlier error-free state and restarts from there. It is simple to implement and can be used as a general mechanism, but it costs performance, gives no guarantee the fault won't happen again, and some components cannot be recovered.
+
+Log-based recovery uses the log after a failure: UNDO restores the database to its state before the transaction ran, and REDO performs the transaction's changes again.
+@tip
+Backward = go back to a good point. Forward = fix the state and keep going.
+@fact
+Three recovery techniques :: *backward and forward error recovery*, *log-based recovery*, *write-ahead logging*
+@scenario
+Restoring the system to an earlier error-free state and restarting from there :: backward-error recovery
+Removing the errors from the current state and continuing forward :: forward-error recovery
+Using the log to restore the database to its state before the transaction :: UNDO
+Using the log to perform a transaction's changes again :: REDO
+@section Added by the chatbot (check these)
+@priority normal
+@read
+[ADDED] Under the write-ahead logging (WAL) protocol, the log record describing a change is written to stable storage before the change itself is written to the database. That way, after a crash, the log always holds enough information to UNDO unfinished transactions and REDO committed ones. A deadlock is when two or more transactions each wait for data the other holds, so none can continue. Deadlocks are one cause of transaction failures: the system breaks the deadlock by aborting one of the waiting transactions, which is then rolled back using the log and can be restarted later. Write-ahead logging is what makes that rollback safe, because the old values are always in the log before the database is changed.
+@fact
+Write-ahead logging :: the *log record* is written to stable storage *before* the database change [ADDED]
+Deadlock :: transactions each *waiting for data* the other holds, so *none can continue* [ADDED]
+@link trans
+Which ACID property means committed changes survive a failure, so recovery must protect it? :: durability
+@end

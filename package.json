@@ -22,6 +22,7 @@
 		"test": "vitest run --coverage",
 		"test:watch": "vitest",
 		"test:e2e": "npm run build:test && playwright test",
+		"test:e2e:base": "node scripts/e2e-base.ts",
 		"test:e2e:built": "playwright test",
 		"test:report": "node scripts/test-summary.ts",
 		"bundle-check": "node scripts/bundle-check.ts",

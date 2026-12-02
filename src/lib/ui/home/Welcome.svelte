@@ -1,12 +1,13 @@
 <!--
 	Welcome (SESSION_NOTES §K, DESIGN §12 "Welcome"): shown whenever there are no courses. Yuki says
-	hello, a 3-step "how it works", then "Try a sample course" (primary), "Bring my lectures" and
-	"Make cards by hand". Never a payment-style push to add a course.
+	hello, a 3-step "how it works", then "Try a sample course" (primary), "Add my courses" (the
+	built-in courses, Decisions log "Built-in courses"), "Bring my lectures" and "Make cards by hand". Never a payment-style push to add a course.
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { prefs } from '#lib/services/preferences.svelte.ts';
 	import Hero from '../components/Hero.svelte';
+	import AddMyCourses from './AddMyCourses.svelte';
 	import SpeechBubble from '../components/SpeechBubble.svelte';
 	import Yuki from '../components/yuki/Yuki.svelte';
 	import { effectOn } from '../delight/delight.ts';
@@ -15,7 +16,16 @@
 	import Button from '../primitives/Button.svelte';
 	import Card from '../primitives/Card.svelte';
 
-	let { adding, onsample }: { adding: boolean; onsample: () => void } = $props();
+	let {
+		adding,
+		onsample,
+		onadded
+	}: {
+		adding: boolean;
+		onsample: () => void;
+		/** After "Add my courses" saved the built-in courses. */
+		onadded: () => void;
+	} = $props();
 
 	/** DESIGN §9: big (about 100-180 px) on Welcome. */
 	const YUKI_SIZE = 120;
@@ -59,6 +69,7 @@
 </Card>
 <Stack gap="sm">
 	<Button full loading={adding} onclick={onsample} data-try-sample>Try a sample course</Button>
+	<AddMyCourses full {onadded} />
 	<Button full variant="secondary" href={resolve('/import')}>Bring my lectures</Button>
 	<Button full variant="ghost" href={resolve('/course/new')} data-make-by-hand
 		>Make cards by hand</Button

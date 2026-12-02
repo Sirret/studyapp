@@ -1,0 +1,506 @@
+@map Data Communication and Computer Networks
+@bigpicture
+Data communication starts with signals carrying bits across one link, a single hop (signals).
+Protocols and layered models (OSI and TCP/IP) turn those bits into organized end-to-end communication with addresses (models).
+LANs connect nearby devices with Ethernet and Wi-Fi (lan), and WANs connect distant LANs across providers and the Internet (wan).
+Network security protects all of it: confidentiality, integrity and availability at every layer (security).
+@habit
+Which layer is it, what data unit does it use, what address does it read, and which device works there?
+Is it local delivery on one link, or forwarding across networks?
+Which CIA goal is protected or threatened, and which control stops it?
+@topic signals Signals and Communication Basics | from: Lecture I
+What data communication is
+Data types and signals
+Signal properties and impairments
+Single-hop links and the communication process
+@topic models Protocols, OSI and TCP/IP | from: Lecture II, Lecture V, Lecture VI
+Protocols, standards and layering
+The seven OSI layers
+OSI devices, peer communication and limits
+The TCP/IP model and its application layer
+TCP, UDP and the Internet layer
+IPv4 and IPv6
+Encapsulation, a web request and TCP/IP security
+Added by the chatbot (check these)
+@topic lan Local Area Networks, Ethernet and Wi-Fi | from: Lecture III, Lecture X
+What a LAN is, traits, topologies and devices
+Ethernet, cabling and frames
+How a switch works and VLANs
+Wi-Fi, Ethernet versus wireless and LAN security
+Added by the chatbot (check these)
+@topic wan Wide Area Networks | from: Lecture IV
+What a WAN is, LAN versus WAN and architecture
+WAN technologies, devices and routing
+WAN performance, security, advantages and challenges
+@topic security Security in Computer Networks | from: Lecture VIII
+Security goals and common threats
+Firewalls, encryption and access control
+Monitoring, wireless security, segmentation and best practices
+@links
+models -> signals : the Physical layer is where signals carry bits over the medium
+lan -> models : Ethernet, switches and Wi-Fi work at the Data Link layer with frames and MAC addresses
+wan -> models : routers use IP addresses at the Network layer to forward packets between sites
+wan -> lan : a WAN connects separate LANs across distance
+security -> models : controls work at every layer, from 802.1X to TLS to input validation
+security -> lan : VLANs, WPA2/WPA3 and switch controls protect the local network
+@cheat Layer quick reference
+| | data unit | address | device |
+| Application (OSI 7-5) | data | port and app | host or gateway |
+| Transport (4) | segment | port number | host |
+| Network (3) | packet | IP address | router |
+| Data Link (2) | frame | MAC address | switch or bridge |
+| Physical (1) | bits | none | hub or repeater |
+@missing
+none
+
+@topic signals Signals and Communication Basics | from: Lecture I
+@summary
+Data communication is the exchange of data between devices through a medium.
+Information is meaning; data is how that meaning is represented and sent.
+Signals carry data and are described by amplitude, frequency, period, phase, wavelength and bandwidth.
+Attenuation, distortion and noise damage signals.
+A single hop is one direct link, and every message goes through six steps from source to delivery.
+@section What data communication is
+@priority high
+@read
+Data communication is the exchange of data between two or more devices through a communication medium. Its goal is to deliver information accurately and efficiently from one point to another. It can be wired or wireless, digital or analog, local or long-distance, and examples include computer networks, mobile communication, email, video calls and sensor networks.
+
+Every data communication system has five components: a sender, a receiver, the message, the transmission medium, and protocols, which are the agreed rules of communication.
+
+Four words sound alike but mean different things. Information is meaning or knowledge that is useful to a recipient. Data is a representation of information suitable for storage, processing or transmission. A message is the actual content selected for communication. Data communication is the process of moving data between devices. Example: "25 °C" is data; knowing "it is warm outside" is information.
+@tip
+Five parts: Sender, Receiver, Message, Medium, Protocol.
+@fact
+Data communication :: the *exchange of data* between devices through a *communication medium*
+Five components of data communication :: *sender*, *receiver*, *message*, *transmission medium*, *protocol*
+@scenario
+Meaning or knowledge that is useful to the person receiving it :: information
+A representation of information, ready to store, process or send :: data
+The actual content chosen to be sent :: message
+@section Data types and signals
+@priority normal
+@read
+Data comes in five types. Text is letters, numbers and symbols. Numbers are values used for measuring, calculating and identifying. Images are photos, diagrams and graphics stored as pixels. Audio is speech, music and other sound stored as samples. Video is a sequence of images, often with audio.
+
+A signal is a physical or electromagnetic representation used to carry information. It varies over time and can be electrical (on copper), optical (on fiber) or electromagnetic (over radio), depending on the medium.
+
+Signals are analog or digital. An analog signal is a continuous waveform that can take any value in a range; it is described by amplitude, frequency and phase, and traditional examples are some voice and radio systems. A digital signal uses a few discrete levels to represent data, usually bits as logical states. Modern computer networks overwhelmingly use digital transmission.
+@fact
+Five types of data :: *text*, *numbers*, *images*, *audio*, *video*
+Three forms a signal can take :: *electrical*, *optical*, *electromagnetic*
+@scenario
+A continuous waveform that can take any value in a range :: analog signal
+A signal that uses discrete levels to represent bits :: digital signal
+@section Signal properties and impairments
+@priority high
+@read
+Six properties describe a signal. Amplitude is the strength or magnitude of the signal. Frequency is the number of cycles per second, measured in hertz (Hz). Period is the time for one complete cycle. Phase is the position of a waveform within its cycle. Wavelength is the physical distance one cycle covers; it depends on propagation speed and frequency. Bandwidth is the range of frequencies a channel can effectively carry.
+
+Period and frequency are opposites: T = 1/f. A 200 Hz signal has a period of 1/200 = 0.005 seconds, which is 5 ms. Higher frequency means a shorter period.
+
+As a signal travels, three impairments damage it and cause errors. Attenuation means the signal gets weaker as it travels through the medium. Distortion means its shape changes, because different parts of the signal travel differently. Noise means unwanted energy or interference is added to it.
+@tip
+A-D-N: Attenuation weakens, Distortion reshapes, Noise adds.
+@fact
+Six signal properties :: *amplitude*, *frequency*, *period*, *phase*, *wavelength*, *bandwidth*
+Three signal impairments :: *attenuation*, *distortion*, *noise*
+@example Period from frequency
+Given :: f = 200 Hz
+Period :: T = 1/200 = 0.005 s (5 ms)
+@scenario
+The number of cycles per second, measured in hertz :: frequency
+The range of frequencies a channel can carry :: bandwidth
+A signal gets weaker the further it travels :: attenuation
+@section Single-hop links and the communication process
+@priority normal
+@read
+A hop is one step from one device or link endpoint to the next communication device. In single-hop communication, the sender talks directly to the receiver over one link, with no forwarding router in between. The medium may be copper, fiber or radio.
+
+Examples of a single hop: a laptop sending a frame to a nearby Wi-Fi access point, a PC sending to the switch port it is plugged into, or a point-to-point microwave link between two sites. Single-hop links are the building blocks of larger multi-hop networks: one end-to-end path, such as a PC reaching a web server, is made of many hops.
+
+Every message goes through six steps. The source creates the data. Encoding turns the data into a signal. Transmission carries the signal through the medium. Reception detects the signal at the destination. Decoding turns the signal back into data. Delivery passes the information to the right application or user.
+@sequence Data communication process
+Source
+Encoding
+Transmission
+Reception
+Decoding
+Delivery
+@scenario
+A laptop sends a frame straight to a nearby Wi-Fi access point :: single-hop
+A PC reaches a web server through a switch and several routers :: multi-hop
+The step where data is turned into a signal :: encoding
+
+@topic models Protocols, OSI and TCP/IP | from: Lecture II, Lecture V, Lecture VI
+@summary
+A protocol is a set of rules for communication; a protocol suite is a set of protocols that work together.
+Layers split networking into manageable jobs, each serving the layer above.
+OSI is a seven-layer reference model; TCP/IP is the practical four-layer architecture of the Internet.
+TCP is reliable and connection-oriented, UDP is fast and connectionless, and IP addresses and routes packets.
+Data is encapsulated going down the stack and decapsulated coming up.
+@section Protocols, standards and layering
+@priority high
+@read
+A protocol is a set of rules that governs communication between networked devices. It defines message formats and meanings, how devices start, maintain and end communication, and addressing, error handling, sequencing and flow control. It lets devices from different vendors work together when they implement the same standards.
+
+Common protocols: HTTP/HTTPS for web communication, DNS for name-to-IP resolution, DHCP for automatic network configuration, TCP/UDP for transport, IP for logical addressing and routing, Ethernet/Wi-Fi for local network communication, ARP/ND for local address resolution, and BGP/OSPF for routing.
+
+Standards bodies make protocols compatible: the IETF for Internet protocols, the IEEE for LAN and Wi-Fi standards, and ISO for reference models. Standards lead to compatibility, which leads to interoperability. A protocol suite, such as TCP/IP, is a collection of protocols designed to work together.
+
+Networks use layers because layering splits a complex problem into manageable functions, each layer serves the one above and uses the one below, one layer can change without redesigning the others, and standard interfaces help interoperability and troubleshooting.
+@tip
+IETF = Internet. IEEE = LAN and Wi-Fi. ISO = OSI model.
+@fact
+Protocol :: a set of *rules* that governs *communication* between networked devices
+Protocol suite :: a collection of protocols *designed to work together*
+@scenario
+The standards body for LAN and Wi-Fi standards :: IEEE
+The standards body for Internet protocols :: IETF
+The protocol that turns a domain name into an IP address :: DNS
+The protocol that gives devices their network settings automatically :: DHCP
+@section The seven OSI layers
+@priority high
+@read
+OSI (Open Systems Interconnection, from ISO, the International Organization for Standardization) is a seven-layer reference and teaching model, not a protocol suite. Each layer provides services to the layer above and uses services from the layer below. The layers are numbered from 1 (Physical) at the bottom to 7 (Application) at the top.
+
+7 Application: network services used directly by applications (HTTP, DNS, SMTP, FTP).
+6 Presentation: data format, translation, compression and encryption.
+5 Session: establishes, manages and ends sessions between applications, with checkpoints.
+4 Transport: end-to-end delivery, segmentation, reliability and flow control (TCP, UDP).
+3 Network: logical addressing and routing between networks (IP, routers).
+2 Data Link: frames, MAC addresses and delivery on the local link (Ethernet, switches).
+1 Physical: bits and signals over the medium (copper, fiber, radio).
+
+Layers 7-5 deal with application communication and data representation; layers 4-1 move the data.
+@tip
+Top down: All People Seem To Need Data Processing.
+@sequence OSI layers, top to bottom
+Application
+Presentation
+Session
+Transport
+Network
+Data Link
+Physical
+@scenario
+The OSI layer for data format, translation, compression and encryption :: Presentation
+The OSI layer that sets up, manages and ends sessions :: Session
+The OSI layer for logical addressing and routing :: Network
+The OSI layer for frames, MAC addresses and local delivery :: Data Link
+@section OSI devices, peer communication and limits
+@priority normal
+@read
+Devices work mainly at one layer. A hub or repeater works at Layer 1, Physical: it only repeats signals, with no addressing. A switch or bridge works at Layer 2, Data Link, forwarding frames by MAC address. A router works at Layer 3, Network, forwarding packets by IP address. Hosts and gateways work across several layers.
+
+Peer-to-peer communication: each layer logically talks to the same layer on the other system, using its protocol's control information. But only the Physical layer actually transmits, and only between neighboring devices.
+
+Benefits of the OSI model: a common vocabulary for networking, isolating faults layer by layer, modular protocol design, education and documentation, and making technologies easier to compare.
+
+Limitations: real protocols don't always fit exactly one layer, modern TCP/IP may combine functions, some ideas are simplified for teaching, and it is conceptual rather than a complete blueprint to build from.
+@fact
+Five benefits of the OSI model :: *common vocabulary*, *fault isolation by layer*, *modular design*, *education and documentation*, *easier comparison*
+@scenario
+A device that only repeats signals, with no addressing :: hub
+A device that forwards frames by MAC address :: switch
+A device that forwards packets by IP address between networks :: router
+@cloze
+Although each layer talks to its peer logically, only the {{Physical}} layer actually transmits.
+@section The TCP/IP model and its application layer
+@priority high
+@read
+TCP/IP (Transmission Control Protocol / Internet Protocol) is the protocol suite behind the Internet, enterprise networks and cloud services. It defines how data is addressed, transported, routed and delivered.
+
+It has four layers. Application: network services for software and users (HTTP, DNS, SMTP, SSH). Transport: process-to-process delivery (TCP, UDP). Internet: logical addressing and routing (IP, ICMP). Network Access: local delivery over the link (Ethernet, Wi-Fi, ARP).
+
+Compared with OSI, the TCP/IP Application layer covers OSI's Application, Presentation and Session layers; Transport matches Transport; Internet matches Network; and Network Access covers Data Link and Physical. OSI is the reference model; TCP/IP is the practical architecture.
+
+Application layer protocols: HTTP/HTTPS for web browsing and web apps, DNS for mapping domain names to IP addresses, SMTP for transferring email between mail systems, and SSH for secure remote administration. This layer hides delivery details from applications.
+@tip
+TCP/IP Application = OSI 7 + 6 + 5. Network Access = OSI 2 + 1.
+@sequence TCP/IP layers, top to bottom
+Application
+Transport
+Internet
+Network Access
+@scenario
+The TCP/IP layer that covers OSI's Application, Presentation and Session layers :: Application
+The TCP/IP layer that covers OSI's Data Link and Physical layers :: Network Access
+The protocol that transfers email between mail systems :: SMTP
+The protocol used for secure remote administration :: SSH
+@section TCP, UDP and the Internet layer
+@priority high
+@read
+The Transport layer delivers data between application processes, and port numbers identify which process the data belongs to.
+
+TCP is connection-oriented and reliable: it uses sequencing, acknowledgments, and flow and congestion control. It is used for the web, email, file transfer and other applications that need reliability. UDP is connectionless with low overhead and no built-in reliability or ordering. It suits applications where low overhead or their own timing matters, such as many real-time and query/response applications (live video, DNS lookups).
+
+The Internet layer handles logical addressing and routing between networks. IP gives devices logical addresses, and routers read the destination IP address to forward packets. IP comes in two versions, IPv4 and IPv6. ICMP supports network control and diagnostics.
+
+Exam trap: IP delivers host to host; TCP and UDP deliver process to process, using ports.
+@tip
+TCP = Takes Care (reliable). UDP = U Don't Promise.
+@scenario
+A reliable, connection-oriented transport protocol with acknowledgments :: TCP
+A connectionless transport protocol with low overhead and no built-in reliability :: UDP
+What identifies the application process on a host :: port number
+The protocol for network control and diagnostics at the Internet layer :: ICMP
+@cloze
+Routers read the destination {{IP address}} to forward packets.
+@section IPv4 and IPv6
+@priority normal
+@read
+An IPv4 address identifies a network interface using 32 bits, written as four decimal numbers called octets, such as 192.168.1.10. A subnet mask or prefix length splits the address into a network part and a host part. CIDR notation writes the prefix after a slash, for example 192.168.1.0/24.
+
+Private IPv4 ranges are used inside organizations and homes, and NAT (Network Address Translation) translates private addresses to a public one for Internet access.
+
+IPv6 uses 128-bit addresses, giving a vastly larger address space. They are written in hexadecimal groups separated by colons, such as 2001:db8::1. IPv6 supports hierarchical addressing and efficient routing, and Neighbor Discovery replaces several IPv4 methods for finding local devices. Networks can run IPv4, IPv6, or both at once (dual-stack).
+@tip
+IPv4 = 32 bits, dots. IPv6 = 128 bits, colons.
+@scenario
+An address of 32 bits written as four decimal octets :: IPv4
+An address of 128 bits written in hexadecimal groups with colons :: IPv6
+Translating private IPv4 addresses to a public address for the Internet :: NAT
+Running IPv4 and IPv6 on the same network at once :: dual-stack
+@cloze
+In CIDR notation, 192.168.1.0/{{24}} means the first 24 bits are the network part.
+@section Encapsulation, a web request and TCP/IP security
+@priority normal
+@read
+When sending, each layer adds control information (a header, and for the link a trailer) needed by the same layer at the destination. This is encapsulation, as data moves down the stack: application data becomes a TCP segment, then an IP packet, then an Ethernet frame, then bits. At the receiver, the headers are processed and removed on the way up: decapsulation.
+
+A web request shows the layers cooperating: the browser creates application data, TCP adds ports to make a segment, IP adds addresses to make a packet, Ethernet or Wi-Fi carries it as a frame over the local link, routers forward it toward the server, and the server delivers the data to its application. Along the way DNS resolves the name and HTTPS adds security.
+
+Security works at every TCP/IP layer. Application: authentication, secure protocols and input validation. Transport: port controls, and TLS above TCP. Internet: IP filtering, routing security and segmentation. Network Access: 802.1X, Wi-Fi security and switch controls. Layered controls are stronger than relying on one.
+@tip
+Down the stack: Data, Segment, Packet, Frame, Bits.
+@sequence Encapsulation data units, top to bottom
+Data
+Segment
+Packet
+Frame
+Bits
+@scenario
+Adding headers as data moves down the stack :: encapsulation
+Removing headers as data moves up at the receiver :: decapsulation
+802.1X and Wi-Fi security protect this TCP/IP layer :: Network Access
+@section Added by the chatbot (check these)
+@priority normal
+@read
+[ADDED] A /24 network has 24 network bits and 8 host bits, so 2^8 = 256 addresses; two are reserved (the network and broadcast addresses), leaving 254 usable hosts. The common private IPv4 ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. In IPv6, a double colon (::) shortens one run of zero groups.
+@fact
+Three private IPv4 ranges :: *10.0.0.0/8*, *172.16.0.0/12*, *192.168.0.0/16* [ADDED]
+@cloze
+A /24 network has {{254}} usable host addresses. [ADDED]
+@link signals
+At which OSI layer do signals carry bits over the medium? :: Physical
+
+@topic lan Local Area Networks, Ethernet and Wi-Fi | from: Lecture III, Lecture X
+@summary
+A LAN connects devices in a small area with high speed and low delay.
+Ethernet (IEEE 802.3) is the wired LAN; Wi-Fi (IEEE 802.11) is the wireless one.
+Switches learn source MAC addresses and forward frames by destination MAC.
+VLANs split one physical LAN into separate broadcast domains.
+Good LANs balance performance, security, coverage, scalability and cost.
+@section What a LAN is, traits, topologies and devices
+@priority high
+@read
+A LAN (local area network) connects devices in a small, controlled area: a room, office, building, campus or small site. It connects computers, printers, servers, phones and other devices so they can share files, printers, applications and Internet access. The common technologies are Ethernet and Wi-Fi.
+
+Five traits set a LAN apart: a limited area, high speed, low latency (short paths mean little delay), private control (usually one organization) and resource sharing.
+
+A topology describes how devices are connected. In a star, devices connect to a central switch; it is the most common in Ethernet, and wireless LANs use an access point as the center. In a bus, devices share one backbone. In a ring, each device connects to two neighbors. In a mesh, there are multiple redundant paths.
+
+LAN devices: the NIC is a device's network interface; a switch connects LAN devices and forwards frames; an access point provides Wi-Fi; a router connects different networks, such as the LAN to the Internet; and a server provides shared services.
+@fact
+Five traits of a LAN :: *limited area*, *high speed*, *low latency*, *private control*, *resource sharing*
+Four network topologies :: *star*, *bus*, *ring*, *mesh*
+@scenario
+Every device connects to one central switch :: star
+Multiple redundant paths between devices :: mesh
+The device that connects the LAN to other networks such as the Internet :: router
+A device's own network interface :: NIC
+@section Ethernet, cabling and frames
+@priority normal
+@read
+Ethernet is the dominant wired LAN technology, standardized mainly by IEEE 802.3. Switches forward Ethernet frames between devices, and MAC addresses identify interfaces at the Data Link layer. Speeds range from Fast Ethernet (100 Mbps) to 1 Gbps, 10 Gbps and beyond.
+
+Cabling: twisted-pair copper (Cat5e, Cat6, Cat6A with RJ-45 connectors) is the common LAN cable; fiber optic carries light and supports long distances and high bandwidth; structured cabling (patch panels, outlets and cable runs) organizes a building's Ethernet. Cable choice depends on speed, distance, environment and cost.
+
+An Ethernet frame has five fields: destination MAC, source MAC, type/length, payload (for example an IP packet) and FCS (frame check sequence, for error detection).
+
+Modern switched Ethernet uses full-duplex links, so collisions are not normal on it. Wi-Fi shares one radio medium and uses CSMA/CA to reduce the chance of two devices sending at once.
+@fact
+Five fields of an Ethernet frame :: *destination MAC*, *source MAC*, *type/length*, *payload*, *FCS*
+@scenario
+The IEEE standard for Ethernet :: 802.3
+Cable that carries light and supports long distances :: fiber optic
+The frame field used for error detection :: FCS
+The method Wi-Fi uses to reduce simultaneous transmissions :: CSMA/CA
+@section How a switch works and VLANs
+@priority high
+@read
+A switch uses MAC addresses to decide where frames go. When a frame arrives, the switch learns the source MAC address and the port it came from. It then looks up the destination MAC address in its table. If the destination is known, it forwards the frame only out of that port. If it is unknown, it floods the frame within the VLAN.
+
+Exam trap: the switch learns from the SOURCE address and forwards by the DESTINATION address.
+
+A VLAN logically divides one physical LAN into separate broadcast domains, for example staff, students, guests and servers on one switch. VLANs improve organization, reduce broadcast traffic and support security policies between groups. Trunk links carry several VLANs using 802.1Q tagging. Traffic between VLANs needs Layer 3 routing.
+@tip
+Switch: LEARN the source, FORWARD by the destination.
+@sequence How a switch handles a frame
+Frame arrives
+Learn source MAC
+Look up destination MAC
+Forward if known
+Flood if unknown
+@scenario
+A switch receives a frame for a MAC address not in its table :: flood
+The tagging standard used for VLANs on trunk links :: 802.1Q
+@cloze
+VLANs split one physical LAN into separate {{broadcast domains}}, and traffic between VLANs needs {{Layer 3}} routing.
+@section Wi-Fi, Ethernet versus wireless and LAN security
+@priority normal
+@read
+Wi-Fi (wireless LAN) is based on IEEE 802.11. Access points connect wireless clients to the LAN and give mobility to laptops, phones, tablets and IoT devices. Performance depends on signal strength, interference, channel use, distance and obstacles, so access-point placement and channel planning matter. Modern generations are Wi-Fi 5, Wi-Fi 6/6E and Wi-Fi 7.
+
+Ethernet versus wireless: Ethernet uses copper or fiber, is limited by cables, has lower interference and needs cabling; Wi-Fi uses radio, gives high mobility, is more sensitive to interference and needs strong wireless authentication and encryption. Use Ethernet for stable, predictable connections, high sustained throughput or low interference; use Wi-Fi for mobility, flexible placement or less cabling; use both when a building needs wired infrastructure plus mobile and guest access.
+
+LAN security: strong authentication and least privilege, VLANs and firewall rules for sensitive systems, WPA2 or WPA3 (prefer WPA3), separate guest access, patched switches and access points, monitoring for unauthorized access points, and backups and redundancy.
+@fact
+Six factors in good LAN design :: *performance*, *mobility*, *security*, *coverage*, *scalability*, *cost*
+@scenario
+The IEEE standard for Wi-Fi :: 802.11
+You need stable, predictable connections and high sustained throughput :: Ethernet
+You need mobility and flexible placement with less cabling :: Wi-Fi
+The preferred Wi-Fi security standard for new setups :: WPA3
+@section Added by the chatbot (check these)
+@priority normal
+@read
+[ADDED] A MAC address is 48 bits long, written as six pairs of hexadecimal digits, such as 3C:22:FB:9A:10:7E. The first half usually identifies the manufacturer of the network interface.
+@cloze
+A MAC address is {{48}} bits long, written as six pairs of hexadecimal digits. [ADDED]
+@link models
+Which address does a switch learn and use to forward frames? :: MAC address
+
+@topic wan Wide Area Networks | from: Lecture IV
+@summary
+A WAN links separated LANs across cities, countries and continents, often over carrier networks.
+Sites connect through customer equipment and edge routers to the provider network.
+WAN links include leased lines, MPLS, SD-WAN, Internet VPNs, cellular and satellite.
+Bandwidth, latency, jitter, packet loss and availability measure WAN performance.
+WANs need firewalls, VPNs, monitoring and backup links because traffic crosses other people's networks.
+@section What a WAN is, LAN versus WAN and architecture
+@priority normal
+@read
+A WAN (wide area network) spans large distances, linking geographically separated LANs and networks, such as offices in different cities or countries. It often uses carrier or telecom infrastructure, with links over fiber, leased lines, MPLS, cellular, microwave or satellite. Examples are enterprise WANs, carrier networks and the Internet itself.
+
+LAN versus WAN: a LAN covers a room, building or campus, is usually owned by one organization, has lower latency, uses Ethernet and Wi-Fi, and shares local resources. A WAN covers a city, country or the globe, often uses several carriers, has higher and more variable latency, uses leased links, carriers, the Internet or wireless, and connects distant sites.
+
+In a typical enterprise WAN, customer premises equipment connects each site to the WAN, edge routers forward traffic between local and remote networks, the provider network carries traffic across the distance, and security devices sit at the site boundaries. Each branch has its own LAN, and redundant links improve resilience.
+@tip
+LAN = local and one owner. WAN = distant sites and providers.
+@fact
+Wide area network :: a network spanning *large geographic distances* that links *separated LANs*
+@scenario
+A company connects its headquarters and four branch offices in different cities :: WAN
+The router that forwards traffic between a site's LAN and remote networks :: edge router
+The equipment at the customer's site that connects it to the WAN :: customer premises equipment
+@section WAN technologies, devices and routing
+@priority high
+@read
+Six WAN connection technologies are chosen by distance, availability, cost and performance. A leased line is dedicated point-to-point connectivity. MPLS is a private WAN service managed by the provider. SD-WAN uses software to choose routes over multiple links. An Internet VPN builds encrypted tunnels across the public Internet. Cellular (4G/5G) connects fixed or mobile sites. Satellite reaches remote or hard-to-reach locations.
+
+Exam trap: MPLS is a private service run by the provider; an Internet VPN is an encrypted tunnel over the public Internet; SD-WAN is software choosing between several links.
+
+WAN devices: a router routes packets between networks; a firewall controls and filters traffic; a modem or ONT terminates the access line (ONT for fiber); a WAN edge device connects the site to provider services; a core router carries traffic through large networks.
+
+Routing decides how packets travel between distant networks. Routers use routing tables to choose paths. Static routes are configured by hand; dynamic routing protocols such as OSPF, IS-IS, BGP and RIP exchange reachability information automatically.
+@fact
+Six WAN connection technologies :: *leased line*, *MPLS*, *SD-WAN*, *Internet VPN*, *cellular*, *satellite*
+@scenario
+A dedicated point-to-point link between two sites :: leased line
+A private WAN service managed by the provider :: MPLS
+Software choosing routes over several links :: SD-WAN
+Encrypted tunnels across the public Internet :: Internet VPN
+Routes configured by hand by an administrator :: static routing
+@section WAN performance, security, advantages and challenges
+@priority normal
+@read
+Five factors measure WAN performance, all affected by distance and shared infrastructure. Bandwidth is the amount of data carried per second. Latency is the time data takes to cross the network. Jitter is the variation in packet delay, which matters for voice and video. Packet loss is packets dropped by congestion or link problems. Availability is how consistently the service stays usable.
+
+Exam trap: latency is the delay itself; jitter is how much the delay varies; bandwidth is capacity, not speed of arrival.
+
+Because WAN traffic crosses provider or public networks, security matters: firewalls at network boundaries, VPNs and encryption over untrusted networks, authentication and access control, segmentation of sensitive systems, monitoring of links and logs, and backups with alternative connections for critical sites.
+
+Advantages: WANs connect separated sites, enable central applications and services, support remote work and collaboration, and can give resilient paths. Challenges: higher cost than a small LAN, greater latency over long distances, dependence on service providers, and the need for careful security and monitoring.
+@tip
+Latency = delay. Jitter = delay that wobbles. Bandwidth = pipe size.
+@fact
+Five WAN performance factors :: *bandwidth*, *latency*, *jitter*, *packet loss*, *availability*
+@scenario
+The variation in packet delay that ruins voice and video calls :: jitter
+The time data takes to travel across the network :: latency
+The amount of data that can be carried per second :: bandwidth
+@fact
+Four challenges of WANs :: *higher cost*, *greater latency*, *dependence on providers*, *careful security and monitoring*
+@link lan
+Which local technologies connect devices inside each branch before the edge router links to the WAN? :: Ethernet and Wi-Fi
+
+@topic security Security in Computer Networks | from: Lecture VIII
+@summary
+Network security protects confidentiality, integrity and availability of information and services.
+Common threats are malware, phishing, DoS/DDoS, unauthorized access, eavesdropping and spoofing.
+Key controls are firewalls, encryption, authentication with MFA, least privilege, IDS/IPS, wireless security and segmentation.
+Security is continuous and layered: patch, MFA, back up, monitor, train and plan.
+@section Security goals and common threats
+@priority high
+@read
+Network security uses policies, technologies and practices to protect networked systems. It protects the confidentiality, integrity and availability of information and services, controls who and what can access network resources, and detects, prevents and responds to unauthorized activity. It applies to wired, wireless, Internet, cloud and enterprise networks, and it uses multiple layers rather than one mechanism.
+
+The CIA triad: confidentiality means only authorized people or systems can access information; integrity means information stays accurate and is changed only by authorized parties; availability means authorized users can reach systems and data when needed. One control often supports more than one goal.
+
+Six common threats: malware (malicious software such as ransomware, worms and trojans), phishing (fraudulent messages that steal credentials or information), DoS/DDoS (attempts to make services unavailable), unauthorized access (getting in without permission), eavesdropping (intercepting network communications) and spoofing (pretending to be another device, user or service).
+@fact
+Three goals of the CIA triad :: *confidentiality*, *integrity*, *availability*
+Six common network threats :: *malware*, *phishing*, *DoS/DDoS*, *unauthorized access*, *eavesdropping*, *spoofing*
+@scenario
+Someone secretly intercepts network traffic to read it :: eavesdropping
+An attacker pretends to be another device, user or service :: spoofing
+A flood of requests makes a service unavailable :: DoS/DDoS
+@section Firewalls, encryption and access control
+@priority high
+@read
+A firewall controls network traffic according to defined security rules, filtering by addresses, ports, protocols, applications and other attributes. A host-based firewall protects one endpoint; a network firewall enforces the boundary between network zones, such as the Internet and the internal LAN.
+
+Encryption turns plaintext into ciphertext, and decryption turns it back, protecting data from unauthorized reading or modification. TLS protects many application connections, including HTTPS, and VPNs encrypt traffic across untrusted networks. Exam trap: encryption protects confidentiality, but authentication and integrity checks are still needed.
+
+Access control begins by verifying identity and then limiting what the identity can do. Authentication verifies identity with passwords, certificates, tokens or biometrics. Authorization decides which resources and actions are permitted. MFA uses more than one authentication factor. Least privilege grants only the access a task needs. Strong access control reduces the damage from a compromised account.
+@scenario
+A firewall that protects one single device :: host-based firewall
+A firewall that enforces the boundary between network zones :: network firewall
+Verifying who a user is :: authentication
+Deciding what a logged-in user may do :: authorization
+Requiring a password plus a code from your phone :: MFA
+@cloze
+Encryption mainly protects {{confidentiality}}; authentication and integrity checks are still needed.
+@section Monitoring, wireless security, segmentation and best practices
+@priority normal
+@read
+An IDS detects suspicious activity and generates alerts. An IPS can also block or disrupt selected malicious traffic. A SIEM collects logs and security events for analysis, and human review and incident response remain important (the SOC team).
+
+Wireless security: use WPA2 or WPA3 (prefer WPA3 for new setups), strong authentication without shared default passwords, separate guests from internal resources, keep access points and controllers updated, and watch for unauthorized access points.
+
+Segmentation: VLANs create separate logical broadcast domains, and firewalls or Layer 3 policies control traffic between segments, so sensitive systems are isolated from less-trusted devices. It limits the spread of attacks.
+
+Best practices: patch systems and devices, use strong passwords and MFA, back up data and test recovery, use firewalls, endpoint protection and monitoring, train users against phishing, keep an incident-response plan, and follow least privilege by removing unneeded accounts and services. Security is a continuous process of people, technology and procedures, and defense in depth means no reliance on one mechanism.
+@scenario
+Detects suspicious activity and raises an alert, but does not block :: IDS
+Detects suspicious activity and can block the traffic :: IPS
+Collects logs and security events from many systems for analysis :: SIEM
+Splitting a network so an attack in one part can't spread easily :: segmentation
+@fact
+Five Wi-Fi security practices :: *WPA2 or WPA3*, *strong authentication*, *guest separation*, *updated access points*, *monitoring for rogue access points*
+@link models
+Which security protocol protects HTTPS connections, running above TCP? :: TLS
+@link lan
+Which tool creates separate logical broadcast domains to segment a network? :: VLANs
+@end

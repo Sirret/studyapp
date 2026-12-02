@@ -16,6 +16,18 @@ export interface ImportError {
 	message: string;
 }
 
+const FractionSchema = z.number().min(0).max(1);
+
+/** A `box:` line with a position: fractions of the image's width and height, top-left origin. */
+const PlacedBoxSchema = z.object({
+	label: TextSchema,
+	x: FractionSchema,
+	y: FractionSchema,
+	w: FractionSchema.positive(),
+	h: FractionSchema.positive()
+});
+export type PlacedBox = z.infer<typeof PlacedBoxSchema>;
+
 /** One `left :: right` line, which becomes one note. */
 const PairEntrySchema = z.object({
 	line: LineSchema,
@@ -118,7 +130,11 @@ export const BlockSchema = z.discriminatedUnion('kind', [
 		...blockBase,
 		file: TextSchema,
 		/** Labels from `box: <label>` lines, to place in the editor (Decisions log "Phase 6 step 6"). */
-		labels: z.array(TextSchema)
+		labels: z.array(TextSchema),
+		/** `box: <label> @ x y w h` lines, already placed (Decisions log "Import: box positions"). */
+		boxes: z.array(PlacedBoxSchema).optional(),
+		/** `hide: all | one`, at most once; absent = one. */
+		hide: z.enum(['one', 'all']).optional()
 	}),
 	z.object({
 		kind: z.literal('coverage'),

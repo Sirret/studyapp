@@ -6,6 +6,10 @@ import type { Logger } from '#lib/log/logger.ts';
 import type { Result } from '#lib/util/result.ts';
 import type { CardListView } from './card-list-types.ts';
 import { toCardList } from './card-list.ts';
+
+/** The image and diagram editor screens, as SvelteKit route IDs. */
+export type EditorRoute =
+	'/course/[courseId]/image/[noteId]' | '/course/[courseId]/diagram/[noteId]';
 import { NoteRegenWriter } from './note-regen.ts';
 import type { ReplayService } from './replay-service.ts';
 
@@ -57,17 +61,19 @@ export class CardListService {
 	}
 
 	/**
-	 * Where an image or diagram note is edited (its own editor screen; the card list's inline
-	 * editor has no fields for them), or `null` for every other type.
+	 * Which editor screen an image or diagram note opens in (its own screen; the card list's
+	 * inline editor has no fields for them), or `null` for every other type. A route ID: the
+	 * caller passes it to `resolve()` from `$app/paths`, which adds the base path (`/studyapp` on
+	 * GitHub Pages). Services can't import `$app`, so they never build the href themselves.
 	 *
-	 * @see WIP step 7; BUILD_PLAN §7
+	 * @see BUILD_PLAN §7; Decisions log "Built-in courses: my own packs"
 	 */
-	editorHref(note: { courseId: CourseId; noteId: NoteId; type: NoteType }): string | null {
-		switch (note.type) {
+	editorRoute(type: NoteType): EditorRoute | null {
+		switch (type) {
 			case 'occlusion':
-				return `/course/${note.courseId}/image/${note.noteId}`;
+				return '/course/[courseId]/image/[noteId]';
 			case 'diagram':
-				return `/course/${note.courseId}/diagram/${note.noteId}`;
+				return '/course/[courseId]/diagram/[noteId]';
 			default:
 				return null;
 		}

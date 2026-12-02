@@ -255,6 +255,8 @@ export const OCCLUSION_NEW_BOX = { w: 0.16, h: 0.07 } as const;
 export const OCCLUSION_MIN_BOX = 0.02;
 /** One press of a move or resize button in the occlusion editor, as a fraction of the image side. */
 export const OCCLUSION_NUDGE = 0.01;
+/** Rounding allowed in an imported `box: <label> @ x y w h` before it is clamped to the image (Decisions log "Import: box positions"). */
+export const IMPORT_BOX_ROUNDING = 0.001;
 /** Largest diagram drawn; bigger ones show "too big to draw, edit as text" (Decisions log "Phase 6 Q4"). */
 export const DIAGRAM_MAX_NODES = 24;
 export const DIAGRAM_MAX_EDGES = 40;
