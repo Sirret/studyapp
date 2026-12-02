@@ -10,6 +10,7 @@
 	import SectionHeading from '#lib/ui/components/SectionHeading.svelte';
 	import StickyNote from '#lib/ui/components/StickyNote.svelte';
 	import PawLoader from '#lib/ui/delight/PawLoader.svelte';
+	import AddMyCourses from '#lib/ui/home/AddMyCourses.svelte';
 	import { examLine, shelfLine, workLine } from '#lib/ui/home/home-text.ts';
 	import BottomNav from '#lib/ui/layout/BottomNav.svelte';
 	import { bottomNavHrefs } from '#lib/ui/layout/nav-hrefs.ts';
@@ -143,6 +144,7 @@
 		{/each}
 		<Row gap="sm">
 			<Button variant="secondary" href={resolve('/planner')}>Plan and availability</Button>
+			<AddMyCourses label="Built-in courses" variant="ghost" onadded={() => void refresh()} />
 		</Row>
 	{/if}
 	<BottomNav active="shelf" hrefs={navHrefs} />

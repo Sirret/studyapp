@@ -60,7 +60,10 @@
 		try {
 			const cards = await service();
 			view = await cards.list(courseId);
-			editorHref = (row) => cards.editorHref({ courseId, noteId: row.noteId, type: row.type });
+			editorHref = (row) => {
+				const route = cards.editorRoute(row.type);
+				return route ? resolve(route, { courseId, noteId: row.noteId }) : null;
+			};
 		} catch (error: unknown) {
 			logger.error('cards', 'list not loaded', { error: String(error) });
 			failed = true;

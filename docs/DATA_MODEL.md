@@ -367,7 +367,7 @@ Indexes: `id, hash, sourceHash`.
 | `compare` | `{ items: string[]; rows: { attribute: string; values: string[] }[] }` — `values.length === items.length` |
 | `scenario` | `{ situation: string; answer: string }` |
 | `diagram` | `{ kind: 'stack' \| 'flow'; name: string; nodes: { id: ID; label: string; role?: string }[]; edges: { id: ID; from: ID; to: ID; label?: string }[]; layout?: Record<ID, { x: number; y: number }>; sourceMediaId?: ID }` — `stack` has no edges; edge endpoints must exist |
-| `occlusion` | `{ mediaId: ID; boxes: { id: ID; x: number; y: number; w: number; h: number; label: string }[]; hide?: 'one' \| 'all'; title?: string; unplaced?: string[] }` — `x,y,w,h` are fractions in [0, 1]; box `id`s are UUIDs, so deleting or reordering boxes never moves history to another card. `hide`: hide one box at a time (default, absent) or all of them, set per image. `title`: the image's name for screen readers (default: the file name). `unplaced`: labels from the import's `box:` lines not yet given a position; they make no cards until placed (Phase 6) |
+| `occlusion` | `{ mediaId: ID; boxes: { id: ID; x: number; y: number; w: number; h: number; label: string }[]; hide?: 'one' \| 'all'; title?: string; unplaced?: string[] }` — `x,y,w,h` are fractions in [0, 1]; box `id`s are UUIDs, so deleting or reordering boxes never moves history to another card. `hide`: hide one box at a time (default, absent) or all of them, set per image. `title`: the image's name for screen readers (default: the file name). `unplaced`: labels from the import's `box:` lines not yet given a position; they make no cards until placed (Phase 6). An import's `box: <label> @ x y w h` lines become `boxes` directly and its `hide:` line sets `hide` (Decisions log "Import: box positions") |
 
 ### 4.3 Card variants
 
@@ -436,6 +436,7 @@ From an Import v2 reply (docs/PROMPTS.md §3 FORMAT, §6).
 | `studyScope` | `Record<CourseId, { topicIds: ID[]; chunkIds: ID[] }>` | content | Per course, the topics and sections every mode studies (SESSION_NOTES §J). No entry, or both lists empty = the whole course; a card is in scope when its note's topic or section is listed (Decisions log "Phase 8.6 Q12") |
 | `cardPathsVersion` | `number` (int ≥ 0) | local | The card-path version (`CARD_PATHS_VERSION`) stored cards were last brought onto: when lower, `refreshCardPaths` updates kept cards' `path` once (IDs and events untouched) and replays them (Decisions log "Phase 8.6 Q19") |
 | `sampleCourseSeeded` | `true` | local | The sample course was added at least once (Welcome's "Try a sample course" tap). A record only: nothing reads it to block a re-add, so a student back on Welcome can add the sample again (BUILD_PLAN Decisions log, "Phase 8.6 Q17") |
+| `builtinCourses` | `Record<string, CourseId>` | local | Built-in course id (`content/builtin/index.ts`) → the course "Add my courses" made from it. A built-in course shows "Added" (and can't be added twice) only while that course is live; after a delete it can be added again (BUILD_PLAN Decisions log, "Built-in courses: my own packs") |
 
 `Settings`:
 
