@@ -231,4 +231,53 @@ test.describe('layout', { tag: '@both' }, () => {
 		await expect(page.getByRole('heading', { name: 'Card list and import fixes' })).toBeVisible();
 		await expectNoSidewaysScroll(page);
 	});
+
+	/** UX pass step 1 (`docs/UX_FIX_PASS.md` A2, B; DESIGN §7, §10): the new page and control pieces. */
+	test('the page layout and control pieces fit; the split grid has two columns from 1024 px', async ({
+		page
+	}) => {
+		await page.goto('/dev/ui');
+		const light = (id: string) =>
+			page.locator(`[data-guide-section="${id}"] [data-guide-theme="light"]`);
+		await expect(light('controls')).toBeVisible();
+		// Every row's left and right edges, measured at once (the guide is long; one call is fast).
+		const width = page.viewportSize()?.width ?? 0;
+		for (const id of ['page', 'controls']) {
+			const edges = await light(id)
+				.locator('.row .items')
+				.evaluateAll((rows) =>
+					rows.map((row) => {
+						const box = row.getBoundingClientRect();
+						return { left: box.left, right: box.right };
+					})
+				);
+			expect(edges.length, id).toBeGreaterThan(0);
+			for (const [i, { left, right }] of edges.entries()) {
+				expect(left, `${id} row ${i}`).toBeGreaterThanOrEqual(0);
+				expect(right, `${id} row ${i}`).toBeLessThanOrEqual(width + 0.5);
+			}
+		}
+		await expectNoSidewaysScroll(page);
+
+		const split = light('page').locator('.grid.split').first();
+		const main = await split.locator('[data-column="main"]').boundingBox();
+		const side = await split.locator('[data-column="side"]').boundingBox();
+		expect(main).not.toBeNull();
+		expect(side).not.toBeNull();
+		if ((page.viewportSize()?.width ?? 0) >= 1024) {
+			expect(side!.x).toBeGreaterThan(main!.x + main!.width - 1);
+			expect(Math.abs(side!.y - main!.y)).toBeLessThan(1);
+		} else {
+			expect(side!.y).toBeGreaterThanOrEqual(main!.y + main!.height - 1);
+		}
+
+		// The BookCard's … menu opens inside the window at either width.
+		await light('controls')
+			.getByRole('button', { name: /More for Operating systems/ })
+			.click();
+		await expectWithinWidth(
+			page,
+			page.getByRole('menu', { name: /More for Operating systems/ }).first()
+		);
+	});
 });
