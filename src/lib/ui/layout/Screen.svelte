@@ -3,7 +3,8 @@
 	safe-area insets, room for the bottom nav or a pinned action. Screens put their content in it
 	and need no styles of their own. A `side` snippet (the Sidebar) shows from 1024 px as a sticky
 	260 px column beside the screen, the pair centred up to 1280 px (DESIGN §10); below that it is
-	not shown and the BottomNav carries the navigation.
+	not shown and the BottomNav carries the navigation. `container` widens the content to the page
+	container (DESIGN §10: up to 1180 px beside the Sidebar) for screens laid out with PageGrid.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -14,6 +15,7 @@
 		side,
 		nav = false,
 		wide = false,
+		container = false,
 		children
 	}: {
 		top?: Snippet;
@@ -21,13 +23,14 @@
 		side?: Snippet;
 		nav?: boolean;
 		wide?: boolean;
+		container?: boolean;
 		children: Snippet;
 	} = $props();
 </script>
 
-<div class="page">
+<div class="page" class:container>
 	{#if side}<aside class="side">{@render side()}</aside>{/if}
-	<div class="screen" class:nav class:wide>
+	<div class="screen" class:nav class:wide class:container>
 		{#if top}<div class="top">{@render top()}</div>{/if}
 		<main class="content">{@render children()}</main>
 		{#if bottom}<div class="bottom">{@render bottom()}</div>{/if}
@@ -42,6 +45,11 @@
 		width: 100%;
 		max-width: var(--page-max);
 		margin: 0 auto;
+	}
+
+	/* The Sidebar plus the 1180 px container, so the container is centred in the space beside it. */
+	.page.container {
+		max-width: calc(var(--sidebar-width) + var(--page-container));
 	}
 
 	.side {
@@ -86,6 +94,10 @@
 
 	.wide .content {
 		max-width: none;
+	}
+
+	.container .content {
+		max-width: var(--page-container);
 	}
 
 	@media (--desktop) {

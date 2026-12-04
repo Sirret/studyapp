@@ -24,6 +24,7 @@
 	import Screen from '#lib/ui/layout/Screen.svelte';
 	import Sidebar from '#lib/ui/layout/Sidebar.svelte';
 	import TopBar from '#lib/ui/layout/TopBar.svelte';
+	import Walkthrough from '#lib/ui/home/Walkthrough.svelte';
 	import Button from '#lib/ui/primitives/Button.svelte';
 	import Icon from '#lib/ui/primitives/Icon.svelte';
 	import { countOf } from '#lib/util/plural.ts';
@@ -136,6 +137,7 @@
 			eyebrow="Course · {countOf(scope.of, 'topic')} · {countOf(sections, 'section')}"
 			title={today.course.name}
 		/>
+		<Walkthrough place="course" />
 		<ScopeSheet {courseId} view={scope} onsaved={refresh} />
 		<ModeDoorRow>
 			{#each courseDoors(today, topics) as door (door.mode)}

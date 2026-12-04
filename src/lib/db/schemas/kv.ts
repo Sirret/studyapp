@@ -5,7 +5,8 @@ import {
 	DEFAULT_SLEEP_WINDOW,
 	RETENTION,
 	RETENTION_MAX,
-	RETENTION_MIN
+	RETENTION_MIN,
+	WALKTHROUGH_STEPS
 } from '#lib/config/defaults.ts';
 import {
 	DeviceIdSchema,
@@ -89,6 +90,19 @@ export const DEFAULT_AVAILABILITY: Availability = {
 };
 
 /**
+ * The first-run walkthrough (UX_FIX_PASS B2): `step` is 1-based; `done` once finished or skipped;
+ * `replay` while Settings' "Replay the walkthrough" runs it, when only Next and Skip move it.
+ *
+ * @see DATA_MODEL §5
+ */
+export const WalkthroughStateSchema = z.object({
+	step: z.number().int().min(1).max(WALKTHROUGH_STEPS),
+	done: z.boolean(),
+	replay: z.boolean()
+});
+export type WalkthroughState = z.infer<typeof WalkthroughStateSchema>;
+
+/**
  * Every `kv` key and the schema of its value. Reads are validated against this.
  *
  * @see DATA_MODEL §5
@@ -118,7 +132,9 @@ export const KV_SCHEMAS = {
 	/** The card-path version stored cards were last refreshed to (`CARD_PATHS_VERSION`). @see path-refresh.ts */
 	cardPathsVersion: z.number().int().nonnegative(),
 	/** Per course, the topics and sections every mode studies; no entry = the whole course. @see scope.ts */
-	studyScope: z.record(CourseIdSchema, StudyScopeSchema)
+	studyScope: z.record(CourseIdSchema, StudyScopeSchema),
+	/** The first-run walkthrough: the step it is on, whether it is finished, and whether Settings replayed it. @see walkthrough-service.ts */
+	walkthrough: WalkthroughStateSchema
 };
 export type KvKey = keyof typeof KV_SCHEMAS;
 export type KvValue<K extends KvKey> = z.infer<(typeof KV_SCHEMAS)[K]>;

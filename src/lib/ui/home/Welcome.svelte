@@ -1,17 +1,18 @@
 <!--
 	Welcome (SESSION_NOTES §K, DESIGN §12 "Welcome"): shown whenever there are no courses. Yuki says
-	hello, a 3-step "how it works", then "Try a sample course" (primary), "Add my courses" (the
-	built-in courses, Decisions log "Built-in courses"), "Bring my lectures" and "Make cards by hand". Never a payment-style push to add a course.
+	hello beside the bubble (DESIGN §9), then "Try a sample course" (primary, in view without
+	scrolling at 390×844: UX_FIX_PASS B1), "Add my courses" (the built-in courses, Decisions log
+	"Built-in courses"), "Bring my lectures" and "Make cards by hand", then the 3-step "how it
+	works". Welcome is the walkthrough's first step (import or sample), so no walkthrough card shows
+	here. Never a payment-style push to add a course.
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { prefs } from '#lib/services/preferences.svelte.ts';
 	import Hero from '../components/Hero.svelte';
 	import AddMyCourses from './AddMyCourses.svelte';
-	import SpeechBubble from '../components/SpeechBubble.svelte';
-	import Yuki from '../components/yuki/Yuki.svelte';
+	import YukiSays from '../components/YukiSays.svelte';
 	import { effectOn } from '../delight/delight.ts';
-	import Row from '../layout/Row.svelte';
 	import Stack from '../layout/Stack.svelte';
 	import Button from '../primitives/Button.svelte';
 	import Card from '../primitives/Card.svelte';
@@ -51,12 +52,19 @@
 	subline="A warm den for your lectures."
 	snow={effectOn('snowFall', prefs.companion)}
 />
-{#if prefs.companion !== 'off'}
-	<Row gap="md">
-		<Yuki state="idle" size={YUKI_SIZE} />
-		<SpeechBubble text="Hi, I'm {prefs.companionName}. Here's how it works." />
-	</Row>
-{/if}
+<YukiSays
+	size={YUKI_SIZE}
+	yuki={prefs.companion !== 'off'}
+	text="Hi, I'm {prefs.companionName}. Start with a sample course, or bring your lectures."
+/>
+<Stack gap="sm">
+	<Button full loading={adding} onclick={onsample} data-try-sample>Try a sample course</Button>
+	<AddMyCourses full {onadded} />
+	<Button full variant="secondary" href={resolve('/import')}>Bring my lectures</Button>
+	<Button full variant="ghost" href={resolve('/course/new')} data-make-by-hand
+		>Make cards by hand</Button
+	>
+</Stack>
 <Card label="How it works" tag="section">
 	<ol class="steps">
 		{#each STEPS as step, i (step.title)}
@@ -67,14 +75,6 @@
 		{/each}
 	</ol>
 </Card>
-<Stack gap="sm">
-	<Button full loading={adding} onclick={onsample} data-try-sample>Try a sample course</Button>
-	<AddMyCourses full {onadded} />
-	<Button full variant="secondary" href={resolve('/import')}>Bring my lectures</Button>
-	<Button full variant="ghost" href={resolve('/course/new')} data-make-by-hand
-		>Make cards by hand</Button
-	>
-</Stack>
 
 <style>
 	.steps {

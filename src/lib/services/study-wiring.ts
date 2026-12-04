@@ -26,6 +26,7 @@ import { LearnService } from './learn-service.ts';
 import { PracticeService } from './practice-service.ts';
 import { ScopeService } from './scope-service.ts';
 import { HomeService } from './home-service.ts';
+import { WalkthroughService } from './walkthrough-service.ts';
 
 const newId = () => crypto.randomUUID();
 const clock = () => Date.now();
@@ -151,3 +152,6 @@ export const practiceService = new PracticeService({
 
 /** Home's "Where you left off" and the Shelf's reading progress (SESSION_NOTES §K). */
 export const homeService = new HomeService({ repos: planRepos, events, learn: learnService });
+
+/** The first-run walkthrough on Home and the course page (UX_FIX_PASS B2). */
+export const walkthroughService = new WalkthroughService({ kv, courses: repos.courses, events });

@@ -14,6 +14,11 @@ TCP :: Transmission Control Protocol
 UDP :: connectionless delivery [CHECK]
 @end`;
 
+/** DESIGN §9: at most one Yuki on screen (the Sidebar's counts). */
+async function expectOneYukiAtMost(page: Page): Promise<void> {
+	expect(await page.locator('[data-yuki-state]:visible').count()).toBeLessThanOrEqual(1);
+}
+
 async function expectNoSidewaysScroll(page: Page): Promise<void> {
 	const overflow = await page.evaluate(
 		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -58,10 +63,13 @@ test.describe('layout', { tag: '@both' }, () => {
 		await page.goto('/');
 		await expectWithinWidth(page, page.locator('[data-try-sample]'));
 		await expectNoSidewaysScroll(page);
+		await expectOneYukiAtMost(page);
 		await page.getByRole('link', { name: 'Settings' }).click();
 		await expectWithinWidth(page, page.getByRole('button', { name: 'Word bank' }));
 		await expectWithinWidth(page, page.getByRole('button', { name: 'Off' }));
+		await expectWithinWidth(page, page.locator('[data-replay-walkthrough]'));
 		await expectNoSidewaysScroll(page);
+		await expectOneYukiAtMost(page);
 		await page.goto('/courses');
 		await expect(page.getByText('No courses on the shelf yet.')).toBeVisible();
 		await expectNoSidewaysScroll(page);
@@ -105,7 +113,16 @@ test.describe('layout', { tag: '@both' }, () => {
 	test('the course page and All cards fit', async ({ page }) => {
 		await courseWithCards(page);
 		await expectWithinWidth(page, page.getByRole('link', { name: 'See all cards' }));
+		await expectWithinWidth(page, page.getByRole('button', { name: 'Next' }));
 		await expectNoSidewaysScroll(page);
+		await expectOneYukiAtMost(page);
+		// Home with a course: walkthrough, shelf preview, one Yuki (UX pass 2a).
+		await page.goto('/');
+		await expectWithinWidth(page, page.locator('[data-walkthrough]'));
+		await expectWithinWidth(page, page.locator('[data-all-courses]'));
+		await expectNoSidewaysScroll(page);
+		await expectOneYukiAtMost(page);
+		await page.goBack();
 		await page.getByRole('link', { name: 'See all cards' }).click();
 		const row = page.getByRole('article', { name: 'UDP' });
 		await expect(row).toBeVisible();

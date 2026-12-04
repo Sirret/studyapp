@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { Settings } from '#lib/db/schemas/kv.ts';
 	import { logger } from '#lib/services/app.ts';
@@ -23,7 +24,8 @@
 
 	/**
 	 * Settings (DESIGN §12 "Settings", SESSION_NOTES A11): theme (the dark one is "Lamp-light"),
-	 * companion, haptics, sound effects and spelling. Each change saves straight away. The music
+	 * companion, haptics, sound effects and spelling, and "Replay the walkthrough" (UX_FIX_PASS B11).
+	 * Each change saves straight away. The music
 	 * toggle stays hidden until Phase 10 (Decisions log, "Phase 8.6 Q11").
 	 */
 	const navHrefs = bottomNavHrefs();
@@ -82,6 +84,13 @@
 	function setSpelling(value: Settings['spellingMode']): void {
 		spelling = value;
 		save(service().then((settings) => settings.update({ spellingMode: value })));
+	}
+
+	/** Starts the first-run walkthrough again from step 1, on Home. */
+	async function replayWalkthrough(): Promise<void> {
+		const { walkthroughService } = await import('#lib/services/study-wiring.ts');
+		await walkthroughService.replay();
+		await goto(resolve('/'));
 	}
 </script>
 
@@ -161,6 +170,21 @@
 						? 'Pick the word from a short bank, with its first letter shown. Easier on spelling.'
 						: 'Type the missing word. Small typos still count as right.'}
 				</span>
+			</Stack>
+		</Card>
+		<SectionHeading title="Getting started" />
+		<Card>
+			<Stack gap="sm">
+				<span class="hint"
+					>{prefs.companionName} walks you through the first steps again, on Home.</span
+				>
+				<div>
+					<Button
+						variant="secondary"
+						onclick={() => save(replayWalkthrough())}
+						data-replay-walkthrough>Replay the walkthrough</Button
+					>
+				</div>
 			</Stack>
 		</Card>
 	{/if}

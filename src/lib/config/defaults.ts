@@ -273,6 +273,12 @@ export const DIAGRAM_STACK_GAP = 8;
 /** Zoom range and one press of the zoom buttons (1 = the picture fits the frame's width). */
 export const ZOOM = { min: 1, max: 3, step: 0.5 } as const;
 
+// UX pass — first-run walkthrough (UX_FIX_PASS B2, Decisions log "UX pass Q9").
+/** Steps in the first-run walkthrough: import or sample, pick what to study, exam date, first session. */
+export const WALKTHROUGH_STEPS = 4;
+/** Courses in Home's shelf preview (DESIGN §10 Home); "All courses" opens the rest on the Shelf. */
+export const HOME_SHELF_PREVIEW = 6;
+
 // Dev seed — `/dev/seed`, test and dev builds only (Decisions log "Pre-review step: /dev/seed").
 /** Seed for the synthetic study history, so every seeded run is the same. */
 export const DEV_SEED_RNG_SEED = 20261124;
