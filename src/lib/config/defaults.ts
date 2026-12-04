@@ -279,6 +279,10 @@ export const WALKTHROUGH_STEPS = 4;
 /** Courses in Home's shelf preview (DESIGN §10 Home); "All courses" opens the rest on the Shelf. */
 export const HOME_SHELF_PREVIEW = 6;
 
+// UX pass — Shelf folders (UX_FIX_PASS Part C, Decisions log "UX pass Q6").
+/** Longest Shelf folder name, after trimming. */
+export const FOLDER_NAME_MAX = 40;
+
 // Dev seed — `/dev/seed`, test and dev builds only (Decisions log "Pre-review step: /dev/seed").
 /** Seed for the synthetic study history, so every seeded run is the same. */
 export const DEV_SEED_RNG_SEED = 20261124;

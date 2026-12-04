@@ -27,6 +27,7 @@ import { PracticeService } from './practice-service.ts';
 import { ScopeService } from './scope-service.ts';
 import { HomeService } from './home-service.ts';
 import { WalkthroughService } from './walkthrough-service.ts';
+import { FolderService } from './folder-service.ts';
 
 const newId = () => crypto.randomUUID();
 const clock = () => Date.now();
@@ -155,3 +156,10 @@ export const homeService = new HomeService({ repos: planRepos, events, learn: le
 
 /** The first-run walkthrough on Home and the course page (UX_FIX_PASS B2). */
 export const walkthroughService = new WalkthroughService({ kv, courses: repos.courses, events });
+
+/** Shelf folders and "My order" (UX_FIX_PASS Part C, B4). */
+export const folderService = new FolderService({
+	kv,
+	courses: repos.courses,
+	newId: () => crypto.randomUUID()
+});

@@ -3,6 +3,7 @@ import {
 	DEFAULT_DAY_MINUTES,
 	DEFAULT_EXAM_MORNING_MINUTES,
 	DEFAULT_SLEEP_WINDOW,
+	FOLDER_NAME_MAX,
 	RETENTION,
 	RETENTION_MAX,
 	RETENTION_MIN,
@@ -16,7 +17,8 @@ import {
 	MaterialSchema,
 	CourseIdSchema,
 	TopicIdSchema,
-	ChunkIdSchema
+	ChunkIdSchema,
+	FolderIdSchema
 } from './common.ts';
 
 /**
@@ -103,6 +105,31 @@ export const WalkthroughStateSchema = z.object({
 export type WalkthroughState = z.infer<typeof WalkthroughStateSchema>;
 
 /**
+ * One Shelf folder (UX_FIX_PASS Part C): a trimmed name, unique ignoring case, and the courses in
+ * it in the order they were added. A course can be in several folders or none.
+ *
+ * @see DATA_MODEL §5
+ */
+export const ShelfFolderSchema = z.object({
+	id: FolderIdSchema,
+	name: z.string().min(1).max(FOLDER_NAME_MAX),
+	courseIds: z.array(CourseIdSchema)
+});
+export type ShelfFolder = z.infer<typeof ShelfFolderSchema>;
+
+/**
+ * The Shelf's folders and "My order" (Decisions log "UX pass Q6"): device-local until the
+ * Phase 9 export carries it. Course colour stays on the course record.
+ *
+ * @see DATA_MODEL §5
+ */
+export const ShelfStateSchema = z.object({
+	folders: z.array(ShelfFolderSchema),
+	order: z.array(CourseIdSchema)
+});
+export type ShelfState = z.infer<typeof ShelfStateSchema>;
+
+/**
  * Every `kv` key and the schema of its value. Reads are validated against this.
  *
  * @see DATA_MODEL §5
@@ -134,7 +161,9 @@ export const KV_SCHEMAS = {
 	/** Per course, the topics and sections every mode studies; no entry = the whole course. @see scope.ts */
 	studyScope: z.record(CourseIdSchema, StudyScopeSchema),
 	/** The first-run walkthrough: the step it is on, whether it is finished, and whether Settings replayed it. @see walkthrough-service.ts */
-	walkthrough: WalkthroughStateSchema
+	walkthrough: WalkthroughStateSchema,
+	/** Shelf folders and "My order". @see folder-service.ts */
+	shelf: ShelfStateSchema
 };
 export type KvKey = keyof typeof KV_SCHEMAS;
 export type KvValue<K extends KvKey> = z.infer<(typeof KV_SCHEMAS)[K]>;
