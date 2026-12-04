@@ -2,6 +2,9 @@
 
 Spec: `docs/UX_FIX_PASS.md` (user-approved, values are the spec; where a value fails contrast or doesn't fit, stop and ask). Part A gets merged into `DESIGN.md` in step 0; after that DESIGN.md is the single source for the look. Base commit **2d2d5a6** (pushed). **Push only after the user confirms.** Reviewer runs at the end (CLAUDE.md step 5).
 
+## Pending push (side task, 2026-12-04)
+Local `main` was rewritten to remove the `Co-Authored-By: Claude` lines (14 commits, 14–21 Nov; the user's request), and the docs' commit IDs were updated (d1d920b). **GitHub still has the old history.** The force-push failed only because the upload speed was ~12 KB/s (HTTP 408). On a normal connection run `git push --force-with-lease origin main` (the pre-push tests run first). Then check GitHub, and delete the local `backup/before-credit-rewrite` branch (old history) and the merged local `feature/builtin-courses` once the user agrees.
+
 ## Checkpoint log
 
 | Date | Phase | Step | Model | What was done | Files | Next | Commit |
