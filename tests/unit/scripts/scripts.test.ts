@@ -6,7 +6,11 @@ import {
 	findShellRoots,
 	type ViteManifest
 } from '../../../scripts/lib/bundle.ts';
-import { aiCreditLines } from '../../../scripts/lib/ai-credit.ts';
+import {
+	aiCreditLines,
+	COMMIT_SUBJECT_MAX,
+	subjectProblem
+} from '../../../scripts/lib/ai-credit.ts';
 import { findStubs } from '../../../scripts/lib/stubs.ts';
 import { buildSummary, type SummaryInput } from '../../../scripts/lib/summary.ts';
 
@@ -294,5 +298,23 @@ describe('aiCreditLines (commit-msg hook)', () => {
 			'# Co-Authored-By: Claude <noreply@anthropic.com>'
 		].join('\n');
 		expect(aiCreditLines(message)).toStrictEqual([]);
+	});
+});
+
+describe('subjectProblem (commit-msg hook)', () => {
+	it('accepts a subject up to the limit, with or without a body', () => {
+		expect(subjectProblem('x'.repeat(COMMIT_SUBJECT_MAX))).toBeNull();
+		const body = '- a body line may be longer than the subject limit, that is fine here';
+		expect(subjectProblem(`feat(home): two columns\n\n${body}`)).toBeNull();
+	});
+
+	it('refuses a longer subject, skipping git comment lines', () => {
+		const long = 'x'.repeat(COMMIT_SUBJECT_MAX + 1);
+		expect(subjectProblem(`# comment\n${long}`)).toMatch(/73 characters/);
+	});
+
+	it('leaves merge and revert subjects alone', () => {
+		expect(subjectProblem(`Merge branch '${'x'.repeat(80)}'`)).toBeNull();
+		expect(subjectProblem(`Revert "${'x'.repeat(80)}"`)).toBeNull();
 	});
 });
