@@ -78,6 +78,7 @@
 	},
 	"simple-git-hooks": {
 		"pre-commit": "npx lint-staged && npm run check && npx vitest run --changed --passWithNoTests",
+		"commit-msg": "node scripts/commit-msg.ts \"$1\"",
 		"pre-push": "npm run test"
 	},
 	"lint-staged": {

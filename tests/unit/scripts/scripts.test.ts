@@ -6,6 +6,7 @@ import {
 	findShellRoots,
 	type ViteManifest
 } from '../../../scripts/lib/bundle.ts';
+import { aiCreditLines } from '../../../scripts/lib/ai-credit.ts';
 import { findStubs } from '../../../scripts/lib/stubs.ts';
 import { buildSummary, type SummaryInput } from '../../../scripts/lib/summary.ts';
 
@@ -270,5 +271,28 @@ describe('findShellRoots', () => {
 
 	it('reports what is missing when the build layout changes', () => {
 		expect(findShellRoots({}, readNode).missing).toHaveLength(6);
+	});
+});
+
+describe('aiCreditLines (commit-msg hook)', () => {
+	it('flags a Claude or Anthropic co-author trailer and the Claude Code footer', () => {
+		const message = [
+			'feat: something',
+			'',
+			'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>',
+			'co-authored-by: Claude <someone@example.com>',
+			'🤖 Generated with [Claude Code](https://claude.com/claude-code)'
+		].join('\n');
+		expect(aiCreditLines(message)).toHaveLength(3);
+	});
+
+	it('lets ordinary messages through, a human co-author and git comment lines included', () => {
+		const message = [
+			'docs: mention Claude Code in CLAUDE.md',
+			'',
+			'Co-Authored-By: Sam <sam@example.com>',
+			'# Co-Authored-By: Claude <noreply@anthropic.com>'
+		].join('\n');
+		expect(aiCreditLines(message)).toStrictEqual([]);
 	});
 });

@@ -32,6 +32,7 @@ The docs, for reference:
 - **ts-fsrs 6 declares Node ≥ 24:** under the local Node 23, npm quietly installs 5.x. Pin `ts-fsrs@^6`; only `engine/fsrs.ts` imports it (the legacy sync `fsrs()` facade).
 - **Pre-commit runs `vitest --changed`**, which includes untracked test files. While `spec-test-writer`'s tests are still failing (workflow step 2), commit the implementation together with them rather than committing other files first.
 - **Big commits on Windows:** with ~70 staged files the pre-commit `eslint --fix` fails with "The command line is too long". Commit in groups of about 40 files (e.g. engine + its tests, then UI, then docs); never skip the hook.
+- **No AI credit in commits or PRs:** never add `Co-Authored-By: Claude`, an Anthropic address or a "Generated with Claude Code" line. `.claude/settings.json` turns attribution off and the `commit-msg` hook (`scripts/commit-msg.ts`) refuses such a message; GitHub would list Claude as a contributor.
 - **Output:** pipe long commands through `tail` or `grep`, and read `test-results/summary.md`. Tests are scripts, so running them costs little; reading their full output doesn't.
 
 ## Rules
