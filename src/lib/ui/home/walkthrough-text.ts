@@ -5,7 +5,7 @@
  * @see Decisions log "UX pass Q9"
  */
 const STEPS = [
-	'Start with the sample course, or bring your own lectures with Import notes.',
+	'Start with one of our courses (Try our courses), or bring your own lectures with Import notes.',
 	'Open a course from your shelf to pick what to study.',
 	"Got an exam? Set its date in Exam prep and I'll plan around it.",
 	'Ready when you are: Learn walks you through a topic one short section at a time.'

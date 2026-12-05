@@ -1,6 +1,6 @@
 <!--
 	Home's shelf preview (DESIGN §10 Home, right column from 1024 px): up to HOME_SHELF_PREVIEW
-	courses as list rows (a small cover in the book colour, the title, topics and reading), then
+	courses, nearest exam first (UX_FIX_PASS A2), as list rows (a small cover in the book colour, the title, topics and reading), then
 	"All courses" to the Shelf. Light covers get the ink edge on paper, dark ones the lamp line.
 -->
 <script lang="ts">
@@ -8,17 +8,19 @@
 	import { ArrowRight, BookOpen } from '@lucide/svelte';
 	import { HOME_SHELF_PREVIEW } from '#lib/config/defaults.ts';
 	import { LIGHT_COVERS } from '#lib/design/tokens.ts';
+	import { nearestExam } from '#lib/services/course-order.ts';
 	import type { ShelfCourseView } from '#lib/services/home-service.ts';
 	import ListRow from '../components/ListRow.svelte';
 	import SectionHeading from '../components/SectionHeading.svelte';
 	import Button from '../primitives/Button.svelte';
 	import Card from '../primitives/Card.svelte';
 	import Icon from '../primitives/Icon.svelte';
+	import { localDate } from '../shelf/shelf-view.ts';
 	import { shelfLine } from './home-text.ts';
 
 	let { courses }: { courses: ShelfCourseView[] } = $props();
 
-	const shown = $derived(courses.slice(0, HOME_SHELF_PREVIEW));
+	const shown = $derived(nearestExam(courses, localDate(new Date())).slice(0, HOME_SHELF_PREVIEW));
 	const more = $derived(courses.length > shown.length);
 </script>
 

@@ -30,7 +30,7 @@
 	] as const;
 	const IMPORT_STEPS = ['Course', 'Prompt', 'Paste', 'Check', 'Done'] as const;
 	const WALKTHROUGH = [
-		'Bring in your notes, or try the sample course first.',
+		'Bring in your notes, or try one of our courses first.',
 		'Pick what to study: a course, a topic or one section.',
 		'Set an exam date and I will plan the days before it.',
 		'Start your first session. Short ones count.'

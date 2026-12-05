@@ -28,6 +28,10 @@ export interface ShelfCourseView {
 	id: CourseId;
 	name: string;
 	color: CourseColor;
+	/** The exam day (`YYYY-MM-DD`), for "Nearest exam" sorting; absent with no exam date. */
+	examDate?: string;
+	/** The course record's last change, for "Recent" sorting (with its last session). */
+	updatedAt: number;
 	topics: number;
 	sections: number;
 	read: number;
@@ -106,6 +110,8 @@ export class HomeService {
 					id: course.id,
 					name: course.name,
 					color: course.color,
+					examDate: course.examDate,
+					updatedAt: course.updatedAt,
 					topics: topics.length,
 					sections: topics.reduce((sum, topic) => sum + topic.sections, 0),
 					read: topics.reduce((sum, topic) => sum + topic.read, 0)

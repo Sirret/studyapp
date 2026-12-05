@@ -2,6 +2,7 @@
 	import { durationText } from '#lib/util/duration.ts';
 	import { ArrowLeft } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
+	import { tick } from 'svelte';
 	import type { Availability } from '#lib/db/schemas/kv.ts';
 	import { logger } from '#lib/services/app.ts';
 	import type { PlanExamView, PlanView } from '#lib/services/planner-types.ts';
@@ -49,8 +50,15 @@
 	}
 
 	$effect(() => {
-		void refresh();
+		void refresh().then(showAvailability);
 	});
+
+	/** The Shelf's "Availability" links to `#availability`; the section exists only once loaded. */
+	async function showAvailability(): Promise<void> {
+		if (location.hash !== '#availability') return;
+		await tick();
+		document.getElementById('availability')?.scrollIntoView({ block: 'start' });
+	}
 
 	async function save(next: Availability): Promise<void> {
 		await (await service()).setAvailability(next);
@@ -156,7 +164,7 @@
 				{/each}
 			</Stack>
 			<Stack gap="lg">
-				<SectionHeading title="Your study time" />
+				<SectionHeading title="Your study time" id="availability" />
 				{#key saved}
 					<AvailabilityForm {availability} onsave={save} />
 				{/key}

@@ -13,6 +13,7 @@ import { CourseService } from './course-service.ts';
 import { CardListService } from './card-list-service.ts';
 import { ImportUndoService } from './import-undo.ts';
 import { ManualContentService } from './manual-content-service.ts';
+import type { CourseId } from '#lib/db/schemas/common.ts';
 import { DeviceRepo } from '#lib/db/repos/device-repo.ts';
 import { EventRepo } from '#lib/db/repos/event-repo.ts';
 import { KvRepo } from '#lib/db/repos/kv-repo.ts';
@@ -163,3 +164,8 @@ export const folderService = new FolderService({
 	courses: repos.courses,
 	newId: () => crypto.randomUUID()
 });
+
+/** Each course's latest session start, for the Shelf's "Recent" sort (`recentFirst`). */
+export function lastSessionByCourse(): Promise<Map<CourseId, number>> {
+	return new SessionRepo(db).lastStartedByCourse();
+}

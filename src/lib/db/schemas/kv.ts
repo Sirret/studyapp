@@ -151,7 +151,10 @@ export const KV_SCHEMAS = {
 		p0: z.partialRecord(MaterialSchema, z.number())
 	}),
 	lastExportAt: z.number(),
-	/** The first-run sample course was decided (added, or skipped): never run again. @see sample-course.ts */
+	/**
+	 * Legacy: the old first-run sample course was decided. No longer written (the sample is in
+	 * "Try our courses", DATA_MODEL §5); kept so older data still parses.
+	 */
 	sampleCourseSeeded: z.literal(true),
 	/** Built-in course id → the course it added. @see builtin-courses.ts */
 	builtinCourses: z.record(z.string(), CourseIdSchema),

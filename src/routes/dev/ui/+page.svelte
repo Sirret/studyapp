@@ -7,6 +7,7 @@
 	import LayoutGuide from '#lib/ui/styleguide/LayoutGuide.svelte';
 	import ControlsGuide from '#lib/ui/styleguide/ControlsGuide.svelte';
 	import PageGuide from '#lib/ui/styleguide/PageGuide.svelte';
+	import ShelfGuide from '#lib/ui/styleguide/ShelfGuide.svelte';
 	import PrimitivesGuide from '#lib/ui/styleguide/PrimitivesGuide.svelte';
 	import StudyFlowGuide from '#lib/ui/styleguide/StudyFlowGuide.svelte';
 	import TokensGuide from '#lib/ui/styleguide/TokensGuide.svelte';
@@ -28,4 +29,5 @@
 	<LayoutGuide />
 	<PageGuide />
 	<ControlsGuide />
+	<ShelfGuide />
 </main>

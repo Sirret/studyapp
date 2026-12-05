@@ -79,7 +79,7 @@ test.describe('planner', () => {
 		}
 		await expect(page.getByRole('note')).toHaveCount(0);
 
-		await page.getByRole('link', { name: 'Plan and availability' }).click();
+		await page.getByRole('link', { name: 'Plan', exact: true }).click();
 		await page.waitForURL(/\/planner/);
 		await expect(page.getByRole('group', { name: /^Today:/ })).toBeVisible();
 		await expect(page.locator('[data-fits="Networks"]')).toBeVisible();
