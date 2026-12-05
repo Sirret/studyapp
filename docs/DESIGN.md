@@ -213,7 +213,7 @@ Students colour each course's book from this fixed set (no free picker). Colour 
 | **Flashcard** | Tab radius, a slight stacked-deck offset behind it (two cards peeking), Literata 22-26 for the front term. Flips in 3D (§8). "Hint" is a link button that reveals the first 3 words |
 | **PawTrail (progress)** | A row of small paws: done = solid ink, current = oxblood (gently pulsing opacity), upcoming = dashed `--decor` outline. Plus Courier meta "§2 of 3 · 3 min". It replaces bars everywhere |
 | **PawRing (section status)** | 22-28 px circle: done = solid fill plus paw, current = outline paw (pulse), not started = dashed `--decor` ring |
-| **Stamp** | Courier 12-13/700 uppercase, 1.5 px solid or dashed `--accent` border, radius 3, rotated −2° to 4°, on `--surface`. "EXAM TRAP", "NEXT", "ADDED". A stamp is its card's one eyebrow |
+| **Stamp** | Courier 12-13/700 uppercase, 1.5 px solid or dashed `--accent` border, radius 3, rotated −2° to 4°, on `--surface`. "EXAM TRAP", "NEXT", "ADDED". A stamp is its card's one eyebrow. It can be a link or a button with a 44 px target (the course page's "Cheat sheet" stamp opens the cheat sheet Sheet) |
 | **TrapAside** | A dashed accent box, radius 8, with a Stamp label overlapping the top edge |
 | **KeyTerm** | `<dfn>`: weight 600, normal style, 2 px `--keyterm` underline |
 | **HangingTag** | A kraft label with a punched hole, rotated about 4°, raised-paper shadow. Hero greetings only |
