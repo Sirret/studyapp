@@ -3,6 +3,9 @@
 	our courses as checklist rows, none ticked when the sheet opens; the student ticks the ones they
 	need and taps Add. A course already on the shelf shows "Added" and can't be picked. "Add all" is
 	the secondary action. Opened from Welcome and the Shelf. `courses` is null while the list loads.
+	The buttons sit in the Sheet's pinned footer, so they stay in reach while the list scrolls. Enter
+	on a row adds instead of ticking: the ticked courses, or that row's course when none is ticked
+	(Space still ticks).
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -39,6 +42,26 @@
 		if (open) untrack(() => ticked.clear());
 	});
 
+	let list: HTMLUListElement | undefined = $state();
+
+	/** Enter on a row adds (the ticked courses, or that row's course when none is ticked). */
+	function enterAdds(event: KeyboardEvent): void {
+		if (event.key !== 'Enter') return;
+		event.preventDefault();
+		if (adding) return;
+		const row = event.target instanceof Element ? event.target.closest('[data-builtin]') : null;
+		const focused = row?.getAttribute('data-builtin');
+		const ids = picked.length > 0 ? picked : addable.filter((id) => id === focused);
+		if (ids.length > 0) onadd(ids);
+	}
+
+	$effect(() => {
+		if (!list) return;
+		const element = list;
+		element.addEventListener('keydown', enterAdds);
+		return () => element.removeEventListener('keydown', enterAdds);
+	});
+
 	function toggle(id: string): void {
 		if (ticked.has(id)) ticked.delete(id);
 		else ticked.add(id);
@@ -50,7 +73,7 @@
 		{#if courses === null}
 			<p class="muted">Loading the courses…</p>
 		{:else}
-			<ul class="list" aria-label="Our courses">
+			<ul class="list" aria-label="Our courses" bind:this={list}>
 				{#each courses as course (course.id)}
 					<li data-builtin={course.id}>
 						{#if course.added}
@@ -72,6 +95,8 @@
 		{#if error}
 			<StickyNote title="Those courses weren't added">{error}</StickyNote>
 		{/if}
+	</Stack>
+	{#snippet footer()}
 		<Button
 			full
 			loading={adding}
@@ -90,7 +115,7 @@
 				data-add-all-builtin>Add all {addable.length}</Button
 			>
 		{/if}
-	</Stack>
+	{/snippet}
 </Sheet>
 
 <style>
