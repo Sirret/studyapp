@@ -1,0 +1,750 @@
+@map Internet and Web Programming II
+@bigpicture
+The whole course builds one MERN app: MongoDB stores the data, Express on Node.js is the backend, and React is the frontend in the browser (mern).
+The web runs on the Internet: browsers send HTTP requests to web servers, which return static files or build dynamic pages (web), written in HTML and CSS (html).
+JavaScript adds behaviour in the browser through the DOM, events and async code (js).
+Node.js runs JavaScript on the server, and Express turns it into a REST API (node), organised into models, controllers and routes (backend).
+React builds the user interface from components, props and state (react), and React Router plus a service file connect it to the API for full CRUD (mern).
+@habit
+Does this run in the browser (frontend) or on the server (backend)?
+Which CRUD action is it, and which HTTP method and status code go with it?
+Which file does this belong in: model, controller, route, server.js, service file or component?
+Is this data a prop (passed in, read-only) or state (changes, set with a setter)?
+@topic web The Internet and Web Servers | from: Lecture 1, Lecture 3
+The Internet, IP addresses and domain names
+Web servers
+Static and dynamic sites
+Client-side versus server-side programming
+@topic html HTML, Forms and CSS | from: Lecture 1
+HTML elements, attributes and links
+HTML forms
+CSS: three methods, selectors and the box model
+Flexbox
+Responsive web design
+Tools and frameworks
+@topic js JavaScript and the DOM | from: Lecture 2, Lecture 4
+JavaScript basics
+Functions and events
+Modern JavaScript: template literals, destructuring, spread and rest
+Promises, async/await and fetch
+The DOM
+@topic node Node.js, Express and REST | from: Lecture 3
+Node.js
+Express and middleware
+REST and HTTP methods
+Added by the chatbot (check these)
+@topic backend Building an Express CRUD Backend | from: Lecture 6
+Models, controllers and routes
+Project setup and package.json
+The Mongoose model
+Controllers and status codes
+server.js and .env
+@topic react React | from: Lecture 5
+What React is and how a project starts
+Components and JSX
+Props and state
+useEffect and fetching data
+@topic mern Full MERN CRUD with React Router | from: Lecture 7
+React Router and frontend routing
+Dynamic routes, useParams and useNavigate
+The service file and controlled components
+Running the full app
+Added by the chatbot (check these)
+@links
+web -> node : dynamic sites need server-side code, which Node.js and Express provide
+html -> react : JSX looks like HTML but uses className and curly braces for JavaScript
+js -> react : React components are JavaScript functions; useEffect uses fetch and promises
+js -> node : Node.js runs the same JavaScript on the server, without the DOM
+node -> backend : Express routing and middleware are used to build the MVC CRUD API
+backend -> mern : the React service file calls the Express routes under /api/students
+@cheat Course quick reference
+| | method | status on success |
+| Create | POST | 201 Created |
+| Read | GET | 200 OK |
+| Update | PUT | 200 OK |
+| Delete | DELETE | 200 OK |
+| Not found | any | 404 Not Found |
+| Bad input | POST or PUT | 400 Bad Request |
+| Server or database error | any | 500 Server Error |
+@missing
+none
+
+@topic web The Internet and Web Servers | from: Lecture 1, Lecture 3
+@summary
+The Internet is a network of computer networks that moves data in packets using the Internet Protocol (IP).
+DNS maps domain names to IP addresses; a web server listens for requests and returns pages.
+Static sites return the same stored file for everyone; dynamic sites build pages from a database when needed.
+Client-side code handles the interface in the browser; server-side code handles data and the database.
+@section The Internet, IP addresses and domain names
+@priority normal
+@read
+The Internet is a network of computer networks. The term was coined in the 1980s, after the invention of TCP/IP. Data travels by packet switching: a packet is a unit of information carriage, and packet switching is the process of moving packets from one node (computer device) to another, using the standard Internet Protocol (IP).
+
+Every host on the Internet has a unique IP address. An IPv4 address is 32-bit and written as four numbers from 0 to 255, such as 192.56.215.131; an IPv6 address is 128-bit.
+
+Numbers are hard to remember, so the Domain Name System (DNS) maps a human-readable domain name to its IP address. A domain name has two or more parts, such as cs.utg.edu.gm, and the rightmost label is the top-level domain (gm).
+
+HTML, the language of web pages, came from Tim Berners-Lee's 1989 proposal for an Internet-based hypertext system; he is also the director of the W3C (World Wide Web Consortium). When you enter a URL, the browser asks that computer for the HTML source document, then interprets it and displays the page.
+@fact
+Packet switching :: the process of moving *packets* from one *node* to another
+@scenario
+A unit of information carriage on the Internet :: packet
+The size of an IPv4 address :: 32-bit
+The size of an IPv6 address :: 128-bit
+The system that maps a domain name to an IP address :: DNS
+The rightmost label of a domain name, such as gm :: top-level domain
+@section Web servers
+@priority normal
+@read
+A web server is both hardware and software that uses HTTP (Hypertext Transfer Protocol) and other protocols to answer user requests made over the World Wide Web. Its main job is to store, process and deliver web pages. The hardware hosts the websites; the software controls how users reach the hosted files.
+
+A web server has four key roles. Serving static content: sending HTML, CSS and image files straight to the browser. Handling dynamic content: running scripts on the server to build HTML pages on the fly, often using a database. Load balancing: spreading incoming traffic across several servers for reliability and performance. SSL management: handling Secure Sockets Layer encryption for secure communication.
+
+Two common web servers: Apache HTTP Server, the most widely used, open-source and flexible, on Linux and Windows; and Nginx, known for high performance and low resource use, good at static content and often used as a reverse proxy and load balancer. (Microsoft IIS is another.)
+
+Other server products: mail servers (Microsoft Exchange, Postfix), database servers (MySQL, PostgreSQL, Oracle Database) and FTP servers, which transfer files with the File Transfer Protocol.
+@fact
+Four key roles of a web server :: *serving static content*, *handling dynamic content*, *load balancing*, *SSL management*
+@scenario
+The most widely used web server software, open-source :: Apache
+A high-performance web server often used as a reverse proxy :: Nginx
+Spreading incoming traffic across several servers :: load balancing
+A server that transfers files with the File Transfer Protocol :: FTP server
+@section Static and dynamic sites
+@priority high
+@read
+Browsers talk to web servers with HTTP. Clicking a link, submitting a form or running a search sends an HTTP request to the server.
+
+A static site returns the same hard-coded content whenever a resource is requested: every visitor gets the same stored file. To open a page, the browser sends an HTTP GET request with its URL.
+
+A dynamic site generates some of its response only when needed. HTML pages are usually built by inserting data from a database into placeholders in HTML templates. This is a much more efficient way to store large amounts of content than a static site, and it lets the content change without editing files.
+
+So the test is simple: if the page is the same file for everyone, it is static; if it is built from stored data for each request, it is dynamic and needs server-side code and usually a database. A brochure or documentation page can be static; an online shop or a grade portal must be dynamic.
+@tip
+Static = same file for everyone. Dynamic = built from the database on request.
+@scenario
+A site that returns the same hard-coded content for every request :: static site
+A site that builds pages by putting database data into HTML templates :: dynamic site
+A school grade portal where each student sees their own marks :: dynamic site
+A company page with history and contact details that rarely changes :: static site
+@section Client-side versus server-side programming
+@priority high
+@read
+Server-side development is the code that runs on a web server in response to user requests: server logic, database work and connecting application interfaces. It matters for data security, database interactions and generating dynamic content, such as user authentication and data storage.
+
+Client-side and server-side programming differ in five ways. Purpose: the client side handles the user interface in the browser (layouts, styling, form validation); the server side handles data validation, database operations and delivering content. Languages: the client side uses HTML, CSS and JavaScript; the server side can use PHP, Python, Ruby, C# or JavaScript (Node.js). Operating system access: the client side has limited access under strict browser security; the server side has full access to the server's operating system. Frameworks: client-side frameworks improve presentation (React, Angular); server-side frameworks give backend features like sessions, authentication and databases (Django, Express). Challenges: the client side must handle browser compatibility; server-side developers choose their own tools and environment.
+
+Server-side web frameworks make web applications easier to write, maintain and scale: they route URLs to handlers, work with databases, support sessions and authorization, format output (HTML, JSON, XML) and improve security against attacks.
+@tip
+Client = what the user sees, in the browser. Server = data and the database, full OS access.
+@scenario
+The side that has full access to the operating system :: server side
+The side that must deal with browser compatibility :: client side
+A framework for presentation in the browser, such as React :: client-side framework
+A framework for sessions, authentication and databases, such as Express :: server-side framework
+@fact
+Three client-side languages :: *HTML*, *CSS*, *JavaScript*
+
+@topic html HTML, Forms and CSS | from: Lecture 1
+@summary
+HTML describes a page's content and structure with tags; attributes like id, class, style and title add details.
+Forms collect user input with input, textarea, select and a submit button, and send it to the server.
+CSS styles pages inline, internally or externally; every element is a box of content, padding, border and margin.
+Flexbox aligns items along a main axis and a cross axis; responsive design uses fluid grids, flexible images and media queries.
+@section HTML elements, attributes and links
+@priority normal
+@read
+The HTML source document describes the content and layout of a web page; the browser interprets it and displays the page.
+
+Headings go from h1, the largest, to h6, the smallest. Comments are written between <!-- and --> and are not displayed. A bulleted list uses ul with an li for each item; a numbered list uses ol.
+
+Four common attributes: id is a unique identifier for an element; class puts dissimilar elements into the same group so they share styles; style gives an inline style; title gives text shown as a tooltip.
+
+Links use the a (anchor) tag. An external link goes to another web page: <a href="SomeURL">text</a>. An internal link goes to another place in the same page: mark the place with <a id="SomeLabel"></a>, then link to it with href="#SomeLabel". The two can be combined: href="SomeURL#SomeLabel".
+
+Images are inserted with <img src="..." />, using a remote URL or a local path such as ../images/lake.jpg.
+@fact
+Four common HTML attributes :: *id*, *class*, *style*, *title*
+@scenario
+The attribute that gives an element a unique identifier :: id
+The attribute that groups elements so they share the same styles :: class
+The attribute whose text appears as a tooltip :: title
+A link to another place in the same page :: internal link
+The tag used to create a link :: a
+@cloze
+Headings go from {{h1}}, the largest, to {{h6}}, the smallest.
+@section HTML forms
+@priority normal
+@read
+An HTML form is an area that contains form controls. It collects user input, such as login details or comments, and sends it to the server. Each piece of information is stored in a field, and a form usually has a submit button that sends the values to the server.
+
+A form starts with <form> and ends with </form>; inside are as many <input> elements as needed. The type attribute sets the kind of input: text, password, email, number, date, checkbox, radio, file, color, range, search, tel, url, hidden, submit, reset and more. Each input should have a name, because that is the key its value is sent under.
+
+Other controls: textarea for longer text (with rows and cols), and select with option elements for a drop-down list. A label describes an input and improves accessibility; its for attribute matches the input's id.
+
+JavaScript can check a form before it is sent: listen for the form's submit event, and if a field is empty, show a message and call event.preventDefault(), which stops the form from submitting.
+@scenario
+The form control for several lines of text :: textarea
+The form control that shows a drop-down list of options :: select
+The input type that hides the characters typed :: password
+The element that describes an input and improves accessibility :: label
+@cloze
+In a submit handler, event.{{preventDefault}}() stops the form from submitting.
+@section CSS: three methods, selectors and the box model
+@priority normal
+@read
+CSS (Cascading Style Sheets) can be applied in three ways. Inline CSS goes inside one tag with the style attribute; it suits quick changes to a single element. Internal (embedded) CSS goes in a style element in the page's head; it suits styles for one page. External CSS goes in a separate .css file linked with the link tag; it is the most efficient for large websites, because it keeps HTML and CSS separate and the file can be cached.
+
+There are three kinds of selector. A tag selector restyles every element of that tag, such as body. A class selector, written with a dot (.indent), can apply to any tag that has class="indent". Advanced selectors include IDs, written with a hash (#myId), and pseudo-classes such as :hover.
+
+Every element is a box. From the inside out, the box model is content, padding, border and margin. Padding is the space inside the border; margin is the space outside the border, between boxes. Width and height set the content size.
+@diagram stack The CSS box model
+Margin :: space outside the border, between boxes
+Border :: the line around the padding
+Padding :: space inside the border, around the content
+Content :: the text or image itself
+@scenario
+CSS written inside one tag with the style attribute :: inline CSS
+CSS in a style element in the page's head :: internal CSS
+CSS in a separate .css file linked to the page :: external CSS
+The selector written with a dot, such as .indent :: class selector
+The selector written with a hash, such as #myId :: ID selector
+The space inside the border, around the content :: padding
+The space outside the border, between boxes :: margin
+@section Flexbox
+@priority normal
+@read
+Flexbox (Flexible Box Layout) is a CSS3 layout model for aligning items and sharing space among them in a container, even when their sizes are unknown or change. It suits layouts with direction, alignment or spacing problems, and is ideal for one-dimensional layouts: one row or one column.
+
+Four reasons to use it: flexibility (easy spacing and alignment), responsiveness (no floats or positioning needed), consistency across screen sizes, and simplicity (less code).
+
+Container properties: display: flex (or inline-flex) makes an element a flex container; flex-wrap controls wrapping (nowrap, wrap, wrap-reverse); justify-content aligns items along the main axis (flex-start, flex-end, center, space-between, space-around, space-evenly); align-items aligns them along the cross axis. flex-direction: column stacks items vertically, and gap sets the space between them.
+
+Item properties: flex-grow lets an item grow, flex-shrink lets it shrink, and flex-basis sets its starting size. The shorthand flex: 1 1 200px sets grow, shrink and basis in that order. To centre something both ways, use display: flex with justify-content: center and align-items: center.
+@fact
+Flexbox :: a CSS3 *layout model* for aligning items and sharing space in a *container*
+Three flex item properties :: *flex-grow*, *flex-shrink*, *flex-basis*
+@scenario
+The property that aligns flex items along the main axis :: justify-content
+The property that aligns flex items along the cross axis :: align-items
+The property that lets flex items move onto a new line :: flex-wrap
+@cloze
+The shorthand flex: 1 1 200px sets flex-grow, flex-shrink and {{flex-basis}}.
+@section Responsive web design
+@priority normal
+@read
+Responsive web design (RWD) builds sites that give a good viewing and interaction experience, easy reading and navigation with little resizing, panning and scrolling, on every device from desktop monitors to mobile phones.
+
+It rests on three pillars. Fluid grids are layouts that scale to fit the screen size. Flexible images resize within their containing element; the rule img { max-width: 100%; height: auto; } stops an image from being wider than its container and keeps its aspect ratio. Media queries apply styles based on the device's characteristics, such as screen width or resolution; for example, a media query with max-width: 600px applies its styles only on screens 600 pixels wide or narrower, such as phones, where a two-column layout can become one column (width: 100%).
+@fact
+Three pillars of responsive design :: *fluid grids*, *flexible images*, *media queries*
+@scenario
+Layouts that scale to fit the user's screen size :: fluid grids
+CSS that applies styles based on screen width or resolution :: media queries
+@cloze
+The rule img { {{max-width}}: 100%; height: auto; } keeps an image inside its container.
+@section Tools and frameworks
+@priority normal
+@read
+Front-end web development creates the user interface and user experience: everything the user sees and interacts with. Its three core technologies are HTML, which structures the content; CSS, which styles its appearance; and JavaScript, which adds interactivity and dynamic features.
+
+Code editors give syntax highlighting, code completion and error detection: Visual Studio Code (customisable, with plugins and built-in Git), Sublime Text (fast) and Atom (open-source, by GitHub). Browser developer tools let you inspect and debug pages.
+
+JavaScript frameworks and libraries simplify complex tasks and help manage state, route views and bind data. Choose one by project requirements, community and ecosystem, and learning curve. React is a library for building user interfaces, known for its virtual DOM; Angular is a full framework with built-in forms and routing, suited to enterprise apps; Vue.js is progressive and incrementally adoptable.
+
+Responsive design frameworks: Bootstrap, a popular HTML, CSS and JS framework for mobile-first projects, and Tailwind CSS, a utility-first framework. Their advantages are speed of development, consistency and customisability.
+@scenario
+A UI library known for its virtual DOM :: React
+A full framework with built-in forms and routing for enterprise apps :: Angular
+A progressive framework that can be adopted step by step :: Vue.js
+A utility-first CSS framework :: Tailwind CSS
+@fact
+Three ways to choose a JavaScript framework :: *project requirements*, *community and ecosystem*, *learning curve*
+
+@topic js JavaScript and the DOM | from: Lecture 2, Lecture 4
+@summary
+JavaScript is a lightweight, interpreted, single-threaded language that adds interactivity to web pages; it was invented by Brendan Eich.
+Variables hold values of types such as string, number, boolean, array, object, undefined and null; === checks value and type.
+Functions package reusable code; event listeners run code when something happens, often with arrow functions.
+Promises and async/await handle work that finishes later, such as fetch; the DOM lets JavaScript change the page.
+@section JavaScript basics
+@priority normal
+@read
+JavaScript is a powerful programming language that adds interactivity to a website; it was invented by Brendan Eich. It is lightweight, interpreted (or just-in-time compiled), single-threaded and dynamic, with first-class functions, and it supports object-oriented, imperative and declarative styles. Besides browsers, it runs in environments such as Node.js.
+
+A script is added to a page with <script src="scripts/main.js"></script>, placed just before the closing body tag, because the browser reads code in order and the script may need HTML that has not loaded yet.
+
+Variables are containers that store values. Declare one with let, such as let myVariable = "Bob";. Data types include string (text in quotes), number, boolean (true or false), array (several values in one reference, read as myVariable[0]), object (everything in JavaScript is an object), undefined (declared but not given a value) and null.
+
+Comments are written as // for one line or /* ... */ for several. Operators include + (which adds numbers or joins strings), -, *, /, = (assignment), === (strict equality: same value and same type), ! (not) and !== (does not equal). Conditionals such as if...else run one block or another depending on a test; loops such as for repeat code.
+@scenario
+The person who invented JavaScript :: Brendan Eich
+The operator that tests for the same value and the same type :: ===
+The operator that tests whether two values are not equal :: !==
+A variable that is declared but not given a value :: undefined
+A structure that stores several values in one reference :: array
+@cloze
+A script tag is placed just before the closing {{body}} tag so the HTML loads first.
+@section Functions and events
+@priority normal
+@read
+Functions package code you want to reuse; the code runs when you call the function's name. Arguments are the data a function needs, placed inside the parentheses and separated by commas. The return statement sends a result back out of the function so it can be used, as in function multiply(num1, num2) { let result = num1 * num2; return result; }. Built-in browser functions include alert() and document.querySelector().
+
+Real interactivity needs event handlers: code that listens for activity in the browser and runs in response. The most common is the click event. addEventListener() takes the event name ('click') and a function to run when it happens.
+
+A function with no name, passed straight into addEventListener, is an anonymous function. An arrow function is a shorter way to write one, using () => instead of function (). Other events include mouseover and mouseout (pointer over or leaving an element), input (a field's value changes) and keypress (checking event.key === 'Enter').
+
+Event delegation puts one listener on a parent element to handle events on its children, using event bubbling; event.target tells you which child was clicked. It suits lists whose items are added later.
+@fact
+Event delegation :: one *listener on a parent* handles events on its children through *event bubbling*
+@scenario
+A function with no name passed into addEventListener :: anonymous function
+A shorter way to write a function using () => :: arrow function
+The statement that sends a result back out of a function :: return
+The method that attaches an event handler to an element :: addEventListener
+The event property that tells you which child was clicked :: event.target
+@section Modern JavaScript: template literals, destructuring, spread and rest
+@priority normal
+@read
+Several newer (ES6) features make code shorter.
+
+Template literals use backticks and ${} to embed expressions in a string: `Welcome back, ${user}!`.
+
+Destructuring unpacks values from arrays or objects into variables. Array destructuring: const [one, , three] = [1, 2, 3] gives one = 1 and three = 3. Object destructuring: const { name, age } = person.
+
+The spread operator (...) expands an array or object: ['head', ...parts, 'toes'] puts the items of parts in the middle. The rest operator uses the same three dots in a function's parameters to collect any number of arguments into an array: function sum(...numbers).
+
+Arrow functions can be very short: const greet = name => `Hello, ${name}!`.
+
+Objects group properties, where a property is a name (key) and a value; a function stored in an object is a method, and inside it this refers to the object. Arrays can be looped with for...of or forEach.
+@tip
+Spread = expands. Rest = collects.
+@scenario
+A string with backticks that embeds ${} expressions :: template literal
+Unpacking values from an array or object into variables :: destructuring
+Three dots that expand an array into a new array :: spread operator
+Three dots in a function's parameters that collect the arguments :: rest operator
+A function stored as a property of an object :: method
+@section Promises, async/await and fetch
+@priority high
+@read
+Asynchronous programming is a cornerstone of modern JavaScript: some work, such as loading data, finishes later, and the rest of the code should not wait.
+
+A promise is an object for a value that will arrive in the future. It is created with new Promise((resolve, reject) => ...): it calls resolve with the result when the work succeeds, or reject when it fails. You read the result with .then() and handle errors with .catch().
+
+async and await make promise code read top to bottom. A function marked async always returns a promise; inside it, await pauses that function until a promise settles and gives its result, as in const data = await fetchData();. Errors are caught with try...catch.
+
+The Fetch API makes HTTP requests from JavaScript. fetch(url) returns a promise of a response; response.json() turns the body into a JavaScript object, which is also a promise. A typical chain is fetch(url).then(response => response.json()).then(data => ...).catch(error => ...).
+
+Before promises, async work used callbacks, functions passed in to run later; nesting many of them leads to callback hell, which promises and async/await avoid.
+@tip
+await only works inside an async function, and it waits for a promise.
+@fact
+Promise :: an object for a *value that will arrive* in the future
+@scenario
+The promise method that reads the result when it succeeds :: then
+The promise method that handles an error :: catch
+The keyword that pauses an async function until a promise settles :: await
+The browser function that makes HTTP requests and returns a promise :: fetch
+Deeply nested callbacks that are hard to read :: callback hell
+@cloze
+response.{{json}}() turns a fetch response body into a JavaScript object.
+@section The DOM
+@priority high
+@read
+The Document Object Model (DOM) is a programming interface for web documents. It represents the page as nodes and objects, so programs such as JavaScript can change the document's structure, style and content. You use it directly from any script, through the document and window objects.
+
+Selecting: document.getElementById('content') finds one element by its id; document.querySelector('h1') finds the first match of a CSS selector; document.querySelectorAll('p') returns a NodeList of all matches.
+
+Changing: element.textContent = 'Updated Message!' changes its text; element.style.backgroundColor = 'lightblue' changes a style; getAttribute and setAttribute read and change attributes, such as an image's src.
+
+Creating and removing: document.createElement('li') makes a new element, element.appendChild(child) adds it to the tree, and parent.removeChild(child) removes it.
+
+Main node types: Document (the whole page, the root), Element, Attribute, Text (always a leaf), Comment, DocumentFragment (a lightweight off-screen piece), NodeList (a collection from querySelectorAll), HTMLCollection (HTML elements from getElementsByClassName) and Event.
+@fact
+DOM :: a *programming interface* that represents the page as *nodes and objects*
+@scenario
+The method that finds one element by its id :: getElementById
+The method that returns a NodeList of all matching elements :: querySelectorAll
+The method that makes a new element :: createElement
+The method that adds a child element to the tree :: appendChild
+The node type that represents the whole page :: Document
+The property that changes an element's text :: textContent
+
+@topic node Node.js, Express and REST | from: Lecture 3
+@summary
+Node.js is a JavaScript runtime for the server, built on Chrome's V8 engine, that handles many connections with non-blocking I/O.
+Its standard library includes http for servers and fs for files.
+Express is a lightweight framework on Node.js that simplifies routing, requests, responses and middleware.
+REST is a stateless architecture where each resource has a URI and HTTP methods map to CRUD.
+@section Node.js
+@priority high
+@read
+Node.js is an open-source, cross-platform JavaScript runtime environment that runs JavaScript on the server. It is built on Chrome's V8 JavaScript engine, which compiles JavaScript directly to native machine code, so it is fast.
+
+A Node.js app runs in a single process, without a new thread for each request. Its standard library gives asynchronous, non-blocking I/O: when it reads from the network, a database or the file system, it does not block the thread and waste CPU cycles waiting; it resumes the work when the response comes back. This event-driven design lets one server handle thousands of concurrent connections without managing threads. Frontend developers can also write the server in the language they already know.
+
+The http module's createServer() method creates an HTTP server; for each request it gives a request object (http.IncomingMessage) and a response object (http.ServerResponse). The server sets statusCode = 200, the Content-Type header, and ends the response with end(). It is run with node server.js.
+
+The fs (file system) module works with files, synchronously or asynchronously: fs.readFile and fs.writeFile take a callback with err as its first argument; readFileSync blocks until done. fs.stat gives file details, and the path module splits paths with dirname, basename and extname. Check the versions with node -v and npm -v; nvm switches between Node versions.
+@fact
+Node.js :: an open-source *JavaScript runtime* that runs JavaScript on the *server*
+@scenario
+The JavaScript engine Node.js is built on :: V8
+The Node.js module used to create an HTTP server :: http
+The Node.js module for reading and writing files :: fs
+Node.js resumes work when I/O finishes instead of waiting :: non-blocking I/O
+The tool that switches between installed Node.js versions :: nvm
+@cloze
+A Node.js server's response method {{end}}() finishes the response.
+@section Express and middleware
+@priority high
+@read
+Express.js is a flexible, lightweight web application framework for Node.js, for building web applications and APIs. It removes the repetitive code that plain Node.js servers need, and manages routes, requests and views, with middleware for tasks such as parsing request bodies, sessions and file uploads.
+
+Setting up: npm init -y creates a new project (and its package.json), and npm install express installs Express. Then const app = express() creates the app, routes are added, and app.listen(PORT) starts the server.
+
+Routing connects a method and a path to a handler, as in app.get('/users/:id', handler). Route parameters such as :id are read with req.params.id; data sent in a POST or PUT body is read with req.body; a response is sent with res.json({ user: 'Alice' }) or res.send().
+
+Middleware are functions that run during the request/response cycle, before the route handler. Express has built-in middleware (express.json() parses JSON bodies); you can write custom middleware, such as a logger that prints req.method and req.url and then calls next() to pass control on; app.use() applies middleware to every route.
+
+Template engines inject data into HTML templates on the server. EJS (Embedded JavaScript) is installed with npm install ejs and used with res.render('user', { name: 'Ousainou' }). Server-side rendering gives a faster first load and is SEO friendly.
+@fact
+Middleware :: functions that run during the *request/response* lifecycle
+@scenario
+The command that creates a new Node.js project with package.json :: npm init -y
+How a route parameter such as :id is read :: req.params
+How JSON data sent in a POST body is read :: req.body
+The function a custom middleware calls to pass control on :: next
+The method that applies middleware to every route :: app.use
+A template engine that renders HTML on the server with res.render :: EJS
+@section REST and HTTP methods
+@priority high
+@read
+REST (Representational State Transfer) is an architectural style for distributed systems, especially web services. It uses a stateless, client-server, cacheable protocol, usually HTTP.
+
+Its core principles: resources and URIs, where every resource has its own uniform resource identifier; HTTP methods, where GET retrieves data, POST submits new data, PUT updates data and DELETE removes data; stateless communication, where each request carries all the information the server needs; and representation of data in formats such as JSON or XML.
+
+A simple CRUD API maps Create to POST, Read to GET, Update to PUT and Delete to DELETE, for resources such as users, posts or products. Data can be kept in memory (JavaScript objects), in files (the fs module), or in a database such as MongoDB or PostgreSQL for persistent storage.
+
+Tools such as Postman and Swagger are used to test and document an API, and a client-side app consumes it with fetch.
+@diagram flow CRUD to HTTP methods
+Create -> POST
+Read -> GET
+Update -> PUT
+Delete -> DELETE
+@fact
+Four core principles of REST :: *resources and URIs*, *HTTP methods*, *stateless communication*, *representation of data*
+@scenario
+Each request carries everything the server needs to understand it :: stateless communication
+The HTTP method that retrieves data :: GET
+The HTTP method that submits new data :: POST
+The HTTP method that updates data :: PUT
+A tool used to test API requests :: Postman
+@section Added by the chatbot (check these)
+@priority normal
+@read
+[ADDED] Three ideas that past papers ask about. CORS (Cross-Origin Resource Sharing) is a browser rule: a page from one origin (such as React on localhost:5173 or :3000) may only call an API on another origin (such as Express on :5000) if the server allows it; the cors() middleware adds that permission. PATCH is the HTTP method that updates only the fields sent, while PUT is meant to replace the record; with Mongoose, findByIdAndUpdate(id, req.body, { new: true }) updates just the fields in req.body. A SPA (single-page application, like a React app) loads one page and swaps views with JSON from an API, while an MPA (multi-page application) gets a new HTML page from the server on each click, as with EJS.
+@fact
+CORS :: a browser rule that lets a page call an API on *another origin* only if the *server allows* it [ADDED]
+@scenario
+The HTTP method that updates only the fields sent :: PATCH [ADDED]
+An app that loads one page and swaps views using JSON :: SPA [ADDED]
+@link web
+Which kind of site needs server-side code such as Express to build pages from a database? :: dynamic site
+
+@topic backend Building an Express CRUD Backend | from: Lecture 6
+@summary
+A CRUD backend is organised in three layers: models (data structure), controllers (logic) and routes (URL paths), following MVC.
+package.json lists the dependencies: express, mongoose, dotenv and cors.
+A Mongoose schema gives MongoDB rules such as required and unique.
+Controllers use async/await, try/catch and the right status codes; server.js adds middleware, mounts routes and connects to MongoDB.
+@section Models, controllers and routes
+@priority high
+@read
+A Student Profile CRUD system lets you create, read (view), update and delete student profiles. Best practice splits the code into three layers.
+
+Models represent the data structure: a model is a blueprint for the data, defining what a student profile contains in the database.
+
+Controllers contain the logic that handles requests: the controller is the middleman between the route and the database. It sees what the user wants (through the route) and performs the action on the database using the model.
+
+Routes define the URL paths and connect them to the controller functions. They are the entry points from the outside world, like street signs that send each HTTP request (GET, POST and so on) to the right logic.
+
+So a request goes: route, then controller, then model, then MongoDB, and the response comes back the same way. Splitting the layers makes the code easier to read and maintain, lets controllers be reused, and follows the MVC architecture, keeping routing, logic and data apart.
+
+The tools are MongoDB as the database, Mongoose as the object modelling tool, and Express for routing and server logic.
+@diagram flow A request through the backend
+Route -> Controller : calls the right function
+Controller -> Model : uses it to query
+Model -> MongoDB : reads or writes data
+@scenario
+The layer that defines the data structure :: model
+The layer that contains the logic to handle requests :: controller
+The layer that maps URL paths to controller functions :: route
+The architecture that keeps routing, logic and data apart :: MVC
+The object modelling tool used to work with MongoDB :: Mongoose
+@section Project setup and package.json
+@priority normal
+@read
+The project needs Node.js, MongoDB (or MongoDB Atlas, the cloud version) and a code editor such as VS Code.
+
+The folder structure is: controllers/ for the CRUD functions, models/ for the Mongoose schemas, routes/ for the Express routes, .env for environment variables such as the database URI, server.js as the entry point, and package.json.
+
+npm init -y creates package.json, which stores the project's metadata and tracks its dependencies. It works like a resume for the project: it lists dependencies, tracks versions, defines scripts such as start and dev, and keeps the project consistent when shared or deployed. The scripts section can hold "start": "node server.js" and "dev": "nodemon server.js"; nodemon restarts the server automatically when files change.
+
+npm install express mongoose dotenv cors installs four packages: express, the web framework that handles HTTP routes; mongoose, which connects to and works with MongoDB; dotenv, which loads environment variables from the .env file; and cors, which allows requests from a different domain, such as the frontend.
+@fact
+Four packages installed for the CRUD backend :: *express*, *mongoose*, *dotenv*, *cors*
+@scenario
+The package that loads environment variables from the .env file :: dotenv
+The package that allows requests from a different domain :: cors
+The file that lists dependencies and defines scripts :: package.json
+The tool that restarts the server when files change :: nodemon
+The file that is the entry point of the backend :: server.js
+@section The Mongoose model
+@priority normal
+@read
+A model is a blueprint for the data. In models/Student.js, a schema is created with new mongoose.Schema({...}) and exported with module.exports = mongoose.model('Student', studentSchema).
+
+The student schema has: firstName, lastName and email as required strings ({ type: String, required: true }); email also marked unique: true to prevent duplicate students; age as an optional Number; course as a String; and dateRegistered as a Date with default: Date.now, so it is set automatically.
+
+MongoDB is schema-less by default: it stores flexible, JSON-like documents in collections. Using Mongoose adds structure and validation, so the database enforces rules such as required fields and unique emails.
+@scenario
+The schema option that stops two students having the same email :: unique
+The schema option that makes a field compulsory :: required
+The schema option that sets a value automatically, such as Date.now :: default
+@cloze
+A Mongoose model is exported with module.exports = mongoose.{{model}}('Student', studentSchema).
+MongoDB is {{schema-less}} by default, so Mongoose adds structure and validation.
+@section Controllers and status codes
+@priority high
+@read
+The controller has five functions, one for each operation: createStudent, getAllStudents, getStudentById, updateStudent and deleteStudent. Each is async, uses await for the database, and is wrapped in try/catch so errors are handled gracefully.
+
+createStudent builds new Student(req.body) and calls save(); on success it returns 201 (Created), and on bad input 400 (Bad Request) with the error message.
+
+getAllStudents uses Student.find() to return every student with 200 (OK); a database problem returns 500 (Server Error).
+
+getStudentById uses Student.findById(req.params.id), reading the id from the URL; if no student is found it returns 404 (Not Found).
+
+updateStudent uses Student.findByIdAndUpdate(req.params.id, req.body, { new: true }); { new: true } makes it return the updated student. A missing student gives 404; bad input gives 400.
+
+deleteStudent uses Student.findByIdAndDelete(req.params.id) and returns a confirmation message, or 404 if not found.
+
+At the end, module.exports = { createStudent, getAllStudents, ... } exports all five functions.
+@tip
+201 created, 200 OK, 400 bad input, 404 not found, 500 server error.
+@fact
+Five controller functions of the CRUD backend :: *createStudent*, *getAllStudents*, *getStudentById*, *updateStudent*, *deleteStudent*
+@scenario
+The status code returned after a new student is created :: 201
+The status code when no student has that id :: 404
+The status code for bad input data :: 400
+The status code when the database fails :: 500
+The Mongoose method that returns every document :: find
+The option that makes findByIdAndUpdate return the updated document :: new: true
+@section server.js and .env
+@priority high
+@read
+server.js is the heart of the backend: the entry point where execution starts. It sets up the server, connects to the database and plugs everything together, in this order.
+
+First it requires express, mongoose, dotenv, cors and the student routes. dotenv.config() loads the variables from .env into process.env. const app = express() creates the app, and const PORT = process.env.PORT || 5000 picks the port.
+
+Next comes middleware: app.use(cors()) allows cross-origin requests from the frontend, and app.use(express.json()) parses JSON bodies so req.body works.
+
+Then app.use('/api/students', studentRoutes) mounts the routes, so every route in studentRoutes.js lives under /api/students; for example, GET /api/students calls getAllStudents.
+
+Finally mongoose.connect(process.env.MONGO_URI) connects to MongoDB; when it succeeds, app.listen(PORT) starts the server, and a failure is logged.
+
+The .env file holds PORT=5000 and MONGO_URI=mongodb://localhost:27017/studentDB. It keeps sensitive data such as database passwords out of the code, and must never be pushed to GitHub.
+
+In routes/studentRoutes.js, express.Router() creates a router: router.post('/') creates, router.get('/') lists, router.get('/:id') gets one, router.put('/:id') updates and router.delete('/:id') deletes.
+@sequence Order of the parts of server.js
+Require the modules
+Load .env with dotenv.config()
+Create the app with express()
+Add middleware: cors() and express.json()
+Mount the routes on /api/students
+Connect to MongoDB, then app.listen
+@scenario
+The middleware that parses JSON request bodies :: express.json()
+The file that keeps the database URI and passwords out of the code :: .env
+The Express function that creates a router for a group of routes :: express.Router()
+The route that updates one student :: router.put('/:id')
+@cloze
+app.use('/api/students', studentRoutes) makes every student route live under {{/api/students}}.
+
+@topic react React | from: Lecture 5
+@summary
+React is a JavaScript library for building user interfaces from components, developed by Meta.
+A Vite project starts in index.html's root div, then main.jsx, then App.jsx and its components.
+JSX mixes HTML-like markup with JavaScript; props pass read-only data into components, and state holds data that changes.
+useEffect runs code after rendering, such as fetching data from the Express API, never from MongoDB directly.
+@section What React is and how a project starts
+@priority normal
+@read
+React is a JavaScript library for building user interfaces, developed by Meta Platforms and based on components. In MERN it is the frontend: React sends an HTTP request to the Express API (backend), which talks to MongoDB (the database). For example, a user fills in a form, React sends a request to /api/students, the backend saves the data, and React updates the UI.
+
+Without React a site needs full page reloads and the UI is hard to manage; with React updates are fast (no reload), components are reusable and the structure is cleaner. The course uses React 19 for its modern features and performance.
+
+A project is created with Vite, a tool that creates and runs modern web apps quickly: npm create vite@latest student-frontend, choose React and JavaScript, cd into the folder, run npm install, then npm run dev, and open http://localhost:5173.
+
+The project's key files: package.json stores dependencies and scripts; index.html contains <div id="root"></div>, where React injects the app; node_modules holds installed packages (never edit it); src/main.jsx is the entry point, the engine starter, which connects React to the HTML with ReactDOM.createRoot(document.getElementById("root")).render(<App />); src/App.jsx is the main (root) component that all others go inside; assets/ holds images and icons; index.css holds global styles.
+@sequence How a React app starts
+index.html
+main.jsx
+App.jsx
+Components
+@fact
+React :: a *JavaScript library* for building *user interfaces*
+@scenario
+The company that developed React :: Meta
+The tool used to create and run the React project quickly :: Vite
+The element in index.html where React injects the app :: root div
+The entry point that connects React to the HTML :: main.jsx
+The root component that all other components go inside :: App.jsx
+@section Components and JSX
+@priority normal
+@read
+A component is a reusable UI block. In React a component is a JavaScript function that returns markup, such as function Welcome() { return <h1>Hello Students</h1>; }. You build the interface from small reusable parts. Components are written with a capital first letter (Welcome, StudentList, Navbar).
+
+JSX is JavaScript plus HTML: markup written inside JavaScript, such as const element = <h1>Hello World</h1>;. It has three rules. One parent element: a component must return a single element wrapping the rest. Use className instead of class, because class is a reserved word in JavaScript. Use curly braces for JavaScript: const name = "Jobe"; return <h1>Hello {name}</h1>;.
+
+Files share code with imports and exports. export default App makes App the file's main export, imported as import App from "./App.jsx"; named exports such as export const getStudents are imported with braces: import { getStudents } from "./services/studentService". The backend uses the older style: require() and module.exports.
+@fact
+Three rules of JSX :: *one parent element*, *use className*, *use {} for JavaScript*
+Component :: a *reusable UI block*, written as a function that returns JSX
+@scenario
+Markup that mixes HTML and JavaScript inside a React file :: JSX
+The attribute JSX uses instead of class :: className
+How a named export such as getStudents is imported :: with curly braces
+How the Express backend imports a package :: require
+@section Props and state
+@priority high
+@read
+Props are data passed from a parent component to a child. The child receives them as a props object: function Student(props) { return <h2>{props.name}</h2>; }, used as <Student name="Ali" /> and <Student name="Fatou" />. Props are read-only, and they are how components communicate.
+
+State is data that changes. The useState hook creates it: const [count, setCount] = useState(0);. Here count is the current value, setCount is the function that updates it, and 0 is the initial value. Clicking a button with onClick={() => setCount(count + 1)} increases the count.
+
+The important rule: never change state directly (count = count + 1). Always use the setter (setCount(count + 1)), because calling the setter is what tells React to re-render the component with the new value. A normal variable would change, but the screen would not update.
+@tip
+Props come in from the parent and are read-only. State lives inside the component and changes with its setter.
+@scenario
+Read-only data passed from a parent to a child component :: props
+Data inside a component that changes over time :: state
+The hook that creates state :: useState
+The setter in const [count, setCount] = useState(0) :: setCount
+@cloze
+Never write count = count + 1; always call {{setCount}}(count + 1) so React re-renders.
+In const [count, setCount] = useState(0), the initial value is {{0}}.
+@section useEffect and fetching data
+@priority high
+@read
+useEffect runs code after the component renders, for side effects such as fetching data: "when the page loads, do this". In useEffect(() => { console.log("Component loaded"); }, []); the empty array [] means run it only once, after the first render. Values listed in the array, such as [id], make the effect run again whenever they change.
+
+Fetching a list from the backend has four steps: create state (const [students, setStudents] = useState([])), fetch the data inside useEffect (fetch("http://localhost:5000/api/students").then(res => res.json())), store it with the setter (.then(data => setStudents(data))), then display it, usually with students.map(student => <p key={student._id}>{student.firstName}</p>). Each item in a mapped list needs a unique key prop, such as the MongoDB _id.
+
+The key idea: React does not talk to MongoDB. It talks to your Express API, which talks to the database. That keeps database passwords on the server, where users cannot read them.
+@sequence Fetching data in a React component
+Create state
+Fetch data
+Store data
+Display UI
+@scenario
+The hook that runs code after the component renders :: useEffect
+The dependency array that makes an effect run only once :: []
+The prop every item in a mapped list needs :: key
+What React talks to instead of MongoDB :: the Express API
+@link node
+Which HTTP method does fetch use by default when React loads a list of students? :: GET
+
+@topic mern Full MERN CRUD with React Router | from: Lecture 7
+@summary
+React Router switches between page components by URL without reloading the browser.
+BrowserRouter wraps the app; Routes and Route map paths to components; Link replaces the a tag.
+Dynamic routes such as /edit-student/:id are read with useParams; useNavigate redirects in code.
+A service file holds all the fetch calls; controlled forms keep input values in state.
+@section React Router and frontend routing
+@priority high
+@read
+React Router lets a React app move between pages (components) without reloading the browser. Without it the app would have only one page, or would need full reloads; with it navigation is faster, smoother, and components load dynamically. It is installed with npm install react-router-dom.
+
+Frontend routing means showing different components based on the URL: / shows the Home page, /students the Students page, /add-student the Add Student page, and /edit-student/:id the Edit Student page.
+
+Frontend routes are not backend routes. Backend (Express) routes such as /api/students return JSON data and connect the frontend to the database. Frontend (React) routes such as /students display UI pages.
+
+Setup: in main.jsx, wrap <App /> in <BrowserRouter>, the system that watches URL changes and loads the right component; without it routing does not work. In App.jsx, a <Routes> block holds one <Route> per page, each with a path (the URL) and an element (the component to show), such as <Route path="/students" element={<Students />} />.
+
+Navigation uses Link instead of the a tag: <Link to="/students">Students</Link> changes the page without reloading, while <a href="/students"> reloads the whole page.
+@fact
+React Router :: a library that moves between *pages/components* *without reloading* the browser
+@scenario
+The component that wraps the app so routing works :: BrowserRouter
+The Route attribute that holds the component to show :: element
+The React Router element used instead of the a tag :: Link
+A route such as /api/students that returns JSON data :: backend route
+A route such as /students that shows a page :: frontend route
+@cloze
+React Router is installed with npm install {{react-router-dom}}.
+@section Dynamic routes, useParams and useNavigate
+@priority high
+@read
+A dynamic route passes a value in the URL. In <Route path="/edit-student/:id" element={<EditStudent />} />, :id is a dynamic parameter, so /edit-student/123 and /edit-student/456 each give a student their own URL.
+
+useParams() reads the parameters inside the component: const { id } = useParams();.
+
+useNavigate() moves the user to another page in code: const navigate = useNavigate(); then navigate("/students"), for example after a student has been created or updated.
+
+The update flow has six steps: get the student id from the URL, fetch the student's data, fill the form with it, let the user edit it, send a PUT request, and redirect back to the students page. The frontend route /edit-student/123 leads to a call to the backend route /api/students/123: React gets the id from the URL, calls the API, the backend returns the student, and React displays it.
+@sequence The update flow in the edit page
+Get the student id from the URL
+Fetch the student data
+Populate the form
+User edits the information
+Send a PUT request
+Redirect back to the students page
+@scenario
+The part of /edit-student/:id that changes for each student :: dynamic parameter
+The hook that reads :id from the URL :: useParams
+The hook that redirects the user in code :: useNavigate
+@section The service file and controlled components
+@priority normal
+@read
+The frontend's src/ folder has components/ for reusable UI (Navbar, Home, and a students/ folder with Students, AddStudent, EditStudent, StudentForm and StudentList) and services/ for API logic, which keeps API code separate from UI code.
+
+services/studentService.js holds one function per API call, all using the same API_URL ("http://localhost:5000/api/students"): getStudents (fetch the URL), getStudentById (fetch API_URL/id), createStudent (method "POST"), updateStudent (method "PUT") and deleteStudent (method "DELETE"). POST and PUT send headers { "Content-Type": "application/json" } and body: JSON.stringify(studentData), which turns the object into text. A service file keeps code organised, makes API functions reusable, eases maintenance and keeps components cleaner.
+
+StudentForm is a controlled component: each input's value comes from state (value={student.firstName}), and handleChange updates state with the spread operator and the input's name: setStudent({ ...student, [e.target.name]: e.target.value }). handleSubmit calls e.preventDefault() so the page does not reload, then onSubmit(student). The same form is reused for adding and editing through its onSubmit and initialData props.
+
+The Students page loads the list with useEffect and passes handleDelete to StudentList, which shows an Edit Link and a Delete button for each student.
+@fact
+Controlled component :: a form whose input values are *controlled by React* through *state*
+Four benefits of a service file :: *keeps code organised*, *reusable API functions*, *easier maintenance*, *cleaner components*
+@scenario
+The folder that keeps API calls separate from UI code :: services
+The function that turns an object into JSON text for a request body :: JSON.stringify
+The call that stops the form from reloading the page :: e.preventDefault()
+@section Running the full app
+@priority normal
+@read
+Both halves must run at once, each with npm run dev in its own folder. The frontend runs on http://localhost:5173. The backend runs on the port set in .env, 5000 here, the same port as the service file's API_URL. If the backend runs on another port (such as 3000), the API_URL must be changed to match, or every request fails.
+
+The full app implements all four CRUD operations: Create with POST, Read with GET, Update with PUT and Delete with DELETE.
+
+Common beginner mistakes: forgetting to start the backend server, wrong API URLs, forgetting useEffect, not using key in lists, incorrect route paths, and using an a tag instead of Link.
+@fact
+Six common MERN beginner mistakes :: *forgetting to start the backend*, *wrong API URLs*, *forgetting useEffect*, *not using key*, *incorrect route paths*, *using a instead of Link*
+@scenario
+The port the Vite frontend runs on :: 5173
+The command that starts both the backend and the frontend :: npm run dev
+@section Added by the chatbot (check these)
+@priority normal
+@read
+[ADDED] useState, useEffect, useParams and useNavigate are all hooks: functions whose names start with use, called at the top of a component. React Router also offers Navigate for a redirect inside the routes, such as <Route path="/" element={<Navigate to="/home" />} />, which sends visitors from / to /home. A past paper asked for exactly that.
+@fact
+Hook :: a React function whose name starts with *use*, called at the *top of a component* [ADDED]
+@scenario
+The React Router element that redirects from one route to another :: Navigate [ADDED]
+@link backend
+Which backend route does the frontend page /edit-student/123 call to load the student? :: /api/students/123
+@end

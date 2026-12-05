@@ -1,0 +1,563 @@
+@map Systems Analysis and Design
+@bigpicture
+An information system is people, data, processes and IT working together; many stakeholders see it differently, and the systems analyst bridges them (intro).
+Every system follows a development process: find the problem, analyse it, design a solution and implement it, driven by problems, opportunities and directives (process).
+Before building, the analyst tests feasibility and proposes a solution to the system owners (feas), then discovers the requirements with fact-finding techniques (req).
+Methodologies such as waterfall, prototyping, spiral and RAD set the roadmap for analysis, design and implementation (method).
+Models such as FDDs, DFDs and UML describe the system, from how the existing system works to what the new one will do (model).
+@habit
+Which stakeholder is this, and what do they care about?
+Which feasibility test or PIECES problem does it belong to?
+Is this requirement something the system must do (functional) or a quality it must have (non-functional)?
+Which methodology fits: are the requirements clear, risky, interactive or needed in 2-3 months?
+Is this DFD about how the system works (physical) or what it does (logical)?
+@topic intro Information Systems and Stakeholders | from: Lecture 1
+Information systems and information technology
+System owners and system users
+System designers, builders and analysts
+@topic process The System Development Process | from: Lecture 1
+Problem-solving steps and the simplified process
+Where projects come from: PIECES
+Scope, problem statement and requirements analysis
+@topic feas Feasibility and the System Proposal | from: Lecture 2, Lecture 3
+The six feasibility tests
+Feasibility checkpoints and the system proposal
+Formal presentations
+@topic req Requirements Discovery and Fact Finding | from: Lecture 3
+System requirements
+Criteria and requirements management
+Fact-finding techniques
+@topic method SAD Methodologies | from: Lecture 4
+Systems analysis and design and the analyst
+The waterfall model
+The prototype model
+The spiral model
+The RAD model
+@topic model Modeling Tools and Analysis Strategy | from: Lecture 5, Lecture 6
+Modeling and the four modeling tools
+Functional decomposition diagrams, BPM and UML
+Physical and logical DFDs: the five steps
+Data flow diagram symbols and the sales order example
+@links
+intro -> process : system owners and users start projects because of problems, opportunities and directives
+process -> feas : problem analysis leads to a cost-benefit analysis, the heart of economic feasibility
+feas -> req : after feasibility, the analyst discovers the detailed requirements
+req -> model : fact-finding results are built into models, and the models show what still needs fact-finding
+method -> process : every methodology follows analysis, design and implementation
+@cheat Course quick reference
+| | choose it when | main weakness |
+| Waterfall | requirements clear and fixed, short project | no formal way to change requirements |
+| Prototype | lots of user interaction, web interfaces | scope can grow beyond the plan |
+| Spiral | high risk, complex, users unsure | costly, needs risk experts |
+| RAD | can be modularized in 2-3 months, high budget | needs highly skilled developers |
+@missing
+none
+
+@topic intro Information Systems and Stakeholders | from: Lecture 1
+@summary
+An information system is an arrangement of people, data, processes and information technology that supports an organization.
+There are many types of information system, such as TPS, DSS, MIS and ESS.
+Five groups of stakeholders each see the system differently: owners, users, designers, builders and analysts.
+The systems analyst bridges the gaps between the other stakeholders.
+@section Information systems and information technology
+@priority normal
+@read
+Information systems are critical to the success of organizations in every industry. An investment in an information system can be regarded as a waste or a failure if it does not help the organization achieve its goals, so a system must be developed with those goals in mind.
+
+An information system (IS) is an arrangement of people, data, processes and information technology that interact to collect, process, store and provide as output the information needed to support an organization. Its function is to help organizations capture and manage data to produce useful information for the organization, its employees, customers, suppliers and business partners.
+
+Information technology (IT) is a contemporary term for the combination of computer technology (hardware and software) with telecommunications technology (data, image and voice networks).
+
+Information systems are grouped by area of application or function. Types include the Transaction Processing System (TPS), Decision Support System (DSS), Management Information System (MIS), Expert System (ES), Executive Support System (ESS) and Office Automation System (OAS).
+
+Developing an information system uses a standard methodology and development tools, which bring efficiency, accuracy, speed, effective documentation and flexibility to the process.
+@fact
+Information system :: an arrangement of *people*, *data*, *processes* and *information technology* that supports an organization
+Information technology :: the combination of *computer technology* with *telecommunications technology*
+@scenario
+The information system type abbreviated TPS :: Transaction Processing System
+The information system type abbreviated DSS :: Decision Support System
+The information system type abbreviated ESS :: Executive Support System
+The information system type abbreviated OAS :: Office Automation System
+@section System owners and system users
+@priority high
+@read
+System stakeholders are any people who have anything to do with the system or any interest in it. They fall into five groups: system owners, system users, system designers, system builders and system analysts. Each group has its own view of the system.
+
+System owners usually come from management. A large or medium system may have several owners, usually middle or executive managers; for a small system they may be middle managers or supervisors. Owners are interested in the bottom line: how much will the system cost, and how much value will it return to the business?
+
+System users are mostly concerned with the business requirements: the functionality the system gives them to perform a task, and how easy it is to learn. Unlike owners, they care less about cost and value.
+
+Users are internal or external, and every class should be involved in any project that affects it. Internal users are clerical and service staff; technical and professional staff; and supervisors, middle managers and executive managers. External users are customers, suppliers, partners and employees (such as remote or mobile workers).
+@tip
+Owners ask "what does it cost and return?" Users ask "what does it do for me, and is it easy?"
+@fact
+Five groups of system stakeholders :: *system owners*, *system users*, *system designers*, *system builders*, *system analysts*
+Four classes of external system users :: *customers*, *suppliers*, *partners*, *employees*
+@scenario
+The stakeholder interested in the bottom line: cost and value returned :: system owner
+The stakeholder concerned with functionality and ease of learning :: system user
+A supplier who uses the company's ordering system :: external user
+@section System designers, builders and analysts
+@priority normal
+@read
+System designers are technology specialists for information systems. They are interested in designing systems based on information technology choices, and focus on their technical specialties.
+
+System builders are technology specialists who construct the information system from the system designer's specifications. In a small company or small system, designers and builders are often the same people; in a large organization they are often separate jobs.
+
+A systems analyst is a specialist who studies the problems and needs of an organization to determine how people, data, processes and information technology can best accomplish improvements for the business. While the other stakeholders may have very different views of the system, the systems analyst bridges whatever gap exists among them.
+
+Facts about systems analysts: they understand both business and computing; they initiate change in the organization; they are basically problem solvers; and they study business problems and opportunities and transform business and information requirements into specifications for systems that technical specialists will implement.
+@scenario
+The technology specialist who constructs the system from the design specifications :: system builder
+The technology specialist interested in designs based on IT choices :: system designer
+The stakeholder who bridges the gap between all the others :: systems analyst
+@cloze
+In a small company, system designers and system {{builders}} are often the same people.
+@link process
+Which stakeholders initiate system development projects? :: system owners and users
+
+@topic process The System Development Process | from: Lecture 1
+@summary
+A system development process is a set of activities, methods, best practices, deliverables and automated tools.
+It follows seven general problem-solving steps, simplified into initiation, analysis, design and implementation.
+Projects are started by owners and users because of problems, opportunities and directives; PIECES lists the problems.
+Scope definition, the problem statement, problem analysis and requirements analysis come early; scope creep is the danger.
+@section Problem-solving steps and the simplified process
+@priority high
+@read
+A system development process is a set of activities, methods, best practices, deliverables and automated tools that stakeholders use to develop and maintain information systems and software. There is no single standard process that every organization follows: each follows what it considers standard for its project and company policy. But all follow the same general problem-solving principles.
+
+The seven problem-solving steps are: identify the problem; analyze and understand the problem; identify solution requirements and expectations; identify alternative solutions and choose the best course of action; design the chosen solution; implement the chosen solution; and evaluate the results. If the problem is not solved, return to step 1 or 2.
+
+These seven steps simplify into four phases. System initiation covers step 1 (identify the problem and plan for the solution). System analysis covers steps 2 and 3. System design covers steps 4 and 5. System implementation covers steps 6 and 7.
+@sequence General problem-solving steps
+Identify the problem
+Analyze and understand the problem
+Identify solution requirements and expectations
+Identify alternative solutions and choose the best
+Design the chosen solution
+Implement the chosen solution
+Evaluate the results
+@sequence Simplified system development process
+System initiation
+System analysis
+System design
+System implementation
+@scenario
+The phase that covers analyzing the problem and identifying solution requirements :: system analysis
+The phase that covers choosing a solution and designing it :: system design
+@section Where projects come from: PIECES
+@priority high
+@read
+System development projects are initiated by system owners and system users. Three things motivate them: problems or challenges, business opportunities, and directives (for example from government, a regulatory agency or the organization's management).
+
+The problems that start information system projects are summed up by the acronym PIECES:
+P, Performance: the need to correct or improve performance.
+I, Information: the need to correct or improve information and data.
+E, Economics: the need to correct or improve economics, control costs or increase profits.
+C, Control: the need to correct or improve control or security.
+E, Efficiency: the need to correct or improve the efficiency of people and processes.
+S, Services: the need to correct or improve service to customers, suppliers, partners and employees.
+@fact
+Three things that motivate a system project :: *problems*, *business opportunities*, *directives*
+PIECES :: *Performance*, *Information*, *Economics*, *Control*, *Efficiency*, *Services*
+@scenario
+A new law requires the company to report data in a new way :: directive
+Customers complain the order system is too slow to respond :: performance
+The company needs to cut costs and increase profits :: economics
+Staff can see records they should not have access to :: control
+Customers and suppliers get poor service from the system :: services
+@section Scope, problem statement and requirements analysis
+@priority normal
+@read
+Scope definition establishes whether the problem is worth looking at, the size and boundaries of the project, the project vision, and any constraints or limitations.
+
+A problem statement states and categorizes the problems, opportunities and directives, with the constraints and an initial vision of the solution. Its goal is not to solve them, only to catalog and categorize them.
+
+Scope creep is when a project's requirements and expectations grow, often without regard to the impact on budget and schedule, so the project goes beyond its original scope.
+
+A statement of work is a document that states the contract with management and the user community to develop or enhance a system, and defines the vision, scope, constraints, high-level user requirements, schedule and budget.
+
+Problem analysis studies the existing system to understand the problems that triggered the project, uncovers new problems, and determines whether the benefit of solving them exceeds the cost of building the system (cost-benefit analysis). There is always an existing system, even if it uses no IT. Its prerequisites are the scope and the problem statement.
+
+Requirements analysis determines what capabilities the new system must provide, what data it must capture and store, what performance is expected, and what it must do and how. It is perhaps the most important phase: errors and omissions lead to user dissatisfaction and costly changes.
+@scenario
+Requirements grow without regard to budget and schedule :: scope creep
+The document that states the contract with management and users :: statement of work
+Deciding whether the benefit of solving the problems exceeds the cost :: cost-benefit analysis
+Cataloging the problems, opportunities and directives without solving them :: problem statement
+Perhaps the most important phase of system development :: requirements analysis
+@fact
+Two prerequisites for problem analysis :: *scope*, *problem statement*
+
+@topic feas Feasibility and the System Proposal | from: Lecture 2, Lecture 3
+@summary
+Feasibility measures how beneficial or practical a system will be; feasibility analysis is how it is measured.
+There are six tests: operational, technical, economic, schedule, legal, and cultural or political.
+At each feasibility checkpoint, management reassesses feasibility and reviews the project, which may be cancelled.
+The system proposal recommends a solution to the system owners as a written report and a formal presentation.
+@section The six feasibility tests
+@priority high
+@read
+Feasibility is the measure of how beneficial or practical an information system will be to an organization. Feasibility analysis is the process by which feasibility is measured. There are six tests of feasibility.
+
+Operational feasibility: how well the proposed system satisfies the stated requirements, solves the problems and takes advantage of the opportunities found during scope definition and problem analysis.
+
+Technical feasibility: is the proposed technology or solution practical, do we have the necessary technology, and do we have the technical expertise?
+
+Economic feasibility: whether the benefits of solving the problem are worthwhile. It is decided by a cost-benefit analysis, putting the costs and benefits side by side.
+
+Schedule feasibility: whether the deadlines are desirable or mandatory.
+
+Legal feasibility: copyright issues, and non-disclosure agreements on source code with contract staff such as programmers.
+
+Cultural or political feasibility: the human-computer interaction issues that come from the culture of the target audience, and how the end users feel about the system.
+@fact
+Six tests of feasibility :: *operational*, *technical*, *economic*, *schedule*, *legal*, *cultural/political*
+Feasibility :: the measure of how *beneficial or practical* an information system will be to an organization
+@scenario
+Do we have the technology and the expertise to build it? :: technical feasibility
+Are the benefits worth the costs, judged by cost-benefit analysis? :: economic feasibility
+How well does the system solve the problems and meet the requirements? :: operational feasibility
+Are the deadlines desirable or mandatory? :: schedule feasibility
+Copyright and non-disclosure agreements with contract programmers :: legal feasibility
+How the end users feel about the system :: cultural feasibility
+@section Feasibility checkpoints and the system proposal
+@priority normal
+@read
+A feasibility checkpoint is a point in the systems development life cycle at which management should conduct a feasibility reassessment and a management review. This should happen before moving to the next phase, and a project may be cancelled or revised at any checkpoint, whatever resources have already been spent on it.
+
+The system proposal makes recommendations to management as a formal written report and/or an oral presentation. It is a deliverable of the feasibility analysis, it presents technical knowledge, process and communication, and it essentially recommends a solution. The report is written for the system owners, who review it and make decisions.
+
+The length of a written report depends on its reader: one or two pages for executive-level managers, three to five pages for middle-level managers, less than 10 pages for supervisory-level managers, and less than 50 pages for clerk-level personnel.
+
+When writing it: each paragraph conveys a single idea, sentences are not too complex, write in the active voice, and eliminate jargon, big words and deadwood (write Database Management System, not DBMS).
+@fact
+Two things done at a feasibility checkpoint :: *feasibility reassessment*, *management review*
+@scenario
+The deliverable of the feasibility analysis that recommends a solution :: system proposal
+The readers a system proposal report is written for :: system owners
+The length of a report for executive-level managers :: one or two pages
+The length of a report for middle-level managers :: three to five pages
+@cloze
+A project may be {{cancelled}} or revised at any checkpoint, whatever has already been spent.
+@section Formal presentations
+@priority normal
+@read
+A formal presentation is a special meeting used to sell new ideas and gain approval for a new system. Successful presentations need adequate preparation, the time given is usually brief, and they offer immediate impact and feedback.
+
+Preparing: know your audience; avoid too much detail, which becomes boring; use visual aids, because time is limited; put a single idea on each visual page; and practise in front of the most critical audience you can assemble.
+
+Conducting it: dress professionally; avoid the word "I" and use "we" or "you" to connote ownership; maintain eye contact; keep an air of confidence; and be mindful of your own mannerisms.
+
+A formal presentation always includes time for questions. It lets you clarify issues raised in the presentation and lets the audience interact with you.
+@fact
+Formal presentation :: a special meeting used to *sell new ideas* and *gain approval* for a new system
+@scenario
+The words to use instead of "I" in a formal presentation :: we or you
+How many ideas each visual page should contain :: one
+Why visual aids are used in a presentation :: limited time
+
+@topic req Requirements Discovery and Fact Finding | from: Lecture 3
+@summary
+Requirements discovery extracts system problems and solution requirements from the user community.
+A requirement is functional (something the system must do) or non-functional (a quality it must have).
+Good requirements are consistent, complete, feasible, required, accurate, traceable and verifiable.
+Fact-finding techniques include document analysis, research, observation, questionnaires, interviews, prototyping and JRP.
+@section System requirements
+@priority high
+@read
+Requirements discovery is the process and techniques systems analysts use to identify or extract system problems and solution requirements from the user community.
+
+A system requirement is something the information system must do or must have. A functional requirement is something the system must do. A non-functional requirement is a property or quality the system must have, such as security, ease of use or performance.
+
+Fact finding (information gathering) is the formal process of using research, meetings, interviews, questionnaires, sampling and other techniques to collect information about system problems, requirements and preferences.
+
+A requirements definition document is the formal document that communicates the requirements of a proposed system to key stakeholders and serves as a contract for the project. It is also called a requirements specification, requirements statement or functional specification.
+
+Failing to identify requirements correctly means the system may cost more than projected, be delivered late, fall short of users' expectations, cost more to maintain, be unreliable and error-prone, and tarnish the reputation of the IT staff.
+@tip
+Functional = what it must do. Non-functional = how well it must be (security, speed, ease of use).
+@fact
+Functional requirement :: something the *information system must do*
+Non-functional requirement :: a *property or quality* the system must have
+@scenario
+The system must print an invoice for each order :: functional requirement
+The system must respond in under two seconds :: non-functional requirement
+Only managers may change prices in the system :: non-functional requirement
+The formal document that serves as a contract for the project :: requirements definition document
+@section Criteria and requirements management
+@priority normal
+@read
+System requirements are judged by seven criteria. They must be consistent, complete, feasible, required, accurate, traceable and verifiable.
+
+Documenting and analyzing requirements has three parts: documenting the draft requirements (the initial requirements, open to refinement), analyzing the requirements (a detailed analysis that leads to refinements), and formalizing the requirements (communicating the documented requirements to key stakeholders).
+
+Requirements management handles requirements that keep changing, taking into account the system's feasibility as new requirements appear or existing ones change. It is made up of the policies, procedures and processes that govern how a change to a requirement is handled: how a change request is submitted, how it is analyzed for its impact on scope, schedule and cost, how it is approved or rejected, and how the change is implemented if approved.
+@fact
+Seven criteria for system requirements :: *consistent*, *complete*, *feasible*, *required*, *accurate*, *traceable*, *verifiable*
+@sequence Documenting and analyzing requirements
+Document the draft requirements
+Analyze the requirements
+Formalize the requirements
+@scenario
+The process that governs how a change to a requirement is handled :: requirements management
+@section Fact-finding techniques
+@priority high
+@read
+The systems analyst uses several fact-finding techniques: document analysis (sampling existing documentation, forms and databases), research and site visits, observation of the work environment, questionnaires, interviews, prototyping, and joint requirements planning (JRP).
+
+Document analysis studies existing documents such as forms, reports, records and databases. Observation means watching the work environment and how work is really done. Interviews collect facts face to face and allow follow-up questions, while questionnaires reach many people at once. Prototyping shows users a working model to draw out requirements, and joint requirements planning brings users and analysts together in group sessions.
+
+Choosing the right technique depends on the people involved and what the analyst needs to find out. Systems analysts use fact-finding and modeling together: they build fact-finding results into models, then study the models to see whether more fact-finding is needed.
+@fact
+Seven fact-finding techniques :: *document analysis*, *research and site visits*, *observation*, *questionnaires*, *interviews*, *prototyping*, *joint requirements planning*
+@scenario
+Sampling existing forms, reports and databases :: document analysis
+Watching how work is actually done in the work environment :: observation
+@link model
+Systems analysts build fact-finding results into what, to check whether more fact-finding is needed? :: models
+
+@topic method SAD Methodologies | from: Lecture 4
+@summary
+Systems analysis and design (SAD) is a generic term for methodologies for developing IT systems; a methodology is a roadmap.
+The systems analyst uses SAD principles to integrate technology into an organization.
+Methodologies include waterfall, prototyping, spiral, RAD, agile (XP) and object-oriented (RUP).
+Each has its own advantages, disadvantages and best use.
+@section Systems analysis and design and the analyst
+@priority normal
+@read
+A methodology is a procedure to get something done; a development methodology is like a roadmap that guides an IT professional from a system's conception through implementation and beyond. Systems analysis and design (SAD) is a generic term for methodologies for developing IT systems; it could be used to build almost anything, but here it means IT systems.
+
+A systems analyst is the person who uses SAD principles to integrate technology into an organization. Like a production specialist who turns a concept car into an assembly line, the analyst considers the organization's needs, understands what technology can do, and coordinates the development and rollout of the system.
+
+A systems analyst must understand programming, databases, networking, computers and the Internet, and also the basics of business: strategy, processes, organization and financials. The analyst must communicate between business and technology people, and lead and manage projects. Other titles include computer systems analyst, business analyst, business process analyst, computer analyst, application analyst and software analyst.
+
+Projects fail by vastly exceeding budgets or schedules, and through problems with management, communication, requirements and planning. SAD addresses all of these.
+
+A SAD methodology is also called a systems development life cycle (SDLC): a life cycle covers the whole development process plus ongoing maintenance. Most use three key steps: analysis, design and implementation. Types include waterfall, prototyping, spiral, RAD, agile methodologies such as extreme programming (XP), and object-oriented methodologies such as the Rational Unified Process (RUP).
+@fact
+Three key steps of most SAD methodologies :: *analysis*, *design*, *implementation*
+Methodology :: a *procedure to get something done*, a roadmap for development
+@scenario
+Another name for a SAD methodology that includes maintenance :: SDLC
+An agile methodology named in the course :: extreme programming
+An object-oriented methodology named in the course :: Rational Unified Process
+@section The waterfall model
+@priority high
+@read
+The waterfall model is the classic SDLC and the first process model introduced; it is the basis of practically all SAD methodologies. It is also called a linear-sequential life cycle model. Each phase must be completed fully before the next begins, phases do not overlap, and a review at the end of each phase decides whether to continue or discard the project.
+
+Its steps are: system and software requirements and analysis (turning goals into defined functions and analyzing end-user information needs); system and program design (features, screen layouts, business rules, process diagrams, pseudocode); coding; testing (bringing the pieces together and checking for errors, bugs and interoperability); implementation or operations (putting the software into production); and maintenance (making changes and evaluating performance so the system does not become obsolete).
+
+Advantages: simple and easy to understand; easy to manage, because each phase has set deliverables and a review; phases are done one at a time; good for small projects with well-understood requirements.
+
+Disadvantages: no feedback from one phase to the next; no formal way to change requirements once gathered; a poor choice when requirements are not well known; not good for complex or long projects; high risk of failure.
+
+Use it when requirements are clear and fixed, the product definition is stable, the technology is understood, nothing is ambiguous, resources are available, and the project is short.
+@diagram flow The waterfall model
+Requirements and analysis -> Design
+Design -> Coding
+Coding -> Testing
+Testing -> Implementation
+Implementation -> Maintenance
+@sequence Steps of the waterfall model
+Requirements and analysis
+Design
+Coding
+Testing
+Implementation
+Maintenance
+@fact
+Waterfall model :: a *linear-sequential* life cycle model where each phase is *completed fully* before the next
+@scenario
+The first process model to be introduced :: waterfall model
+Requirements are clear and fixed and the project is short :: waterfall model
+The waterfall stage that keeps the system from becoming obsolete :: maintenance
+@section The prototype model
+@priority high
+@read
+In the prototype model, instead of freezing the requirements before design or coding, a throwaway prototype is built to understand the requirements. The prototype is based on the currently known requirements, is usually not a complete system, and lets clients get an "actual feel" of the system so they understand their requirements better. It suits complicated, large systems with no manual process or existing system to help determine requirements.
+
+Its cycle is: requirement gathering, quick design, building the prototype, customer evaluation, refining the prototype (repeating until accepted), then engineering the product.
+
+Advantages: users are actively involved; they understand the system better; errors are detected earlier; quicker user feedback leads to better solutions; missing or confusing functions are easy to spot; requirements are validated and an incomplete but working application is delivered quickly.
+
+Disadvantages: it leads to an "implement, then repair" way of building systems; the scope may grow beyond the original plan, increasing complexity; an incomplete application may not be used; and problem analysis may be incomplete.
+
+Use it when the system needs a lot of interaction with end users, such as online systems and web interfaces. It is excellent for designing good human-computer interfaces (HCI).
+@diagram flow The prototype model
+Requirement gathering -> Quick design
+Quick design -> Building prototype
+Building prototype -> Customer evaluation
+Customer evaluation -> Refining prototype
+Refining prototype -> Quick design : not accepted yet
+Refining prototype -> Engineer product : accepted
+@sequence Steps of the prototype model
+Requirement gathering
+Quick design
+Building the prototype
+Customer evaluation
+Refining the prototype
+Engineer the product
+@scenario
+The model that builds a throwaway version to understand requirements :: prototype model
+The best model for online systems and web interfaces :: prototype model
+A prototype weakness: implementing first and fixing later :: implement then repair
+@section The spiral model
+@priority normal
+@read
+The spiral model has four phases, or quadrants: planning, risk analysis, engineering and evaluation. A project passes through these phases again and again in iterations called spirals, and each spiral builds on the baseline spiral.
+
+Planning gathers requirements and assesses risk. Risk analysis identifies risks and alternative solutions, and produces a prototype at its end. Engineering produces and tests the software. Evaluation lets the customer evaluate the output so far before the next spiral. The spiral model is like the incremental model, with more emphasis on risk analysis.
+
+Advantages: a high amount of risk analysis, so risk avoidance is enhanced; good for large and mission-critical projects; strong approval and documentation control; functionality can be added later; software is produced early.
+
+Disadvantages: it can be costly; risk analysis needs highly specific expertise; success depends heavily on the risk analysis phase; it doesn't work well for small projects.
+
+Use it when cost and risk evaluation are important, for medium to high-risk projects, when users are unsure of their needs, when requirements are complex, for a new product line, or when significant changes are expected.
+@diagram flow One spiral
+Planning -> Risk analysis : requirements and risks
+Risk analysis -> Engineering : prototype
+Engineering -> Evaluation : software tested
+Evaluation -> Planning : next spiral
+@sequence The four phases of a spiral
+Planning
+Risk analysis
+Engineering
+Evaluation
+@scenario
+The model that puts the most emphasis on risk analysis :: spiral model
+The spiral phase that ends by producing a prototype :: risk analysis
+The spiral phase where the customer reviews the output :: evaluation
+@section The RAD model
+@priority normal
+@read
+RAD (rapid application development) is a type of incremental model. Components or functions are developed in parallel by separate teams, as if they were mini projects. The work is time-boxed (usually 60-90 days), delivered, and assembled into a working prototype, which quickly gives the customer something to see, use and give feedback on.
+
+Its phases are: business modeling (identifying the information flow between business functions); data modeling (defining the data objects the business needs); process modeling (turning the data objects into the business information flow, with descriptions for creating, reading, updating and deleting them); application generation (automated tools turn the process models into code); and testing and turnover (testing new components and all interfaces).
+
+Advantages: reduced development time; more reuse of components; quick initial reviews; encourages customer feedback; integration from the beginning solves many integration issues.
+
+Disadvantages: depends on strong teams to identify requirements; only systems that can be modularized can be built this way; needs highly skilled developers and designers; depends heavily on modeling skills; too expensive for cheaper projects because of modeling and code-generation costs.
+
+Use it when a system can be modularized and built in 2-3 months, designers are available, the budget covers designers and automated tools, and people with strong business knowledge are available.
+@sequence Phases of the RAD model
+Business modeling
+Data modeling
+Process modeling
+Application generation
+Testing and turnover
+@scenario
+The RAD phase where automated tools turn models into code :: application generation
+The usual time box for a RAD project :: 60-90 days
+A system split into modules built in parallel within 2-3 months :: RAD model
+
+@topic model Modeling Tools and Analysis Strategy | from: Lecture 5, Lecture 6
+@summary
+Models use graphics and nontechnical language to describe a system; CASE tools help draw them.
+Four modeling tools: functional decomposition diagrams, business process models, data flow diagrams and UML.
+Designers manage complexity with abstraction and hierarchical ordering, moving between physical (how) and logical (what) DFDs in five steps.
+A DFD has external entities, processes, data stores and data flows; System = Data + Processing of data.
+@section Modeling and the four modeling tools
+@priority normal
+@read
+Models help users, managers and IT professionals understand the design of a system. Modeling uses graphical methods and nontechnical language to represent the system at various stages of development.
+
+During requirements modeling, analysts use tools to describe business processes, requirements and how users interact with the system. CASE tools (computer-aided software engineering tools) help create these diagrams, though standalone drawing tools can be used too.
+
+Systems analysts use modeling and fact-finding together: they build fact-finding results into models, then study the models to decide whether more fact-finding is needed.
+
+To understand system requirements, analysts use four modeling tools: functional decomposition diagrams (FDD), business process models (BPM), data flow diagrams (DFD) and Unified Modeling Language (UML) diagrams.
+@fact
+Four modeling tools :: *functional decomposition diagrams*, *business process models*, *data flow diagrams*, *UML diagrams*
+@scenario
+Software tools used to create system diagrams :: CASE tools
+@section Functional decomposition diagrams, BPM and UML
+@priority normal
+@read
+A functional decomposition diagram (FDD) is a top-down representation of a function or process. It shows business functions and breaks them down into lower-level functions and processes, much like drawing an organization chart: start at the top and work down. For example, Course Administration breaks into Course Enrolment, Course Completion and Course Attendance. The position of the boxes implies no sequence of events. How many levels to break down depends on the size of the function being analysed, the level of definition required, and the lowest level that is still meaningful.
+
+A business process model (BPM) describes one or more business processes, such as handling an airline reservation, filling a product order or updating a customer account. Analysts often use business process modeling notation (BPMN), with shapes and symbols for events, processes and workflows.
+
+Working from an FDD, analysts create data flow diagrams (DFDs) to show how the system stores, processes and transforms data.
+
+The Unified Modeling Language (UML) is a widely used method of visualizing and documenting software systems design. It uses object-oriented concepts but is independent of any programming language, can describe business processes and requirements generally, and offers tools such as use case diagrams and sequence diagrams.
+@occlusion fdd_course_admin.png
+hide: all
+box: Course Enrolment @ 0.1104 0.5973 0.1364 0.1339
+box: Course Completion @ 0.4257 0.5920 0.1486 0.1446
+box: Course Attendance @ 0.7464 0.5973 0.1500 0.1339
+@scenario
+A top-down diagram that breaks functions into lower-level functions :: functional decomposition diagram
+The standard notation used in business process models :: BPMN
+The diagram that shows how a system stores, processes and transforms data :: data flow diagram
+A design language with use case and sequence diagrams :: UML
+@cloze
+The positions of boxes in an FDD imply {{no sequence}} of events.
+@section Physical and logical DFDs: the five steps
+@priority high
+@read
+Managing complexity is perhaps the designer's most important task. It uses two strategies: abstraction, and hierarchical ordering (divide and conquer). A designer rarely starts from scratch: usually a system exists but the user is not satisfied, so its documentation is the starting point.
+
+Physical DFDs document how a system works (who, how, when, which media); logical DFDs document what a system does, with all implementation details abstracted away. The design moves through five steps:
+
+Step 1: define the scope of the system by drawing the context diagram.
+Step 2: document how the existing system works, with physical DFDs of the existing system. They answer who performs the tasks, how and how often, how data is stored and how data flows are implemented.
+Step 3: document what the existing system does, with logical DFDs of the existing system, by abstracting the implementation details.
+Step 4: document what the proposed system will do, with logical DFDs of the proposed system, after finding why the existing system does not meet user requirements.
+Step 5: document how the proposed system will work, with physical DFDs of the proposed system. Here man-machine boundaries are drawn, and media are chosen for all data flows and data stores.
+@tip
+Physical = HOW (who, when, media). Logical = WHAT. Existing physical → existing logical → proposed logical → proposed physical.
+@occlusion dfd_steps_grid.png
+hide: all
+box: Step 2 @ 0.2932 0.3098 0.2421 0.1537
+box: Step 3 @ 0.2932 0.6756 0.2421 0.1537
+box: Step 4 @ 0.6421 0.6756 0.2586 0.1537
+box: Step 5 @ 0.6421 0.3098 0.2586 0.1537
+@sequence Five steps in designing an information system
+Draw the context diagram
+Physical DFDs of the existing system
+Logical DFDs of the existing system
+Logical DFDs of the proposed system
+Physical DFDs of the proposed system
+@scenario
+DFDs that document how a system works: who, when and which media :: physical DFDs
+DFDs that document what a system does, without implementation details :: logical DFDs
+The diagram drawn first, to define the scope of the system :: context diagram
+The step number where man-machine boundaries are drawn :: step 5
+@fact
+Two strategies for managing complexity :: *abstraction*, *hierarchical ordering*
+@section Data flow diagram symbols and the sales order example
+@priority high
+@read
+Two crucial elements describe a system: data, and the processing of data. In short, System = Data + Processing of data, and the models of both must be consistent. Modeling a system's functions with data flow diagrams gives a functional model, or process model.
+
+A data flow diagram consists of four parts: external entities, drawn as rectangles; processes, drawn as rounded rectangles or circles; data stores, drawn as an open rectangle or two parallel lines; and data flows, drawn as arrows.
+
+The example is a toy sales order entry and processing system for a small firm selling one item per order. Its specifications are a context diagram, levelled logical DFDs, relation specifications for a relational database, data flow specifications, and process descriptions in Prolog. An order arrives from the customer. If the item is not on the price list, the customer gets "we don't sell"; if the new balance would exceed the credit limit, "sorry, bad credit"; if there isn't enough stock, "sorry, not in stock". An accepted order becomes a sales order, then a bill of lading, then an open invoice, and the customer's balance is increased by the order price. Data flows are written as dataflowName(attribute1, attribute2...), for example Order (CustomerName, CustomerAddress, Item, Quantity).
+@occlusion dfd_symbols.png
+hide: all
+box: External entity @ 0.0457 0.6964 0.1943 0.1167
+box: Process @ 0.3246 0.7048 0.1079 0.1000
+box: Data store @ 0.5436 0.7048 0.1414 0.1000
+box: Data flow @ 0.7854 0.7036 0.1293 0.1024
+@occlusion sales_order_dfd.png
+hide: all
+box: we don't sell @ 0.2547 0.4658 0.1173 0.0421
+box: sorry, bad credit @ 0.2380 0.5349 0.1507 0.0487
+box: sorry, not in stock @ 0.2313 0.6072 0.1640 0.0487
+box: bill of lading @ 0.6160 0.7283 0.1147 0.0487
+box: invoice @ 0.5850 0.8303 0.0700 0.0421
+@fact
+Four parts of a data flow diagram :: *external entities*, *processes*, *data stores*, *data flows*
+@scenario
+The DFD symbol drawn as an open rectangle or two parallel lines :: data store
+The DFD symbol drawn as a rectangle :: external entity
+The DFD symbol drawn as an arrow :: data flow
+The DFD symbol drawn as a circle or rounded rectangle :: process
+The reply when the new balance would exceed the credit limit :: sorry, bad credit
+@cloze
+System = Data + {{Processing of data}}.
+@end

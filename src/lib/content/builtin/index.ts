@@ -41,6 +41,28 @@ export const BUILTIN_COURSES: readonly BuiltinCourse[] = [
 		description: 'Indexes, B+ trees, queries, normalization, transactions · 7 topics',
 		loadText: async () => (await import('./database2_builtin.txt?raw')).default,
 		images: ['sparse_index_drawn.png', 'bplus_tree_n4.png', 'bplus_tree_n6.png', 'btree_n4.png']
+	},
+	{
+		id: 'web2',
+		title: 'Internet and Web Programming II',
+		description: 'HTML, CSS, JavaScript, Node, Express and React: one MERN app · 7 topics',
+		loadText: async () => (await import('./web2_v1.txt?raw')).default,
+		images: []
+	},
+	{
+		id: 'sad',
+		title: 'Systems Analysis and Design',
+		description: 'Stakeholders, feasibility, requirements, methodologies, FDDs and DFDs · 6 topics',
+		loadText: async () => (await import('./sad_v1.txt?raw')).default,
+		images: ['fdd_course_admin.png', 'dfd_steps_grid.png', 'dfd_symbols.png', 'sales_order_dfd.png']
+	},
+	{
+		id: 'dataeng',
+		title: 'Data Engineering',
+		description:
+			'Data types, data mining, CRISP-DM, data science, pipelines and warehouses · 6 topics',
+		loadText: async () => (await import('./de_v1.txt?raw')).default,
+		images: []
 	}
 ];
 

@@ -13,6 +13,7 @@ import { KvRepo } from '#lib/db/repos/kv-repo.ts';
 import { createDb } from '#lib/db/schema.ts';
 import type { CourseId } from '#lib/db/schemas/common.ts';
 import type { Note } from '#lib/db/schemas/note.ts';
+import { layoutDiagram } from '#lib/engine/diagram-layout.ts';
 import { parseImport } from '#lib/import/parser.ts';
 import { Logger } from '#lib/log/logger.ts';
 import {
@@ -108,7 +109,10 @@ describe('adding a built-in course through the real import pipeline', () => {
 	it.each([
 		['infosec', 7],
 		['datacoms', 5],
-		['database2', 7]
+		['database2', 7],
+		['web2', 7],
+		['sad', 6],
+		['dataeng', 6]
 	] as const)('%s: no import errors, %i topics', async (id, topics) => {
 		const { deps, store, kv } = setup();
 		const outcome = await addBuiltinCourse(deps, course(id));
@@ -139,6 +143,38 @@ describe('adding a built-in course through the real import pipeline', () => {
 		expect(cards).toHaveLength(12);
 	});
 
+	it('Systems Analysis and Design: 4 image notes with every box placed', async () => {
+		const { deps, store } = setup();
+		const { courseId } = await addBuiltinCourse(deps, course('sad'));
+		const images = (await notesOf(store, courseId)).filter((note) => note.type === 'occlusion');
+		expect(images).toHaveLength(4);
+		for (const note of images) {
+			expect(note.payload.boxes.length).toBeGreaterThan(0);
+			expect(note.payload.unplaced ?? []).toEqual([]);
+			expect(note.payload.hide).toBe('all');
+		}
+		expect(images.flatMap((note) => note.payload.boxes)).toHaveLength(16);
+		expect((await store.media.list()).length).toBe(4);
+	});
+
+	it.each(BUILTIN_COURSES.map((entry) => [entry.id, entry] as const))(
+		'%s: every @diagram block becomes a diagram that lays out',
+		async (_id, entry) => {
+			const { document } = parseImport(await entry.loadText());
+			const blocks = document.blocks.filter(
+				(block) => block.kind === 'diagramStack' || block.kind === 'diagramFlow'
+			);
+			const { deps, store } = setup();
+			const { courseId } = await addBuiltinCourse(deps, entry);
+			const diagrams = (await notesOf(store, courseId)).filter((note) => note.type === 'diagram');
+			expect(diagrams).toHaveLength(blocks.length);
+			for (const note of diagrams) {
+				expect(note.payload.nodes.length, note.payload.name).toBeGreaterThan(1);
+				expect(layoutDiagram(note.payload).result, note.payload.name).not.toBeNull();
+			}
+		}
+	);
+
 	it('marks added courses, and never adds one twice', async () => {
 		const { deps, store } = setup();
 		const [first] = await addBuiltinCourses(deps, BUILTIN_COURSES, ['infosec']);
@@ -146,7 +182,10 @@ describe('adding a built-in course through the real import pipeline', () => {
 		expect(views.map((view) => [view.id, view.added])).toEqual([
 			['infosec', true],
 			['datacoms', false],
-			['database2', false]
+			['database2', false],
+			['web2', false],
+			['sad', false],
+			['dataeng', false]
 		]);
 		expect(await addBuiltinCourse(deps, course('infosec'))).toEqual({
 			kind: 'already-added',
