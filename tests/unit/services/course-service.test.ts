@@ -65,3 +65,27 @@ describe('CourseService.trash (Decisions log: trash a course)', () => {
 		await expect(env.service.trash(randomUUID() as CourseId)).resolves.toBeUndefined();
 	});
 });
+
+describe('CourseService.setColor (UX_FIX_PASS B4; Decisions log "UX pass 2b shelf")', () => {
+	it('changes only the colour (and the change stamp) on the course record', async () => {
+		const env = await setup();
+		const id = await env.imported('Networking');
+		const before = await env.store.courses.get(id);
+		if (!before) throw new Error('no course');
+		const color = before.color === 'teal' ? 'brass' : 'teal';
+
+		await env.service.setColor(id, color);
+
+		const after = await env.store.courses.get(id);
+		expect(after).toStrictEqual({ ...before, color, updatedAt: after?.updatedAt });
+		expect(after?.updatedAt).toBeGreaterThan(before.updatedAt);
+	});
+
+	it('throws for an unknown or trashed course', async () => {
+		const env = await setup();
+		await expect(env.service.setColor(randomUUID() as CourseId, 'pine')).rejects.toThrow();
+		const gone = await env.imported('Networking');
+		await env.service.trash(gone);
+		await expect(env.service.setColor(gone, 'pine')).rejects.toThrow();
+	});
+});

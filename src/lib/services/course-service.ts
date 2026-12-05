@@ -27,8 +27,7 @@ export class CourseService {
 	 * @see UX_FIX_PASS B4; DATA_MODEL §3.1
 	 */
 	async setColor(courseId: CourseId, color: CourseColor): Promise<void> {
-		void courseId;
-		void color;
-		throw new Error('not implemented');
+		await this.store.courses.update(courseId, { color });
+		this.logger.info('course', 'colour set', { courseId, color });
 	}
 }

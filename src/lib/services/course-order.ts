@@ -32,15 +32,22 @@ export function nearestExam<C extends Pick<Course, 'id' | 'name' | 'examDate'>>(
 	courses: readonly C[],
 	today: string
 ): C[] {
-	void courses;
-	void today;
-	throw new Error('not implemented');
+	const group = (course: C): number =>
+		course.examDate === undefined ? 2 : course.examDate >= today ? 0 : 1;
+	const byDate = (a: C, b: C): number => {
+		const ga = group(a);
+		if (ga === 2 || a.examDate === undefined || b.examDate === undefined) return 0;
+		const order = compareText(a.examDate, b.examDate);
+		return ga === 0 ? order : -order;
+	};
+	return [...courses].sort(
+		(a, b) => group(a) - group(b) || byDate(a, b) || compareText(a.name, b.name)
+	);
 }
 
 /** A–Z by name (`compareText`), then by id so equal names keep one order. @see UX_FIX_PASS B4 */
 export function byName<C extends Pick<Course, 'id' | 'name'>>(courses: readonly C[]): C[] {
-	void courses;
-	throw new Error('not implemented');
+	return [...courses].sort((a, b) => compareText(a.name, b.name) || compareText(a.id, b.id));
 }
 
 /**
@@ -53,9 +60,17 @@ export function myOrder<C extends Pick<Course, 'id' | 'name'>>(
 	courses: readonly C[],
 	order: readonly CourseId[]
 ): C[] {
-	void courses;
-	void order;
-	throw new Error('not implemented');
+	const byId = new Map(courses.map((course) => [course.id as CourseId, course]));
+	const placed = new Set<CourseId>();
+	const ordered: C[] = [];
+	for (const id of order) {
+		const course = byId.get(id);
+		if (course && !placed.has(id)) {
+			placed.add(id);
+			ordered.push(course);
+		}
+	}
+	return [...ordered, ...byName(courses.filter((course) => !placed.has(course.id)))];
 }
 
 /**
@@ -70,8 +85,12 @@ export function moveInOrder(
 	courseId: CourseId,
 	direction: MoveDirection
 ): CourseId[] {
-	void order;
-	void courseId;
-	void direction;
-	throw new Error('not implemented');
+	const next = [...order];
+	const from = next.indexOf(courseId);
+	if (from < 0) return next;
+	const to = direction === 'top' ? 0 : direction === 'up' ? from - 1 : from + 1;
+	if (to < 0 || to >= next.length || to === from) return next;
+	next.splice(from, 1);
+	next.splice(to, 0, courseId);
+	return next;
 }
