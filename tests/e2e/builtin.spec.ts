@@ -1,23 +1,27 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Built-in courses (Decisions log "Built-in courses: my own packs, real import pipeline, added on
- * request") and the card list's editor link (Decisions log "Fix: editor link base path").
+ * "Try our courses" (Decisions log "Try our courses replaces Built-in courses; nothing
+ * pre-ticked"; "Built-in courses: my own packs, real import pipeline, added on request") and the
+ * card list's editor link (Decisions log "Fix: editor link base path").
  *
- * Navigation is relative ("./", "courses"), so the same spec runs at the root and under the
- * GitHub Pages sub-path: `npm run test:e2e:base` builds with BASE_PATH=/studyapp and runs it there.
+ * Navigation is relative ("./") or built from the base path, so the same spec runs at the root
+ * and under the GitHub Pages sub-path: `npm run test:e2e:base` builds with BASE_PATH=/studyapp and
+ * runs it there.
  */
-const COURSES = ['Information Security', 'Data Communications', 'Database Systems II'];
+const SAD = 'Systems Analysis and Design';
+/** The sample and the six course packs. */
+const CATALOG_SIZE = 7;
 
 /** The app's base path as served ('' at the root, '/studyapp' on Pages). */
 function basePath(page: Page): string {
 	return new URL(page.url()).pathname.replace(/\/$/, '');
 }
 
-test.describe('built-in courses', () => {
+test.describe('try our courses', () => {
 	test.use({ reducedMotion: 'reduce', actionTimeout: 15_000 });
 
-	test('Welcome → Add my courses → three courses; Database II pictures open under the base path', async ({
+	test('Welcome → Try our courses → nothing ticked → add SAD → on the Shelf; its pictures load under the base path', async ({
 		page
 	}) => {
 		test.setTimeout(180_000);
@@ -25,36 +29,39 @@ test.describe('built-in courses', () => {
 		const base = basePath(page);
 		await expect(page.getByRole('heading', { name: 'Welcome.' })).toBeVisible();
 
-		await page.locator('[data-add-my-courses]').click();
-		const sheet = page.getByRole('dialog', { name: 'Add my courses' });
-		await expect(sheet.locator('[data-builtin]')).toHaveCount(3);
-		await expect(sheet.getByRole('img', { name: 'Ticked' })).toHaveCount(3);
-		// Untick and tick again: the button counts what will be added.
-		await sheet.getByRole('button', { name: /Data Communications/ }).click();
-		await expect(sheet.locator('[data-add-builtin]')).toHaveText(/Add 2 courses/);
-		await sheet.getByRole('button', { name: /Data Communications/ }).click();
+		await page.locator('[data-try-our-courses]').click();
+		const sheet = page.getByRole('dialog', { name: 'Try our courses' });
+		await expect(sheet.locator('[data-builtin]')).toHaveCount(CATALOG_SIZE);
+		// Nothing is pre-ticked: the student chooses. "Add all" is there, as the second button.
+		await expect(sheet.getByRole('img', { name: 'Not ticked' })).toHaveCount(CATALOG_SIZE);
+		await expect(sheet.getByRole('img', { name: 'Ticked', exact: true })).toHaveCount(0);
+		await expect(sheet.locator('[data-add-builtin]')).toBeDisabled();
+		await expect(sheet.locator('[data-add-all-builtin]')).toHaveText(`Add all ${CATALOG_SIZE}`);
+		await sheet.locator('[data-builtin="sad"] button').click();
+		await expect(sheet.locator('[data-add-builtin]')).toHaveText('Add 1 course');
 		await sheet.locator('[data-add-builtin]').click();
-		await expect(sheet).toBeHidden({ timeout: 120_000 });
 
-		// Home now shows the den with the three courses on its shelf.
-		for (const name of COURSES) {
-			await expect(page.locator(`[data-shelf-course="${name}"]`)).toBeVisible();
-		}
-		await page.goto('courses');
-		for (const name of COURSES) {
-			await expect(page.getByRole('article', { name })).toBeVisible();
-		}
+		// One course added from Welcome opens it.
+		await expect(page).toHaveURL(new RegExp(`${base}/course/[^/]+$`), { timeout: 120_000 });
 
-		// Already added: the sheet says so and adds nothing.
-		await page.locator('[data-add-my-courses]').click();
-		const again = page.getByRole('dialog', { name: 'Add my courses' });
-		await expect(again.getByRole('img', { name: 'Added' })).toHaveCount(3);
+		// The Shelf has it, and Try our courses at the top shows it as Added, nothing ticked.
+		await page.goto(`${base}/courses`);
+		await expect(page.getByRole('article', { name: SAD })).toBeVisible();
+		await expect(page.getByRole('article')).toHaveCount(1);
+		await page.locator('[data-try-our-courses]').click();
+		const again = page.getByRole('dialog', { name: 'Try our courses' });
+		await expect(
+			again.locator('[data-builtin="sad"]').getByRole('img', { name: 'Added' })
+		).toBeVisible();
+		await expect(again.getByRole('img', { name: 'Ticked', exact: true })).toHaveCount(0);
 		await expect(again.locator('[data-add-builtin]')).toBeDisabled();
+		await expect(again.locator('[data-add-all-builtin]')).toHaveText(`Add all ${CATALOG_SIZE - 1}`);
 		await page.keyboard.press('Escape');
+		await expect(again).toBeHidden();
 
-		// Database II: its card list links each picture to the image editor, under the base path.
+		// SAD opens from the Shelf; its card list links each picture to the image editor, under the base path.
 		await page
-			.getByRole('article', { name: 'Database Systems II' })
+			.getByRole('article', { name: SAD })
 			.getByRole('link', { name: 'Open course' })
 			.click();
 		await page.locator('[data-see-all-cards]').click();
@@ -65,6 +72,7 @@ test.describe('built-in courses', () => {
 		await page.locator('a[data-edit-in-editor][href*="/diagram/"]').first().waitFor();
 		await expect(page.locator('a[data-edit-in-editor][href*="/diagram/"]')).toHaveCount(3);
 
+		// A SAD picture shows: the bundled image loads, with the boxes the import placed.
 		await editorLinks.first().click();
 		await expect(page).toHaveURL(new RegExp(`${base}/course/[^/]+/image/[^/]+$`));
 		const picture = page.locator('[data-occlusion-editor] [data-figure="occlusion"] img');
@@ -72,7 +80,6 @@ test.describe('built-in courses', () => {
 		await expect
 			.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
 			.toBeGreaterThan(0);
-		// The import placed its boxes: they show in the editor, ready to move.
 		await expect(page.locator('[data-occlusion-editor] [data-box-id]').first()).toBeVisible();
 	});
 });

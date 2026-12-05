@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { APP_SHORT_NAME } from '#lib/config/defaults.ts';
+	import type { CourseId } from '#lib/db/schemas/common.ts';
 	import { logger } from '#lib/services/app.ts';
 	import type { LeftOffView, ShelfCourseView } from '#lib/services/home-service.ts';
 	import type { TodayPlanView } from '#lib/services/planner-types.ts';
@@ -39,7 +40,6 @@
 	let leftOff = $state<LeftOffView | null>(null);
 	let shelf = $state<ShelfCourseView[]>([]);
 	let failed = $state(false);
-	let adding = $state(false);
 	/** The walkthrough card is showing: it has the screen's one Yuki. */
 	let guiding = $state(false);
 
@@ -69,16 +69,12 @@
 		void refresh();
 	});
 
-	/** Welcome's "Try a sample course": adds it, then opens it. */
-	async function trySample(): Promise<void> {
-		adding = true;
-		try {
-			const courseId = await (await import('#lib/services/import-wiring.ts')).addSampleCourse();
-			if (courseId === null) await refresh();
-			else await goto(resolve('/course/[courseId]', { courseId }));
-		} finally {
-			adding = false;
-		}
+	/** Welcome's "Try our courses": one course added opens it; several show the den. */
+	async function added(courseIds: CourseId[]): Promise<void> {
+		const [only] = courseIds;
+		if (courseIds.length === 1 && only)
+			await goto(resolve('/course/[courseId]', { courseId: only }));
+		else await refresh();
 	}
 
 	const den = $derived(plan !== null && plan.courses.length > 0);
@@ -114,7 +110,7 @@
 			{#snippet action()}<PawLoader />{/snippet}
 		</EmptyState>
 	{:else if plan.courses.length === 0}
-		<Welcome {adding} onsample={trySample} onadded={() => void refresh()} />
+		<Welcome onadded={(ids) => void added(ids)} />
 	{:else}
 		<Hero
 			title="Welcome back."

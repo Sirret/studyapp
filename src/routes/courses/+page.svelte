@@ -10,8 +10,8 @@
 	import SectionHeading from '#lib/ui/components/SectionHeading.svelte';
 	import StickyNote from '#lib/ui/components/StickyNote.svelte';
 	import PawLoader from '#lib/ui/delight/PawLoader.svelte';
-	import AddMyCourses from '#lib/ui/home/AddMyCourses.svelte';
 	import { examLine, shelfLine, workLine } from '#lib/ui/home/home-text.ts';
+	import TryOurCourses from '#lib/ui/home/TryOurCourses.svelte';
 	import BottomNav from '#lib/ui/layout/BottomNav.svelte';
 	import { bottomNavHrefs } from '#lib/ui/layout/nav-hrefs.ts';
 	import Row from '#lib/ui/layout/Row.svelte';
@@ -85,6 +85,9 @@
 			<Button variant="ghost" href={resolve('/import')}>+ Add</Button>
 		{/snippet}
 	</SectionHeading>
+	<Row gap="sm">
+		<TryOurCourses variant="secondary" onadded={() => void refresh()} />
+	</Row>
 	{#if failed}
 		<StickyNote title="Your courses didn't load">
 			Reload the page to try again. Nothing was lost.
@@ -144,7 +147,6 @@
 		{/each}
 		<Row gap="sm">
 			<Button variant="secondary" href={resolve('/planner')}>Plan and availability</Button>
-			<AddMyCourses label="Built-in courses" variant="ghost" onadded={() => void refresh()} />
 		</Row>
 	{/if}
 	<BottomNav active="shelf" hrefs={navHrefs} />

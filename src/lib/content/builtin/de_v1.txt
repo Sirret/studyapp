@@ -1,0 +1,800 @@
+@map Data Engineering
+@bigpicture
+Data comes in types: quantitative or qualitative, and structured, semi-structured or unstructured (data).
+Data mining discovers hidden patterns in large datasets with techniques such as classification, clustering, regression and association rules (mining).
+Mining follows a process: the five-step process, CRISP-DM and the wider KDD process that turns raw data into knowledge (process).
+Data science combines statistics, computing and domain knowledge to turn data into decisions (science).
+Data engineering builds the pipelines that collect, clean and move the data (pipe), into warehouses, lakes and hubs where it is analysed (dw).
+@habit
+Is this data structured, semi-structured or unstructured, and quantitative or qualitative?
+Which technique fits: predefined classes (classification), no labels (clustering), a number (regression), items bought together (association)?
+Which process and step is this: the 5-step process, CRISP-DM or KDD?
+Is the data raw (lake), cleaned and structured (warehouse), or one department's (mart)?
+@topic data Data and Its Types | from: Lecture 3 (Data Mining)
+What data mining is, and why data matters
+Quantitative and qualitative data
+Structured data
+Unstructured data
+Working with unstructured data
+@topic mining Data Mining Techniques and Uses | from: Lecture 3 (Data Mining)
+How data mining works
+Data mining architecture and types of analytics
+Data mining techniques
+Tools and applications
+Advantages, disadvantages and careers
+Challenges of data mining
+@topic process The Data Mining Process, CRISP-DM and KDD | from: Lecture 3 (Data Mining Process)
+Data mining as knowledge discovery
+The five-step data mining process
+Major issues in data mining
+The CRISP-DM life cycle
+The KDD process
+KDD versus data mining
+@topic science Data Science | from: Lecture 5
+What data science is
+Skills and the data scientist
+The data science lifecycle
+@topic pipe Data Engineering and Pipelines | from: Lecture 6
+What data engineering is
+Data pipelines
+Flexibility versus security
+ETL pipelines
+ETL pipeline versus data pipeline
+The data engineer's role
+@topic dw Data Warehouses, Lakes and Hubs | from: Lecture 6
+Data warehouses
+Building a data warehouse and its benefits
+Characteristics and issues of a data warehouse
+Enterprise warehouses, operational data stores and data marts
+Cloud, big data, virtual, hybrid and real-time warehouses
+Data lakes
+Data processing frameworks
+The enterprise data hub
+@links
+data -> mining : data mining needs data, and unstructured data needs mining to extract its value
+mining -> process : the techniques are applied in the model-building step of each process
+process -> dw : data is often collected for mining from data warehouses and data marts
+science -> mining : data science uses mining techniques such as classification and regression
+pipe -> dw : ETL pipelines load cleaned data into the data warehouse
+dw -> mining : a data warehouse's outputs include OLAP, data mining and reporting
+@cheat Course quick reference
+| | what it does | example |
+| Classification | sorts items into predefined classes | spam detection |
+| Clustering | groups similar items, no labels | market segmentation |
+| Regression | predicts a continuous value | sales forecast |
+| Association rules | finds items that go together | market basket analysis |
+| Descriptive analytics | what happened? | hindsight |
+| Predictive analytics | what will happen? | insight |
+| Prescriptive analytics | how do we make it happen? | foresight |
+| Data warehouse | structured data for BI and reports | high cost, long setup |
+| Data lake | raw data of every type for ML | data quality risk |
+@missing
+none
+
+@topic data Data and Its Types | from: Lecture 3 (Data Mining)
+@summary
+Data mining discovers meaningful patterns in large datasets using statistics, machine learning and computing.
+Data is raw facts; it becomes valuable when organized and interpreted.
+Data is quantitative (numbers: discrete or continuous) or qualitative (descriptions).
+By structure it is structured (rows and columns), semi-structured, or unstructured (over 80% of all data).
+@section What data mining is, and why data matters
+@priority normal
+@read
+Data mining is the process of discovering meaningful patterns and insights from large datasets using statistical, machine learning and computational techniques. Its goal is to extract useful information for informed decision-making, uncovering insights and trends that would be difficult or impossible to find manually. It extracts hidden patterns and relationships, uses techniques such as classification, clustering and regression, and is widely used in marketing, finance, healthcare and business analytics.
+
+Data is the raw form of information: a collection of facts, figures, symbols or observations about events, objects or phenomena. By itself it may seem meaningless, but organized, processed and interpreted, it becomes insight for decisions, problem-solving and innovation.
+
+Data matters for three reasons. Decision-making and insights: raw data becomes useful when analytics turns it into insight. AI, ML and innovation: data is the fuel for artificial intelligence and machine learning, and more, higher-quality data means better training and more accurate predictions. Digital transformation: big data enables real-time analytics and personalized services.
+
+Data is grouped into five types: quantitative, qualitative, structured, unstructured and semi-structured.
+@fact
+Data mining :: discovering meaningful *patterns and insights* from *large datasets* using statistical, machine learning and computational techniques
+Data :: the *raw form of information*: facts, figures, symbols or observations
+Five types of data :: *quantitative*, *qualitative*, *structured*, *unstructured*, *semi-structured*
+@scenario
+The fuel for artificial intelligence and machine learning :: data
+@section Quantitative and qualitative data
+@priority normal
+@read
+Quantitative data is information that can be measured, counted and expressed as numbers. It gives objective values that can be analysed statistically to find patterns, trends and relationships. It divides into discrete data (whole numbers) and continuous data (values on a scale), and is used in research, finance, engineering and business analytics. Examples: people's ages, the number of customers visiting a store, temperature readings and sales revenue.
+
+Qualitative data is descriptive, non-numeric information about qualities, characteristics or categories rather than quantities. It helps explain opinions, experiences, motivations and behaviours, and is often collected through surveys, interviews or observations. Examples: customer feedback ("satisfied", "unsatisfied"), product colours, interview transcripts and social media comments.
+@tip
+Quantitative = quantity (numbers). Qualitative = quality (descriptions).
+@scenario
+Information that can be measured, counted and expressed as numbers :: quantitative data
+Descriptive, non-numeric information about qualities or categories :: qualitative data
+Quantitative data made of whole numbers, such as customers per day :: discrete data
+Quantitative data with values on a scale, such as temperature :: continuous data
+Customer feedback such as "satisfied" or "unsatisfied" :: qualitative data
+@section Structured data
+@priority high
+@read
+Structured data is information organized into a predefined format of rows and columns, so traditional databases can search and manage it easily. It is stored in relational databases or spreadsheets, is easy to process with SQL, and suits tasks that need accuracy and consistency. Examples: bank transactions, employee records and product inventories.
+
+Its characteristics: it conforms to a data model with an easily identifiable structure; it is stored in tables; its definition, format and meaning are explicitly known; it sits in fixed fields within a record or file; and its elements are addressable, so it is efficient to analyse.
+
+Common sources: relational databases (MySQL, PostgreSQL), spreadsheets (Excel, Google Sheets), OLTP (online transaction processing) systems, online forms and surveys, IoT sensors (GPS, RFID tags), web and server logs, and medical monitoring devices.
+
+Five advantages: it is easy to understand and use, thanks to a well-defined schema; it is consistent and accurate; storage and retrieval are efficient in relational databases; it is easier to secure, through database access controls; and it has a clear data lineage, so changes can be tracked.
+@fact
+Structured data :: information organized into a *predefined format* of *rows and columns*
+Five advantages of structured data :: *easy to understand and use*, *consistency*, *efficient storage and retrieval*, *enhanced data security*, *clear data lineage*
+@scenario
+Bank transactions, employee records and product inventories :: structured data
+A clear history of the data, so changes can be tracked :: data lineage
+Systems for online transaction processing, a source of structured data :: OLTP systems
+@section Unstructured data
+@priority high
+@read
+Unstructured data is raw information with no predefined structure or format, which makes it hard to organize and analyse with conventional tools. It accounts for over 80% of the data generated globally, needs advanced tools such as AI, NLP and computer vision to extract insights, and is common in social media, multimedia and IoT. Examples: emails, images, videos, voice recordings and PDF documents.
+
+Its characteristics are: lack of format (it does not fit into tables); variety (text documents, multimedia, social media content, web pages and blogs); volume (it is a large and growing share of all data); and diverse sources (user content, sensors, customer interactions).
+
+It is valuable because it helps businesses understand customers (reviews and posts), contains real-world insights (what people talk about and what is trending), and is growing rapidly.
+
+Structured versus unstructured: structured data is in rows and columns, like names, ages and addresses in a database, stored in relational (SQL) databases and easy to search and sort, like a neatly arranged bookshelf. Unstructured data has no fixed format, like photos, videos, emails and social posts, stored in files, cloud storage or NoSQL databases, and needs advanced processing such as NLP and image recognition, like a scattered pile of books, photos and sticky notes.
+
+Semi-structured data is the fifth type, between the two.
+@fact
+Unstructured data :: raw information with *no predefined structure or format*
+Four characteristics of unstructured data :: *lack of format*, *variety*, *volume*, *diverse sources*
+@scenario
+The share of all data generated globally that is unstructured :: over 80%
+Emails, images, videos, voice recordings and PDFs :: unstructured data
+Like a neatly arranged bookshelf with categorized books :: structured data
+Where unstructured data is usually stored, instead of relational databases :: NoSQL databases
+@section Working with unstructured data
+@priority normal
+@read
+Unstructured data has no structure, so conventional algorithms cannot easily interpret it, and it is hard to tag and index. Three ways extract information from it: tagging (labelling data with keywords, such as tagging a dog photo "dog", "pet", "animal"); classifying data (grouping it, such as sorting reviews into positive and negative); and data mining (finding patterns, such as common complaints in reviews or trends in social posts).
+
+It can be stored by converting it to manageable formats; in a content addressable storage (CAS) system, which stores each object by its metadata with a unique name and retrieves it by content, not location; in XML format; or in an RDBMS that supports BLOBs.
+
+Applications: healthcare (patient records and imaging reports for diagnosis), retail (reviews and social comments to improve products), finance (news feeds and analyst reports for risk and investment), legal (document review and e-discovery through text mining) and media and entertainment (recommendations from viewing habits).
+
+Its challenges are that it is hard to store (it takes a lot of space), difficult to search (no labels), and hard to analyse (it needs special software and complex techniques).
+@fact
+Three ways to extract information from unstructured data :: *tagging*, *classifying data*, *data mining*
+Three challenges of unstructured data :: *hard to store*, *difficult to search*, *hard to analyze*
+@scenario
+Storage that retrieves an object by its content, not its location :: content addressable storage
+Labelling a dog photo with "dog", "pet" and "animal" :: tagging
+Grouping customer reviews into positive and negative feedback :: classifying data
+Automating document review and e-discovery in law firms :: text mining
+
+@topic mining Data Mining Techniques and Uses | from: Lecture 3 (Data Mining)
+@summary
+Data mining follows a seven-step approach from problem definition to result evaluation.
+Its architecture runs from data sources through preprocessing, algorithms and pattern evaluation to visualization.
+Key techniques are regression, classification, clustering, association rule mining and dimensionality reduction.
+It brings better decisions and lower costs, but faces challenges of data quality, privacy, scalability, interpretability and ethics.
+@section How data mining works
+@priority high
+@read
+Data mining follows a structured seven-step approach that spans understanding the problem, processing data, applying algorithms and evaluating results. It helps businesses make informed decisions, predict trends and gain a competitive advantage.
+
+Problem definition: clearly define the business problem or question, so the mining effort matches the organization's goals.
+Data preparation: collect data from various sources and preprocess it by cleaning, transforming and formatting, to remove inconsistencies.
+Data exploration: use summary statistics and visualization to explore the data, uncover trends and spot patterns or anomalies.
+Model building: select and apply algorithms such as classification, clustering or regression to create predictive or descriptive models.
+Model validation: test the model on a separate validation set to check its accuracy, reliability and generalizability.
+Model implementation: deploy the validated model into production systems for automated predictions or real-time decision support.
+Result evaluation: measure the model's impact and effectiveness, compare it with other approaches, and refine it.
+@sequence The seven phases of data mining
+Problem definition
+Data preparation
+Data exploration
+Model building
+Model validation
+Model implementation
+Result evaluation
+@scenario
+The phase that tests the model on a separate validation set :: model validation
+The phase that uses summary statistics and visualization to find patterns :: data exploration
+The phase that deploys the model into production systems :: model implementation
+@section Data mining architecture and types of analytics
+@priority normal
+@read
+Data mining architecture is the overall design of a data mining system. Its five core components work together:
+Data sources: structured data (databases, spreadsheets) and unstructured data (logs, text files, sensors) that feed the process.
+Data preprocessing: cleaning, integrating, reducing and transforming the data into a high-quality dataset, removing errors and irrelevant information.
+Data mining algorithms: supervised and unsupervised algorithms such as regression, classification and clustering, and specialized ones such as association rule mining and anomaly detection.
+Pattern evaluation: picking the most interesting and relevant patterns, using measures such as accuracy, support or confidence.
+Data visualization: presenting results through graphs, charts, dashboards or reports, so findings are easy to act on.
+
+There are three types of data mining (analytics), rising in value and complexity. Descriptive analytics gives hindsight: what happened? Predictive analytics gives insight: what will happen? Prescriptive analytics gives foresight: how do we make it happen?
+@diagram stack Types of data mining (rising value and complexity)
+Prescriptive analytics :: foresight: how do we make it happen?
+Predictive analytics :: insight: what will happen?
+Descriptive analytics :: hindsight: what happened?
+@fact
+Five components of data mining architecture :: *data sources*, *data preprocessing*, *data mining algorithms*, *pattern evaluation*, *data visualization*
+@scenario
+The component that picks the most interesting patterns using accuracy, support or confidence :: pattern evaluation
+Analytics that answers "what happened?" :: descriptive analytics
+Analytics that answers "what will happen?" :: predictive analytics
+Analytics that answers "how do we make it happen?" :: prescriptive analytics
+@section Data mining techniques
+@priority high
+@read
+Data mining techniques are the algorithms and methods used to extract information and insights from data sets.
+
+Regression models the relationship between a dependent variable and one or more independent variables, fitting a mathematical model to estimate a continuous target value. It is judged by the accuracy and validity of its predictions, and is used in finance, marketing and healthcare for trend and risk analysis.
+
+Classification assigns items to predefined categories or classes based on their attributes. It is judged by accuracy, precision, recall and F1-score, and is used in spam detection, loan approvals and disease diagnosis.
+
+Clustering groups data by similarity or proximity, without predefined labels, measuring similarity with distances such as Euclidean or cosine distance. It is unsupervised, ideal for exploration, and used for market segmentation, social network analysis and image grouping.
+
+Association rule mining finds relationships between items in datasets, judged by support, confidence and lift. It is key to market basket analysis, fraud detection, recommendation systems and cross-selling.
+
+Dimensionality reduction reduces the number of features while keeping the data's structure, improving performance and cutting computing cost; it is used in image processing, NLP and bioinformatics.
+
+Other techniques include anomaly detection (finding unusual data points), decision trees (a tree-like model of decisions), ensemble methods (combining models to improve accuracy), time series analysis (data collected over time) and neural networks (interconnected nodes that model complex relationships).
+@fact
+Three metrics for association rules :: *support*, *confidence*, *lift*
+@scenario
+Sorting emails into spam and not spam :: classification
+Grouping customers by similarity with no predefined labels :: clustering
+Predicting a continuous value such as next month's sales :: regression
+Finding items that are often bought together :: association rule mining
+Reducing the number of features while keeping the structure :: dimensionality reduction
+Combining several models to improve accuracy :: ensemble methods
+@cloze
+Clustering is an {{unsupervised}} technique, because it uses no predefined labels.
+@section Tools and applications
+@priority normal
+@read
+Open-source data mining software gives algorithms and functions at no cost. RapidMiner is a robust data science platform for data preparation, machine learning, deep learning and deployment, with a drag-and-drop interface and Python and R integration. Orange is a beginner-friendly visualization and analysis tool with a visual programming interface and widgets, ideal for teaching and prototyping. KNIME is a modular platform for analytics, reporting and integration, where users visually build data flows, useful for complex workflows without coding. WEKA is a Java-based machine learning suite from the University of Waikato, widely used in academic research and teaching.
+
+Popular tools and languages for data mining are R, Python, SAS, IBM SPSS and RapidMiner; the best one depends on your needs.
+
+Real-world applications: market basket analysis (items bought together, for recommendations in retail and e-commerce); fraud detection (anomalies in financial transactions); customer segmentation (groups for targeted marketing); predictive maintenance (predicting equipment failures in manufacturing); and network intrusion detection (spotting attacks in network traffic).
+@scenario
+A Java-based machine learning suite from the University of Waikato :: WEKA
+A beginner-friendly tool with a visual programming interface and widgets :: Orange
+A modular platform for building data flows visually without coding :: KNIME
+A platform with a drag-and-drop interface and Python and R integration :: RapidMiner
+Predicting equipment failures to schedule maintenance :: predictive maintenance
+Spotting attacks in network traffic patterns :: network intrusion detection
+@section Advantages, disadvantages and careers
+@priority normal
+@read
+Data mining has five main advantages: improved decision-making, from hidden patterns and insights; increased efficiency and productivity, by automating data analysis; reduced costs, by finding inefficiency and waste; increased customer satisfaction, through better understanding and more personalized products; and improved risk management, by identifying and reducing risks.
+
+It also has four disadvantages that organizations must address. Data quality: results can only be as accurate as the data. Model bias: if the data is not representative or is collected with bias, the models may be biased. Ethical considerations: sensitive or personal data must be handled responsibly and lawfully. Technical challenges: large, complex data needs specialized skills and can be slow and resource-intensive.
+
+Careers that use data mining include data scientist, business intelligence analyst or data analyst, marketing analyst and data engineer.
+@fact
+Five advantages of data mining :: *improved decision-making*, *increased efficiency and productivity*, *reduced costs*, *increased customer satisfaction*, *improved risk management*
+Four disadvantages of data mining :: *data quality*, *model bias*, *ethical considerations*, *technical challenges*
+@scenario
+Models are wrong because the data does not represent the population :: model bias
+@section Challenges of data mining
+@priority high
+@read
+As data grows to massive scale, mining it becomes both powerful and challenging. There are six main challenges.
+
+Data quality: real data has missing values, duplicates, incorrect or outdated information and inconsistent formats (such as "India", "IND", "IN"), caused by human error, integration problems, faulty sensors and incompatible formats. It is handled with data cleaning and data preprocessing.
+
+Data complexity: data is massive, messy, multi-structured and changing (social posts, sensor readings, images, logs), from many sources. Experts use clustering, classification, neural networks and association rule mining to find patterns in it.
+
+Data privacy and security: datasets hold personal, health, financial and behavioural data, and leaks break trust and laws such as GDPR, CCPA and HIPAA. Risks are cyberattacks, insider threats, unauthorized sharing and weak access controls; protection uses data anonymization (removing identifiable information), encryption and access controls.
+
+Scalability: datasets reach terabytes or petabytes, so systems must scale and work in real time; distributed frameworks such as Apache Hadoop and Apache Spark split data across machines.
+
+Interpretability: many models are black boxes (deep learning, complex decision trees, ensembles). Businesses, regulators and health and finance need explanations, given through visualizations, feature importance charts and tools such as LIME and SHAP.
+
+Ethics: mining can reinforce bias, enable discrimination, violate privacy or be used to manipulate users.
+@fact
+Six challenges of data mining :: *data quality*, *data complexity*, *data privacy and security*, *scalability*, *interpretability*, *ethics*
+@scenario
+Removing identifiable information from data to protect privacy :: data anonymization
+A model is accurate but no one can explain why :: interpretability
+Tools such as LIME and SHAP that explain models :: model explanation tools
+"India", "IND" and "IN" in the same column :: data quality
+Data splits across many machines with Hadoop and Spark :: scalability
+
+@topic process The Data Mining Process, CRISP-DM and KDD | from: Lecture 3 (Data Mining Process)
+@summary
+Data mining extracts useful, previously unknown patterns; "knowledge mining" would be a more accurate name.
+The five-step process runs from stating the problem to interpreting the model.
+CRISP-DM has six steps, from business understanding to deployment.
+KDD is the whole knowledge discovery process, of which data mining is one step.
+@section Data mining as knowledge discovery
+@priority normal
+@read
+Data mining is the process of extracting useful and previously unknown patterns from large datasets. It combines methods from artificial intelligence, machine learning, statistics and database systems. Although the name suggests extracting data, the real focus is uncovering valuable knowledge, so "knowledge mining" would be a more accurate name. The goal is to turn raw data into meaningful, understandable information.
+
+Its four key properties are: automatic discovery of patterns, prediction of likely outcomes, creation of actionable information, and a focus on large datasets and databases.
+
+Data mining is a confluence of multiple disciplines: database technology, statistics, machine learning, visualization, pattern recognition, algorithms and other disciplines (such as information retrieval and high-performance computing). Data mining systems can be classified by these: database technology, statistics, machine learning, information science and visualization.
+
+In business intelligence, data mining sits in a stack: data sources at the bottom, then data preprocessing and the data warehouse, data exploration, data mining, data presentation, and decision making at the top, with the potential to support business decisions rising at each level.
+@fact
+Four key properties of data mining :: *automatic discovery of patterns*, *prediction of likely outcomes*, *creation of actionable information*, *focus on large datasets*
+@scenario
+The more accurate name for data mining, given its real focus :: knowledge mining
+@section The five-step data mining process
+@priority high
+@read
+Data mining discovers models, summaries and derived values from a collection of data. The general process has five steps.
+
+1. State the problem: the modeler defines key variables and forms initial hypotheses. Domain experts and data mining professionals work together from the start to the end.
+2. Collect the data: by a designed experiment, where the modeler controls how data is generated, or by the observational approach, where data is collected passively (the most common in data mining). Training and testing data must come from the same distribution, or the model may fail in real use.
+3. Perform preprocessing: data usually comes from existing databases, warehouses and marts. Preprocessing includes outlier detection (outliers are unusual values unlike most observations; either detect and remove them, or build robust methods insensitive to them) and scaling, encoding and selecting features (scaling puts features on the same range, such as 0-1 and 100-1000, so all contribute equally).
+4. Estimate (build) the model: apply and test several techniques and choose the best.
+5. Interpret the model and draw conclusions: the model must support decisions and be interpretable; simple models are easier to explain but may be less accurate.
+@sequence The five-step data mining process
+State the problem
+Collect the data
+Perform preprocessing
+Estimate the model
+Interpret the model and draw conclusions
+@scenario
+Collecting data where the modeler controls how it is generated :: designed experiment
+Collecting data passively, the most common approach in data mining :: observational approach
+Unusual values that do not match most observations :: outliers
+Adjusting features to the same range so each contributes equally :: scaling
+@section Major issues in data mining
+@priority normal
+@read
+Data mining faces eight major issues.
+
+Different knowledge needs: users want different kinds of insight, so mining must support many tasks.
+Use of background knowledge: prior knowledge guides discovery and expresses patterns at different levels.
+Query languages for mining: they should allow flexible, ad-hoc tasks and work with data warehouses.
+Result presentation and visualization: patterns must be shown in easy formats such as charts or summaries.
+Handling noisy or incomplete data: cleaning methods deal with missing or wrong data.
+Pattern evaluation: only patterns that are useful, novel or non-obvious count as interesting.
+Efficiency and scalability: algorithms must handle large datasets without losing performance.
+Parallel, distributed and incremental mining: large or scattered data should be mined in parallel, or updated incrementally without reprocessing everything.
+@scenario
+Prior knowledge guides discovery and expresses patterns at different levels :: background knowledge
+Updating results without reprocessing all the data :: incremental mining
+Only useful, novel or non-obvious patterns count as interesting :: pattern evaluation
+Cleaning methods are needed for missing or wrong data :: noisy data
+@section The CRISP-DM life cycle
+@priority high
+@read
+The traditional data mining life cycle follows the CRISP methodology, with six steps.
+
+Business understanding: understand the project's objectives and requirements from a business point of view, turn them into a data mining problem definition, and make a preliminary plan.
+Data understanding: collect initial data and get familiar with it, find data quality problems, gain first insights, and spot interesting subsets for hypotheses.
+Data preparation: select tables, records and attributes, and transform and clean the data for the modeling tools. These tasks are often repeated, in no fixed order.
+Modeling: choose and apply modeling techniques and tune their parameters. Some techniques need data in a particular form, so it is often necessary to step back to data preparation.
+Evaluation: before deployment, evaluate the model thoroughly and review the steps, to be sure it achieves the business objectives, and check that no important business issue was missed. The stage ends with a decision on using the results.
+Deployment: creating the model is not the end; the knowledge must be organized and presented for the customer. It can be as simple as a report or as complex as a repeatable data mining process.
+@sequence The CRISP-DM steps
+Business understanding
+Data understanding
+Data preparation
+Modeling
+Evaluation
+Deployment
+@diagram flow CRISP-DM life cycle
+Business understanding -> Data understanding
+Data understanding -> Data preparation
+Data preparation -> Modeling
+Modeling -> Data preparation : step back if needed
+Modeling -> Evaluation
+Evaluation -> Deployment
+@scenario
+The step that turns business objectives into a data mining problem definition :: business understanding
+The step that ends with a decision on using the results :: evaluation
+The step that can be a simple report or a repeatable process :: deployment
+@section The KDD process
+@priority high
+@read
+Knowledge Discovery in Databases (KDD) is the complete process of uncovering valuable knowledge from large datasets. It is iterative, refined repeatedly for accuracy, and used in machine learning, pattern recognition, statistics, AI and visualization. It has five steps.
+
+Data selection: identify and choose the relevant data (the whole dataset or particular features or subsets), after understanding the application domain.
+Data cleaning and preprocessing: fix errors. Missing values are filled with the mean or most probable value; noisy data is smoothed with binning, regression or clustering; duplicates are removed.
+Data transformation and reduction: transformation converts data for analysis by normalization (a common range), discretization (continuous data into categories), aggregation (totals or averages) and concept hierarchy generation. Reduction simplifies the data while keeping key information: dimensionality reduction (such as PCA), numerosity reduction (such as sampling) and data compression.
+Data mining: discover valid, novel, useful and understandable patterns, by choosing the task (classification, regression, clustering or association) and the algorithm.
+Evaluation and interpretation of results: score each pattern's "interestingness", then use visualization and summaries to present actionable insights.
+@sequence The KDD process
+Data selection
+Data cleaning and preprocessing
+Data transformation and reduction
+Data mining
+Evaluation and interpretation
+@fact
+Four characteristics of data mining patterns :: *validity*, *novelty*, *usefulness*, *understandability*
+@scenario
+Filling gaps with the mean or most probable value :: missing values
+Converting continuous data into categories :: discretization
+Scaling data to a common range :: normalization
+Reducing variables while keeping essential data, as with PCA :: dimensionality reduction
+The score used to rank patterns during evaluation :: interestingness score
+@section KDD versus data mining
+@priority normal
+@read
+KDD is the overall process of discovering valid, novel, potentially useful and understandable patterns in large datasets. Data mining is a subset of KDD, focused on extracting useful patterns and insights.
+
+Objective: KDD extracts knowledge to support decision-making and understanding; data mining identifies patterns, relationships and trends.
+
+Techniques: KDD involves many steps, such as data cleaning, integration, selection, transformation, data mining, pattern evaluation and knowledge representation. Data mining uses techniques such as association rules, classification, clustering, regression, decision trees, neural networks and dimensionality reduction.
+
+Output: KDD produces structured knowledge as rules, models and insights; data mining produces patterns, relationships or associations.
+
+Focus: KDD focuses on discovering useful knowledge, interpreting and validating findings; data mining focuses on finding patterns, without necessarily considering the broader context.
+
+Role of domain expertise: important in KDD, for setting goals, choosing data and interpreting results; less critical in data mining, which relies on algorithms.
+@scenario
+The overall knowledge discovery process that data mining is part of :: KDD
+A subset of KDD focused on extracting patterns :: data mining
+Domain expertise is important for setting goals and interpreting results :: KDD
+Produces structured knowledge as rules, models and insights :: KDD
+
+@topic science Data Science | from: Lecture 5
+@summary
+Data science is an interdisciplinary field combining statistics, computer science and domain expertise to extract insights.
+It collects, cleans, analyses and visualizes data to support decisions.
+A data scientist needs programming, statistics, machine learning, visualization and communication skills.
+The lifecycle runs from collection (including web scraping) to deployment, monitoring and communication.
+@section What data science is
+@priority normal
+@read
+Data science is an interdisciplinary field that combines statistics, computer science and domain expertise to extract meaningful insights from structured and unstructured data. It is the study of data to extract insights for business decisions, combining mathematics, computing and domain knowledge to solve real problems and uncover hidden patterns.
+
+It involves five steps: data collection (gathering raw data from databases, sensors or user interactions); data cleaning (making the data accurate, complete and ready); data analysis (applying statistical and computational methods to find patterns, trends and relationships); data visualization (charts, graphs and dashboards); and decision-making (using insights to shape strategies, create solutions or predict outcomes).
+
+Demand for data science is rising for six reasons: decision-making and forecasting (trends, risks and future demand); efficiency and optimization (supply chain and operations); personalization (recommendations in e-commerce and marketing); fraud detection and security (unusual patterns in transactions); healthcare improvements (early diagnosis with predictive models); and marketing and sentiment analysis (customer behaviour and public opinion).
+@fact
+Data science :: an *interdisciplinary field* combining *statistics*, *computer science* and *domain expertise* to extract insights
+@sequence Steps involved in data science
+Data collection
+Data cleaning
+Data analysis
+Data visualization
+Decision-making
+@scenario
+Customized recommendations in e-commerce and marketing :: personalization
+Understanding public opinion about a brand from data :: sentiment analysis
+@section Skills and the data scientist
+@priority normal
+@read
+A data scientist needs seven skills.
+Programming: Python, R or SQL to analyse and process data.
+Statistics and mathematics: statistics and linear algebra to understand patterns and build predictive models.
+Machine learning: algorithms and frameworks for intelligent, data-driven solutions.
+Data visualization: presenting insights with tools such as Tableau, Power BI or Matplotlib.
+Data wrangling: cleaning, transforming and preparing raw data.
+Big data tools: Hadoop, Spark or cloud platforms for large datasets.
+Non-technical skills: critical thinking and communication to explain insights to stakeholders.
+
+The characteristics of a data scientist are: data-driven; high-level technical skills (Python, R, data warehouses and tools, machine learning, data mining); communication and leadership experience to deliver results to stakeholders; curious and result-oriented; exceptional industry-specific knowledge; and a strong quantitative background in statistics and linear algebra.
+@fact
+Seven skills of a data scientist :: *programming*, *statistics and mathematics*, *machine learning*, *data visualization*, *data wrangling*, *big data tools*, *non-technical skills*
+@scenario
+Cleaning, transforming and preparing raw data for analysis :: data wrangling
+Tools such as Tableau, Power BI and Matplotlib :: data visualization
+Critical thinking and communication with stakeholders :: non-technical skills
+@section The data science lifecycle
+@priority high
+@read
+The data science lifecycle runs from data to decisions.
+
+Collect: gather data from databases, APIs, web scraping or IoT devices. Web scraping is an automated process of extracting data from websites with software called a scraper. The scraper sends a request to the website's server like a browser does, the site sends back the HTML of the page, the scraper analyses the HTML and extracts specific elements by predefined rules, and the data is stored in a structured format. It is used to monitor competitors' prices and products, gather market research from forums, social media and news, and track headlines.
+
+Maintain: data warehousing, data cleansing and data standardizing.
+Process: classification, data modeling and data summarization.
+Analyze: predictive analysis, regression and qualitative analysis.
+Model evaluation: test the model's performance with metrics such as accuracy and precision.
+Deployment and monitoring: deploy the model as an API or inside business systems, then monitor its performance and update it as needed.
+Communicate: data reporting, data visualization, business intelligence and decision making.
+@sequence The data science lifecycle
+Collect
+Maintain
+Process
+Analyze
+Model evaluation
+Deployment and monitoring
+Communicate
+@fact
+Web scraping :: an *automated process* of *extracting data from websites* using a scraper
+@sequence How a web scraper works
+Send a request to the website's server
+Receive the page's HTML
+Extract data elements by predefined rules
+Store the data in a structured format
+@scenario
+Monitoring competitor websites for prices and products :: web scraping
+The lifecycle stage for data warehousing, cleansing and standardizing :: maintain
+
+@topic pipe Data Engineering and Pipelines | from: Lecture 6
+@summary
+Data engineering builds and maintains the infrastructure to collect, store, process and analyze data.
+Its five steps are collection, storage, processing, pipelines, and quality and governance.
+A data pipeline moves data from sources to a destination; an ETL pipeline extracts, transforms and then loads it.
+Good system design balances flexibility and security.
+@section What data engineering is
+@priority normal
+@read
+Data engineering is the backbone of modern data-driven systems: it builds and maintains the infrastructure for collecting, storing, processing and analyzing data throughout its lifecycle, so reliable, high-quality data is available for real-time and batch use. It builds systems to move and process large-scale data, handles structured and unstructured data from many sources, and ensures data quality, consistency and reliability.
+
+A large organization runs many systems, such as ERP, CRM and production systems, each with its own database; data may also be in separate files or come in real time from IoT devices. Data scattered in many formats stops the organization from seeing a clear picture, so it must be extracted and integrated into unified storage, where end users can reach it in a convenient format.
+
+The five steps of data engineering are: data collection (from databases, APIs, sensors and logs); data storage (in warehouses, lakes or databases); data processing (cleaning and transforming it with tools such as Apache Spark and Hadoop); data pipelines (automated workflows that move data by ETL, including real-time streaming); and data quality and governance (accuracy, consistency, security and compliance).
+
+It matters for data quality, big data processing, security and compliance (such as GDPR and HIPAA), machine learning and AI, and business decisions. Data engineering builds infrastructure and pipelines with SQL, ETL and big data tools to make data available; data science analyses data and builds ML models with Python, R and statistics.
+@sequence Five steps of data engineering
+Data collection
+Data storage
+Data processing
+Data pipelines
+Data quality and governance
+@scenario
+Building infrastructure and pipelines so data is available :: data engineering
+Analysing data and building ML models with Python, R and statistics :: data science
+Regulations that data engineering helps a company comply with :: GDPR and HIPAA
+@section Data pipelines
+@priority high
+@read
+A data pipeline is a set of tools and processes for collecting, processing and delivering data from one or more sources to a destination where it can be analyzed and used. It extracts data from sources, processes it as required and moves it to the destination in a set sequence of activities.
+
+To build one, an organization first chooses a development method for moving data from the sources to the destination (batch processing is a common one), then decides which transformation process to use, such as ELT (extract, load, transform), before the data reaches its destination. Building a pipeline in-house, as Netflix did, is hard and slow; the common challenges are connection, flexibility, centralization and latency.
+
+Its six components are: source, destination, data flow, processing, workflow and monitoring.
+
+There are four types. Batch data pipelines handle large amounts of data all at once, at a set time of day. Real-time data pipelines handle data as it is created, for almost real-time results. Cloud-native data pipelines are built to run in flexible cloud environments. Open-source data pipelines use open-source technologies such as Apache Kafka, Airflow or Spark.
+
+A pipeline architecture has five layers: ingestion (retrieving data from databases, APIs and event streams), processing (analysing and cleaning it with Spark or Hadoop), storage (lakes, warehouses or databases), monitoring (quality data on time) and consumption (delivering it to BI tools or ML models).
+@fact
+Six components of a data pipeline :: *source*, *destination*, *data flow*, *processing*, *workflow*, *monitoring*
+Four types of data pipeline :: *batch*, *real-time*, *cloud-native*, *open-source*
+Four challenges of building a data pipeline in-house :: *connection*, *flexibility*, *centralization*, *latency*
+@sequence Five layers of data pipeline architecture
+Ingestion layer
+Processing layer
+Storage layer
+Monitoring layer
+Consumption layer
+@scenario
+A pipeline that processes large amounts of data at a set time of day :: batch data pipeline
+The layer that delivers final data to BI tools or ML models :: consumption layer
+@section Flexibility versus security
+@priority normal
+@read
+Flexibility in system design is a system's capacity to adapt easily to changing requirements, scale or environments without major redesign, through modular components, scalable architecture and configurable options. Its characteristics are adaptability, modularity, scalability (vertically by adding resources, horizontally by adding instances) and fault tolerance (recovering from failures or degrading gracefully).
+
+Security protects a system's data, resources and functions from unauthorized access, misuse or damage, using encryption, authentication, access controls, network protection, secure coding and monitoring. Its characteristics are confidentiality, integrity, authentication, authorization and encryption.
+
+Flexibility helps an organization innovate and stay competitive; security protects sensitive data and assets. Six strategies balance them: risk assessment and prioritization; a risk-based approach that matches security to the level of risk; clear security objectives set early; modular design and architecture; flexible security controls, such as dynamic access controls and adaptive authentication; and continuous monitoring and evaluation.
+@fact
+Four characteristics of flexibility :: *adaptability*, *modularity*, *scalability*, *fault tolerance*
+Five characteristics of security :: *confidentiality*, *integrity*, *authentication*, *authorization*, *encryption*
+@scenario
+Scaling by adding more resources to one machine :: vertical scaling
+Scaling by adding more instances :: horizontal scaling
+Recovering from failures or degrading gracefully :: fault tolerance
+Deciding what actions a user is allowed to perform :: authorization
+@section ETL pipelines
+@priority high
+@read
+An ETL (extract, transform, load) pipeline is a serial process that extracts data from homogeneous or heterogeneous sources, transforms it (validating data types, converting it to a proper storage format, and cleansing it), and loads it into the target database, such as a data warehouse. Data often passes through a staging area between extraction and loading. In ELT, the order changes: data is extracted and loaded first, then transformed.
+
+An ETL pipeline is useful for centralizing and standardizing data for analysts and decision-makers, freeing developers from data movement and maintenance, migrating data from old systems to a new warehouse, and enabling deeper analytics. Its use cases are data warehousing, data integration tools, format conversion (such as CSV into a relational database) and quickly importing large data sets.
+
+To keep businesses competitive, a good ETL pipeline should process data continuously in real time, be flexible and adaptable, use separate independent resources for processing, increase data accessibility, and be easy to set up and maintain. With cloud services and better ETL pipelines, companies using batch processing can move to continuous processing without disrupting current systems: gradually, starting with specific data types or business areas, instead of replacing everything at once.
+@sequence Steps of an ETL pipeline
+Extract
+Transform
+Load
+@scenario
+The process where data is loaded first and transformed afterwards :: ELT
+Where data waits between extraction and loading :: staging area
+Converting CSV files into a format a relational database can read :: format conversion
+How companies move from batch to continuous processing :: gradually
+@section ETL pipeline versus data pipeline
+@priority normal
+@read
+An ETL pipeline and a data pipeline differ in eight ways.
+
+Definition: an ETL pipeline extracts, transforms and loads data from one system to another; a data pipeline moves data from one system to another, with or without transformation. Core purpose: ETL transforms data to fit a specific schema or format before loading; a data pipeline focuses on moving data, which may include ETL, ELT or direct transfer. Components: ETL has extraction, transformation and loading; a data pipeline has a source, a destination and an optional transformation. Transformation: central to ETL; optional in a data pipeline (data may be transformed, filtered or aggregated if needed).
+
+Use case: ETL is ideal for structured data integration and data warehousing; a data pipeline suits a wide range, including data migration, streaming and integration. Complexity: ETL is usually more complex because of the transformation step; a data pipeline can be simpler. Data sources: ETL usually batch-processes structured data; a data pipeline handles batch, real-time, structured and unstructured data. Performance: ETL transformations may take significant processing time; a data pipeline can be optimized for low latency and high throughput. Flexibility: ETL is less flexible; a data pipeline is more flexible.
+
+Tools: Apache Nifi, Talend and Informatica for ETL; Apache Kafka, Apache Beam and AWS Data Pipeline for data pipelines.
+@scenario
+The pipeline whose transformation step is always central :: ETL pipeline
+The pipeline that may move data with no transformation at all :: data pipeline
+Ideal for structured data integration and data warehousing :: ETL pipeline
+Can be optimized for low latency and high throughput :: data pipeline
+An ETL tool named in the course :: Informatica
+A data pipeline tool named in the course :: Apache Kafka
+@section The data engineer's role
+@priority normal
+@read
+Data engineers set up and operate the organization's data infrastructure, preparing it for data analysts and data scientists.
+
+Their responsibilities follow ETL. Data acquisition and ingestion (extract): pulling data with scripts, ETL/ELT tools and APIs from databases, applications such as CRM, log files, cloud services and streaming data such as IoT sensors. Data transformation and processing (transform): cleaning, enriching, aggregating and reformatting data, by batch processing at scheduled intervals or stream processing in real time. Data storage and management (load): designing warehouses for structured analytical data, data lakes for raw data, and operational (OLTP) databases. They also design the data architecture and models, build and automate the infrastructure for pipelines, and ensure data quality, governance and security with data tests (nulls, uniqueness, accepted values), metadata and catalogs, encryption, access controls and auditing.
+
+Their tools: DBMSs (MySQL, PostgreSQL, MongoDB); data warehousing (Amazon Redshift, Google BigQuery, Snowflake); big data (Apache Hadoop, Apache Spark); ETL tools (Talend, Apache Nifi, Microsoft Azure Data Factory); and orchestration tools (Apache Airflow, Prefect, Luigi).
+@scenario
+Handling large volumes of data at scheduled intervals, such as overnight :: batch processing
+Handling data in real time as it is generated :: stream processing
+A data orchestration tool used by data engineers :: Apache Airflow
+A cloud data warehousing solution :: Snowflake
+
+@topic dw Data Warehouses, Lakes and Hubs | from: Lecture 6
+@summary
+A data warehouse is a central repository of cleaned, integrated, current and historical data, optimized for analysis.
+It is subject-oriented, integrated, non-volatile and time-variant; data marts are smaller, department-sized parts of it.
+A data lake stores raw data of all types and applies structure only when the data is read.
+An enterprise data hub is a central mediation point between all data sources and consumers.
+@section Data warehouses
+@priority high
+@read
+Data warehousing is the process of collecting, integrating, storing and managing data from multiple sources in a central repository. A data warehouse (DW) is that central repository: a relational database optimized for reading, aggregating and querying large volumes of current and historical data. Its main goal is to support decision-making with clean, consistent and timely data.
+
+Organizations need one to handle large volumes (up to terabytes, where ordinary databases hold megabytes to gigabytes), for analytics rather than transactions, for a single centralized view, for trend analysis over time, and to support business intelligence tools.
+
+Its components are: data sources; the ETL process; the warehouse database (often multidimensional); metadata, which describes the structure, source and use of the data; data marts; OLAP (online analytical processing) tools, for analysis in many dimensions; and end-user access tools such as dashboards and BI tools. Inside, the warehouse holds metadata, summary data and raw data; its outputs are OLAP analysis, data mining and reporting.
+
+Database versus data warehouse: a database supports operational, transactional processing, stores current data for daily operations, is usually application-specific (such as student details in a school) and is cheap to build. A data warehouse supports analytical processing, keeps historical data for trends and predictions, is integrated across the organization (such as finding the best-performing school in a city) and is expensive to build.
+@diagram flow Data warehouse architecture
+Data sources -> ETL : extract
+ETL -> Data warehouse : load
+Data warehouse -> OLAP analysis
+Data warehouse -> Data mining
+Data warehouse -> Reporting
+@fact
+Data warehouse :: a central repository optimized for *reading, aggregating and querying* large volumes of *current and historical* data
+Three kinds of data held inside a data warehouse :: *metadata*, *summary data*, *raw data*
+@scenario
+Tools that let users analyse data in multiple dimensions :: OLAP
+Data that describes the structure, source and use of other data :: metadata
+Stores current data for daily, transactional operations :: database
+Keeps historical data for trend analysis and decision support :: data warehouse
+@section Building a data warehouse and its benefits
+@priority normal
+@read
+To construct a data warehouse, four things are needed. DW storage: the database that stores all enterprise data for business users. Metadata: it defines how data can be changed and processed, and records the transformations applied to source data while it is loaded. DW access tools: tools integrated with the warehouse that let business users work with it, such as SQL-based query tools and BI and visualization tools. DW management tools: for administrative work such as data integration, data modeling and design, and metadata management and data catalogs.
+
+Data warehouses bring ten benefits:
+1. Improved decision-making: a comprehensive view of all data, and historical analysis for planning.
+2. Improved data accuracy and uniformity: integration and cleansing remove inconsistencies.
+3. Faster query performance: indexing, partitioning and optimized schemas.
+4. Scalability and flexibility: modern, especially cloud, warehouses scale storage and computing.
+5. Centralized data management: a single source of truth that all departments use.
+6. Improved reporting and analysis: data mining, machine learning, BI and custom reports.
+7. Increased productivity: less time spent finding data, and automated ETL.
+8. Enhanced data security: access control, encryption, auditing and compliance.
+9. Cost efficiency: pay-per-use cloud services and lower maintenance.
+10. Support for business intelligence: built-in BI tools and strategic insights.
+@fact
+Four things needed to construct a data warehouse :: *DW storage*, *metadata*, *DW access tools*, *DW management tools*
+Ten benefits of data warehouses :: *improved decision-making*, *data accuracy and uniformity*, *faster query performance*, *scalability and flexibility*, *centralized data management*, *improved reporting and analysis*, *increased productivity*, *enhanced data security*, *cost efficiency*, *support for BI*
+@scenario
+SQL query tools and BI visualization tools that let users work with the warehouse :: DW access tools
+Tools for data integration, modeling and metadata catalogs :: DW management tools
+All departments use the same unified data :: single source of truth
+@section Characteristics and issues of a data warehouse
+@priority high
+@read
+A data warehouse has four characteristics. Subject-oriented: it is organized around key business subjects such as customers, products and sales, while operational databases are organized by business processes such as order entry. Integrated: data from many sources is transformed and standardized. Non-volatile: once data is in the warehouse it is not changed or deleted; new data is added and old data is kept for history. Time-variant: data is stored with a time dimension, so trends can be compared over time.
+
+Building a warehouse raises five issues. When and how to gather data: source-driven (sources push updates) or destination-driven (the warehouse pulls on a schedule); perfect sync is costly, so slightly outdated data is accepted. What schema to use: a cleaned, unified version, not a copy of each source. Data transformation and cleansing: fixing typos and invalid codes, with fuzzy lookup to match similar values. How to propagate updates: easy if the schemas match, otherwise a view-maintenance problem. What data to summarize: storing aggregates such as total sales by category.
+
+Advantages: better decisions, business intelligence, high data quality, scalability. Disadvantages: high cost, complexity, long setup, and integration issues.
+@fact
+Four characteristics of a data warehouse :: *subject-oriented*, *integrated*, *non-volatile*, *time-variant*
+@scenario
+Old data is never changed or deleted, only added to :: non-volatile
+Data is stored with a time dimension to compare periods :: time-variant
+Organized around customers, products and sales rather than processes :: subject-oriented
+Data sources push updates to the warehouse :: source-driven
+The warehouse pulls data on a fixed schedule :: destination-driven
+Matching similar but not identical values during cleansing :: fuzzy lookup
+@section Enterprise warehouses, operational data stores and data marts
+@priority normal
+@read
+There are eight types of data warehouse: enterprise data warehouse, operational data store, data mart, cloud, big data, virtual, hybrid and real-time.
+
+An enterprise data warehouse (EDW) integrates data from every area of the organization (finance, marketing, sales, operations) into one unified view. It gathers data from transactional databases, ERP, CRM and outside feeds; usually uses a star or snowflake schema of facts (numeric, measurable data) and dimensions (context); supports complex queries and high-level analysis; and demands investment in infrastructure, upkeep and stewardship of data quality.
+
+An operational data store (ODS) holds data from operational systems, consolidated for near real-time reporting. It offers a current view rather than history, supports operational activities and short-term decisions such as inventory control, customer orders and staff scheduling, is mostly denormalized, allows fast reads and writes, and feeds data into the EDW.
+
+A data mart holds data for one department, business division or user type, such as sales or finance. Compared with a warehouse it has one subject instead of many, fewer sources, a smaller size (GB to TB instead of TB to PB), a shorter build (weeks to months instead of months to years) and a lower cost. A dependent data mart draws its data from the EDW, keeping data consistent. An independent data mart takes data straight from operational systems, files or outside sources, which can create data silos. A hybrid data mart combines EDW data with other sources, such as market data or social media feeds.
+@fact
+Three types of data mart :: *dependent*, *independent*, *hybrid*
+@scenario
+A warehouse that stores data from across the whole organization :: enterprise data warehouse
+Numeric, measurable data in a star schema :: facts
+Current, denormalized data for short-term decisions such as staff scheduling :: operational data store
+A data mart built from the enterprise data warehouse :: dependent data mart
+A data mart built straight from operational systems, which can create silos :: independent data mart
+@section Cloud, big data, virtual, hybrid and real-time warehouses
+@priority normal
+@read
+A cloud data warehouse runs on a cloud platform. Its features: scalability (storage and computing adjust to the load), cost-effectiveness (pay only for what you use, no big upfront investment), maintenance handled by the provider (infrastructure, upgrades and security), easy integration with other data and applications, and flexibility for near real-time analytics, machine learning and complex business analysis. Examples: Amazon Redshift, Google BigQuery and Snowflake.
+
+A big data warehouse handles huge volumes of structured and unstructured data created at speed. It deals with volume, variety and velocity (data from social media, IoT devices and logs); uses distributed computing such as Hadoop and Spark with HDFS, NoSQL databases and columnar storage; supports data mining, machine learning and real-time analysis; and is used in finance, healthcare, retail, telecom and oil and gas for consumer behaviour analysis, fraud detection and predictive maintenance.
+
+A virtual data warehouse gives a logical view of data from many sources without storing it centrally: it integrates data without moving it, gives real-time access from the source systems, reduces storage costs, and adapts easily to changes in sources.
+
+A hybrid data warehouse combines on-premises and cloud storage: sensitive data can stay on-premises, resources scale up or down, it balances cost, and it helps with data sovereignty (data residency rules).
+
+A real-time data warehouse processes data as it is generated: immediate processing, low latency, support for streaming data, and time-sensitive decisions.
+@fact
+Three Vs a big data warehouse handles :: *volume*, *variety*, *velocity*
+@scenario
+The provider handles maintenance, upgrades and security, and you pay per use :: cloud data warehouse
+Used for fraud detection and predictive maintenance on huge varied data :: big data warehouse
+Gives a view of many sources without storing the data centrally :: virtual data warehouse
+Keeps sensitive data on-premises and helps meet data residency rules :: hybrid data warehouse
+Low latency and streaming data for time-sensitive decisions :: real-time data warehouse
+Laws that data must be kept in a certain country :: data sovereignty
+@section Data lakes
+@priority high
+@read
+A data lake is a centralized storage system that keeps structured, semi-structured and unstructured data in its raw format. Unlike a warehouse, it follows a "store first, analyze later" approach and uses schema-on-read: structure is applied only when the data is analyzed. It is low-cost and highly scalable, and suits big data, machine learning and real-time processing.
+
+Its architecture has five layers: ingestion (Kafka, AWS Kinesis, Flume, Sqoop); storage of raw files such as CSV, Parquet, ORC and JSON on distributed storage (Hadoop HDFS, AWS S3, Azure Data Lake Storage, Google Cloud Storage); processing (Spark, Hadoop MapReduce, Flink, Presto, Databricks); cataloging and metadata (AWS Glue Catalog, Apache Hive Metastore); and consumption (Power BI, Tableau, Spark SQL, Python or R notebooks). Data is organized in zones: the raw (landing) zone, exactly as received; the cleansed zone; the curated (trusted) zone, ready for analytics; and the sandbox zone for experiments.
+
+Performance is improved by partitioning data, columnar formats (Parquet, ORC), compression, caching, sensible file sizes, and indexing and clustering. Challenges are data quality, security, metadata management, integration complexity and specialist skills.
+
+Data lake versus data warehouse: a lake holds raw data of every form for exploration and ML, is used by data scientists and engineers, is low-cost and easy to reconfigure; a warehouse holds processed structured data for BI and reports, is used by business analysts, costs more and has a fixed configuration.
+@diagram stack Data lake architecture
+Consumption layer :: analytics, dashboards, ML (Power BI, Tableau)
+Cataloging and metadata layer :: metadata about files (AWS Glue Catalog)
+Processing layer :: transforms and cleans (Spark, Flink)
+Storage layer :: raw files on distributed storage (HDFS, S3)
+Ingestion layer :: collects data from sources (Kafka, Kinesis)
+@fact
+Data lake :: centralized storage for structured, semi-structured and unstructured data in its *raw format*
+Four zones of a data lake :: *raw*, *cleansed*, *curated*, *sandbox*
+@scenario
+Structure is applied only when the data is analysed :: schema-on-read
+The zone that keeps data exactly as received :: raw zone
+The zone where data scientists experiment safely :: sandbox zone
+Storing data by columns for faster analytics, as in Parquet :: columnar format
+Holds processed structured data for BI and reports :: data warehouse
+@section Data processing frameworks
+@priority normal
+@read
+Five frameworks process the data held in lakes and warehouses.
+
+Apache Spark is a fast, distributed processing engine that computes in memory. It has APIs in Python, Java, Scala and R, and is used for batch analytics, streaming and machine learning.
+
+Apache Hadoop is a framework for distributed storage and processing of massive datasets. It stores data in HDFS and offers high scalability and fault tolerance.
+
+Apache Flink is a real-time stream processing engine built for low latency and high throughput. It supports event-time processing and can also run batch jobs.
+
+Apache Storm is a real-time computation system for processing data in motion. It is scalable, fault-tolerant, and works with many data sources for continuous analytics.
+
+TensorFlow is an open-source machine learning framework for building and training deep learning models, often used with data lakes for advanced analytics and AI.
+@scenario
+An in-memory engine with Python, Java, Scala and R APIs :: Apache Spark
+The framework that stores data in HDFS :: Apache Hadoop
+A stream engine with event-time processing that can also run batch jobs :: Apache Flink
+A real-time system for processing data in motion :: Apache Storm
+A framework for training deep learning models :: TensorFlow
+@section The enterprise data hub
+@priority normal
+@read
+An enterprise data hub (EDH) is a central mediation point between data sources and data consumers. It unites storage, data integration and orchestration tools, gives one point of access for every consumer (a single source of truth), provides central governance, and stores data in its native format, applying a schema only when data is read.
+
+Its architecture: the source system layer (ERP, CRM, web, IoT, warehouses, lakes), connected through APIs; the data integration layer, where ETL/ELT tools do harmonization (cleaning, indexing, mapping and formatting so data is consistent), mastering (keeping one "master copy" that all related data follows) and enrichment (adding context to increase the data's value); the data storage layer, anything from a warehouse or lake to data marts, often a multi-model database; the data access layer; and the orchestration layer, the admin panel that starts and stops integration, sets rules for structuring and access, routes data, defines jobs and enforces governance.
+
+A multi-model database combines different database models (document, graph, key-value, object and wide-column) in one integrated, ACID-compliant engine. It uses encryption and auditing, and offers multiple query interfaces for different types of data.
+
+The data access layer decides which data a user needs and where it is, whether it is pulled by request, trigger event, schedule or stream, and which operations and transformations apply. Each case of how data will be used and queried is called a job.
+@diagram stack Enterprise data hub architecture
+Orchestration layer :: admin panel: runs jobs, routes data, governance
+Data access layer :: which data, how it is pulled, jobs
+Data storage layer :: warehouse, lake, marts, multi-model DB
+Data integration layer :: harmonization, mastering, enrichment
+Source system layer :: ERP, CRM, IoT, warehouses, lakes
+@scenario
+Keeping one master copy that all related data is updated from :: mastering
+Cleaning, mapping and formatting data so it is consistent :: harmonization
+Adding extra context to increase the value of data :: enrichment
+A database combining document, graph and other models in one engine :: multi-model database
+A single case of how data will be used and queried :: job
+The layer that acts as the admin panel of the data hub :: orchestration layer
+@link pipe
+Which process loads cleaned, transformed data into a data warehouse? :: ETL
+@end

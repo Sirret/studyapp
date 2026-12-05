@@ -309,7 +309,7 @@ Each screen is built when its phase arrives, from these components. The mockup n
 
 | Mockup | Route / feature | Phase |
 |---|---|---|
-| Welcome, Home, Today | `/`: first visit (sample course), returning home | **Reskin** (exists) · Welcome refinements 8.6 |
+| Welcome, Home, Today | `/`: first visit (Try our courses), returning home | **Reskin** (exists) · Welcome refinements 8.6 |
 | Courses | Shelf / course list | 8.6 (SESSION_NOTES A11) |
 | Import · questions, Import · preview | `/import` | **Reskin** (built in Import v2) |
 | Course, Cheat sheet | `/course/[id]`, course map panel | **Reskin** |

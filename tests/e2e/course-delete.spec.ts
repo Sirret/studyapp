@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { addOurCourse } from './our-courses.ts';
 
 /**
  * Deleting a course lives on its own page, behind a Sheet that names the course and what is lost;
@@ -11,7 +12,7 @@ test.describe('course delete', () => {
 		page
 	}) => {
 		await page.goto('/');
-		await page.locator('[data-try-sample]').click();
+		await addOurCourse(page);
 		await page.waitForURL(/\/course\/[0-9a-f-]+$/, { timeout: 30000 });
 		const coursePage = page.url();
 

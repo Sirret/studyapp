@@ -61,7 +61,7 @@ test.describe('layout', { tag: '@both' }, () => {
 
 	test('Welcome, Settings and the Shelf fit', async ({ page }) => {
 		await page.goto('/');
-		await expectWithinWidth(page, page.locator('[data-try-sample]'));
+		await expectWithinWidth(page, page.locator('[data-try-our-courses]'));
 		await expectNoSidewaysScroll(page);
 		await expectOneYukiAtMost(page);
 		await page.getByRole('link', { name: 'Settings' }).click();

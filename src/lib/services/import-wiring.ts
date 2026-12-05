@@ -18,7 +18,6 @@ import {
 	type BuiltinCourseView,
 	type BuiltinDeps
 } from './builtin-courses.ts';
-import { seedSampleCourse } from './sample-course.ts';
 import { StorageGuard } from './storage-guard.ts';
 import { WebImageEncoder } from './web-image-encoder.ts';
 
@@ -45,35 +44,6 @@ export const importService = new ImportService(
 
 const kv = new KvRepo(db);
 
-let adding: Promise<CourseId | null> | null = null;
-
-/**
- * Welcome's "Try a sample course": adds the built-in sample course when the student has no
- * courses. Resolves to its id, or `null` when nothing was added (courses already exist, or the
- * import failed, which is logged). A second tap while the first runs gets the same promise.
- *
- * @see sample-course.ts
- */
-export function addSampleCourse(): Promise<CourseId | null> {
-	adding ??= (async () => {
-		try {
-			const outcome = await seedSampleCourse({
-				kv,
-				courses: store.courses,
-				importer: importService,
-				loadText: async () => (await import('#lib/content/sample-course.ts')).SAMPLE_COURSE_REPLY
-			});
-			return outcome.kind === 'added' ? outcome.courseId : null;
-		} catch (error: unknown) {
-			logger.error('sample', 'sample course not added', { error: String(error) });
-			return null;
-		} finally {
-			adding = null;
-		}
-	})();
-	return adding;
-}
-
 /** Fetches a bundled image (served under the base path, precached for offline use). */
 async function loadBuiltinImage(name: string): Promise<Blob> {
 	const url = builtinImageUrl(name);
@@ -98,7 +68,7 @@ export function builtinCourseList(): Promise<BuiltinCourseView[]> {
 let addingBuiltins: Promise<CourseId[]> | null = null;
 
 /**
- * "Add my courses": adds the picked built-in courses through the real import pipeline. A second
+ * "Try our courses": adds the picked courses through the real import pipeline. A second
  * tap while it runs gets the same promise. A failure is logged and rethrown for the sheet to show.
  *
  * @see builtin-courses.ts

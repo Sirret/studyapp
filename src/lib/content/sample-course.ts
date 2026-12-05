@@ -1,6 +1,6 @@
 /**
- * The built-in sample course: a complete Import v2 reply, added when the student taps "Try a
- * sample course" on Welcome.
+ * The sample course: a complete Import v2 reply, the first entry in "Try our courses"
+ * (`content/builtin/index.ts`).
  * Generated from tests/fixtures/import/security_reply.txt; a test fails if the two differ.
  * Lives in its own module so it loads lazily, outside the app shell (CLAUDE.md rule 9).
  *

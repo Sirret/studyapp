@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openLearnCourse } from './learn-course.ts';
 import { playOpenSession } from './play-session.ts';
+import { addOurCourse } from './our-courses.ts';
 
 /** Steps through the Security topic in Learn until one session step has been answered. */
 async function answerOneLearnStep(page: Page): Promise<void> {
@@ -31,7 +32,7 @@ async function answerOneLearnStep(page: Page): Promise<void> {
 test.describe('home', () => {
 	test.use({ reducedMotion: 'reduce', actionTimeout: 10_000 });
 
-	test('Welcome: Yuki, how it works, the sample first, then lectures and by hand', async ({
+	test('Welcome: Yuki, how it works, Try our courses first, then lectures and by hand', async ({
 		page
 	}) => {
 		await page.goto('/');
@@ -40,9 +41,9 @@ test.describe('home', () => {
 		const actions = page
 			.getByRole('main')
 			.locator('button, a')
-			.filter({ hasText: /Try a sample course|Bring my lectures|Make cards by hand/ });
+			.filter({ hasText: /Try our courses|Bring my lectures|Make cards by hand/ });
 		await expect(actions).toHaveText([
-			/Try a sample course/,
+			/Try our courses/,
 			/Bring my lectures/,
 			/Make cards by hand/
 		]);
@@ -95,8 +96,8 @@ test.describe('home', () => {
 		await expect(page.getByRole('heading', { name: 'Welcome.' })).toBeVisible();
 		await expect(card).toHaveCount(0);
 
-		// The sample is step 1; opening its course page is step 2: the card asks for the exam date.
-		await page.locator('[data-try-sample]').click();
+		// Adding the sample from Try our courses is step 1; opening its course page is step 2: the card asks for the exam date.
+		await addOurCourse(page);
 		await expect(page).toHaveURL(/\/course\/[0-9a-f-]+$/);
 		await expect(card).toContainText('Step 3 of 4');
 		await expect(card).toContainText('Exam prep');
@@ -128,13 +129,13 @@ test.describe('home', () => {
 	});
 
 	/** UX pass 2a at the spec's sizes (UX_FIX_PASS A2, B1, B3; Decisions log "UX pass Q12"). */
-	test('Welcome keeps the sample in view at 390×844; Home fits 1440×900 in two columns', async ({
+	test('Welcome keeps Try our courses in view at 390×844; Home fits 1440×900 in two columns', async ({
 		page
 	}) => {
 		test.setTimeout(180_000);
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/');
-		await expect(page.locator('[data-try-sample]')).toBeInViewport({ ratio: 1 });
+		await expect(page.locator('[data-try-our-courses]')).toBeInViewport({ ratio: 1 });
 
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.goto('/dev/seed');
