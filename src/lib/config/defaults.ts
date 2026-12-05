@@ -203,6 +203,10 @@ export const LEARN_ROUND_CARDS = 20;
 export const MEET_TERMS_MAX = 4;
 /** Fewer terms than this and Meet the terms is skipped (Q6). */
 export const MEET_TERMS_MIN = 2;
+/** Reader: a section without blank-line paragraphs is split once a paragraph is over this many words (UX_FIX_PASS B8). */
+export const READING_SPLIT_OVER_WORDS = 80;
+/** Reader: such a paragraph breaks at the sentence end nearest each this many words (UX_FIX_PASS B8). */
+export const READING_TARGET_WORDS = 60;
 /** "Name N of M": N = ceil(M × this), at least `LIST_N_MIN` (Q9). */
 export const LIST_N_SHARE = 0.5;
 export const LIST_N_MIN = 2;
