@@ -339,12 +339,14 @@ test.describe('import course picker (Decisions "UX fix: import course picker")',
 		page
 	}) => {
 		await page.goto('/import');
+		const picker = page.getByRole('combobox', { name: 'Course' });
 		for (const name of ['Older', 'Newer']) {
 			await page.getByLabel('New course').fill(name);
 			await page.getByRole('button', { name: 'Create course' }).click();
+			// Saved: the picker selects it. Leaving before that could drop the save (seen under load).
+			await expect(picker.locator('option:checked')).toHaveText(name);
 		}
 		await page.goto('/import');
-		const picker = page.getByRole('combobox', { name: 'Course' });
 		await expect(picker).toHaveValue('');
 		await expect(picker.locator('option')).toHaveText(['New course', 'Newer', 'Older']);
 
