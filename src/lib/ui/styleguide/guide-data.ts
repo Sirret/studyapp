@@ -57,12 +57,15 @@ export const SAMPLE_IMPORT_RESUME = {
 	resumePrompt: 'Continue my study pack for this course from "Lecture 3: Joins".'
 } satisfies ImportPreview;
 
-/** A course map for the style guide: big picture, habit questions and a small cheat table. */
+/** A course map for the style guide: big picture, habit questions, a topic link and a cheat table. */
 export const SAMPLE_COURSE_MAP: CourseMap = {
 	bigpicture: ['Routing gets packets between networks; transport gets them between programs.'],
 	habit: ['Why does DNS use UDP but a file transfer use TCP?'],
-	topics: [],
-	links: [],
+	topics: [
+		{ key: 'routing', title: 'Routing', from: ['Lecture 2'], sections: [] },
+		{ key: 'transport', title: 'Transport', from: ['Lecture 3'], sections: [] }
+	],
+	links: [{ from: 'routing', to: 'transport', how: 'a route gets segments to the right host' }],
 	cheat: {
 		name: 'Cheat table: transport protocols',
 		items: ['TCP', 'UDP'],

@@ -88,6 +88,15 @@ test.describe('modes', () => {
 		await page.locator('[data-exam-date]').fill(localDate(3));
 		await page.locator('[data-save-exam]').click();
 		await expect(page.getByRole('heading', { name: 'Cram · 3 days to the exam' })).toBeVisible();
+		// UX pass B9: "Exam date saved", then the form collapses to "Exam: <date> · Change".
+		await expect(page.getByRole('status').filter({ hasText: 'Exam date saved' })).toBeVisible();
+		await expect(page.locator('[data-exam-date]')).toHaveCount(0);
+		await expect(page.locator('[data-exam-summary]')).toContainText(
+			/Exam: \w{3} \d{1,2} \w{3} \d{4}/
+		);
+		await expect(page.locator('[data-exam-summary]')).toBeFocused();
+		await page.locator('[data-exam-change]').click();
+		await expect(page.locator('[data-exam-date]')).toHaveValue(localDate(3));
 		await page.locator('[data-exam-date]').fill(localDate(1));
 		await page.locator('[data-save-exam]').click();
 		await expect(page.getByRole('heading', { name: 'One-night triage' })).toBeVisible();

@@ -2,37 +2,26 @@ import type { CourseToday } from '#lib/services/course-types.ts';
 import type { LearnTopicView } from '#lib/services/learn-types.ts';
 import { countOf } from '#lib/util/plural.ts';
 
-/**
- * Where a course-page door goes: the Learn, Practice or Exam prep screen, or nowhere yet (Play,
- * until Phase 11).
- */
-export type DoorAction =
-	{ kind: 'learn' } | { kind: 'practice' } | { kind: 'exam' } | { kind: 'none' };
+/** Where a course-page door goes: the Learn, Practice or Exam prep screen. */
+export type DoorAction = { kind: 'learn' } | { kind: 'practice' } | { kind: 'exam' };
 
 export interface DoorView {
-	mode: 'learn' | 'practice' | 'exam' | 'play';
+	mode: 'learn' | 'practice' | 'exam';
 	hint: string;
 	hasWork: boolean;
-	/** Not open yet (Play): drawn faded with a "Coming soon" stamp. */
-	disabled: boolean;
 	action: DoorAction;
 }
 
 /**
- * The course page's four ModeDoors, after the scope is picked (SESSION_NOTES J "pick, then
- * mode"): Learn opens `/course/[id]/learn`, Practice opens `/course/[id]/practice` (flashcards
- * and a quick quiz over the in-scope cards; optional, so it never shows the has-work dot), Exam
- * prep opens `/course/[id]/exam`, and Play is disabled until Phase 11. `topics` are the in-scope
- * topics.
+ * The course page's ModeDoors, after the scope is picked (SESSION_NOTES J "pick, then mode"):
+ * Learn opens `/course/[id]/learn`, Practice opens `/course/[id]/practice` (flashcards and a quick
+ * quiz over the in-scope cards; optional, so it never shows the has-work dot), Exam prep opens
+ * `/course/[id]/exam`. Play is hidden until Phase 11 (Decisions "UX pass Q11"). `topics` are the
+ * in-scope topics.
  * @see DESIGN §7 ModeDoor, §12 Course; SESSION_NOTES C, J
  */
 export function courseDoors(today: CourseToday, topics: readonly LearnTopicView[]): DoorView[] {
-	return [
-		learnDoor(topics),
-		practiceDoor(topics),
-		examDoor(today),
-		{ mode: 'play', hint: 'Study games', hasWork: false, disabled: true, action: { kind: 'none' } }
-	];
+	return [learnDoor(topics), practiceDoor(topics), examDoor(today)];
 }
 
 /** Learn counts sections to read and, after them, the topics' diagrams and pictures. */
@@ -51,7 +40,7 @@ function learnDoor(topics: readonly LearnTopicView[]): DoorView {
 		figures === 0 ? null : countOf(figures, 'diagram or picture', 'diagrams and pictures');
 	const hint = [reading, pictures].filter((part) => part !== null).join(' · ') || 'Nothing to read';
 	const hasWork = unread > 0 || figuresNew > 0;
-	return { mode: 'learn', hint, hasWork, disabled: false, action: { kind: 'learn' } };
+	return { mode: 'learn', hint, hasWork, action: { kind: 'learn' } };
 }
 
 function practiceDoor(topics: readonly LearnTopicView[]): DoorView {
@@ -60,7 +49,6 @@ function practiceDoor(topics: readonly LearnTopicView[]): DoorView {
 		mode: 'practice',
 		hint: cards === 0 ? 'No cards yet' : `${countOf(cards, 'card')} · flashcards, quiz`,
 		hasWork: false,
-		disabled: false,
 		action: { kind: 'practice' }
 	};
 }
@@ -79,7 +67,6 @@ function examDoor(today: CourseToday): DoorView {
 		mode: 'exam',
 		hint,
 		hasWork: today.review.kind !== 'longterm',
-		disabled: false,
 		action: { kind: 'exam' }
 	};
 }

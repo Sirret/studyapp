@@ -6,6 +6,7 @@
 		SAMPLE_IMPORT_PREVIEW,
 		SAMPLE_IMPORT_RESUME
 	} from './guide-data.ts';
+	import CheatSheet from '../course-map/CheatSheet.svelte';
 	import CourseMapPanel from '../course-map/CourseMapPanel.svelte';
 	import ImportPreviewPanel from '../import-screen/ImportPreviewPanel.svelte';
 	import PromptIntake from '../import-screen/PromptIntake.svelte';
@@ -44,6 +45,7 @@
 	};
 	const noop = () => undefined;
 	let confirmOpen = $state(false);
+	let cheatOpen = $state(false);
 	const placements = new SvelteMap<string, 'read' | 'unread'>();
 </script>
 
@@ -151,9 +153,12 @@
 			/>
 		</div>
 	</GuideRow>
-	<GuideRow label="Course map (big picture, habit questions, cheat table)">
+	<GuideRow label="Course map (big picture, habit questions, topic links; cheat sheet in a Sheet)">
 		<div class="wide">
-			<CourseMapPanel map={SAMPLE_COURSE_MAP} />
+			<CourseMapPanel map={SAMPLE_COURSE_MAP} oncheat={() => (cheatOpen = true)} />
+			{#if SAMPLE_COURSE_MAP.cheat}
+				<CheatSheet bind:open={cheatOpen} cheat={SAMPLE_COURSE_MAP.cheat} />
+			{/if}
 		</div>
 	</GuideRow>
 	<GuideRow label="Prompt intake (four questions, copy the prompt)">

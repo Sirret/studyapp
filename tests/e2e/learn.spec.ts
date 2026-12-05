@@ -57,9 +57,13 @@ test.describe('learn', () => {
 		await expect(page.locator('[data-topics-read]')).toHaveText('2 of 5 read');
 	});
 
-	test('the course page has four doors, Play disabled, and opens Exam prep', async ({ page }) => {
+	test('the course page has three doors, no Play (UX pass Q11), and opens Exam prep', async ({
+		page
+	}) => {
 		await openLearnCourse(page);
-		await expect(page.getByRole('button', { name: /Play/ })).toBeDisabled();
+		const doors = page.getByRole('navigation', { name: 'Study modes' });
+		await expect(doors.getByRole('link')).toHaveCount(3);
+		await expect(page.getByText(/Play/)).toHaveCount(0);
 		await expect(page.getByRole('link', { name: /Learn/ })).toContainText('5 sections to read');
 		await page.getByRole('link', { name: /Exam prep/ }).click();
 		await expect(page).toHaveURL(/\/exam$/);

@@ -10,17 +10,16 @@
 	import EmptyState from '#lib/ui/components/EmptyState.svelte';
 	import Hero from '#lib/ui/components/Hero.svelte';
 	import SectionHeading from '#lib/ui/components/SectionHeading.svelte';
-	import SpeechBubble from '#lib/ui/components/SpeechBubble.svelte';
 	import StatusBadge from '#lib/ui/components/StatusBadge.svelte';
 	import StickyNote from '#lib/ui/components/StickyNote.svelte';
-	import Yuki from '#lib/ui/components/yuki/Yuki.svelte';
+	import YukiSays from '#lib/ui/components/YukiSays.svelte';
 	import PawLoader from '#lib/ui/delight/PawLoader.svelte';
 	import BottomNav from '#lib/ui/layout/BottomNav.svelte';
 	import { bottomNavHrefs } from '#lib/ui/layout/nav-hrefs.ts';
+	import PageGrid from '#lib/ui/layout/PageGrid.svelte';
 	import Row from '#lib/ui/layout/Row.svelte';
 	import Screen from '#lib/ui/layout/Screen.svelte';
 	import Sidebar from '#lib/ui/layout/Sidebar.svelte';
-	import Stack from '#lib/ui/layout/Stack.svelte';
 	import TopBar from '#lib/ui/layout/TopBar.svelte';
 	import Button from '#lib/ui/primitives/Button.svelte';
 	import Icon from '#lib/ui/primitives/Icon.svelte';
@@ -31,8 +30,9 @@
 	/**
 	 * Exam prep (`/course/[id]/exam`): the course's planned work for today, its cram or one-night
 	 * plan, the readiness counts and the exam date, all over the in-scope cards (Q12). The logic is
-	 * CoursePlanService's, unchanged; this screen collects what the course page used to show.
-	 * @see SESSION_NOTES C, J; Decisions log "Phase 8.6 Q12"
+	 * CoursePlanService's, unchanged; this screen collects what the course page used to show. From
+	 * desktop the plan is on the left and the exam date and settings on the right (below on phones).
+	 * @see SESSION_NOTES C, J; Decisions log "Phase 8.6 Q12"; DESIGN §10 Exam prep
 	 */
 	let { data }: PageProps = $props();
 	const navHrefs = $derived(bottomNavHrefs(data.courseId));
@@ -104,7 +104,7 @@
 
 <svelte:head><title>Exam prep · {today?.course.name ?? 'Course'}</title></svelte:head>
 
-<Screen nav>
+<Screen nav container>
 	{#snippet side()}<Sidebar active="shelf" hrefs={navHrefs} yuki={false} />{/snippet}
 	{#snippet top()}
 		<TopBar title="Exam prep">
@@ -126,63 +126,68 @@
 		</EmptyState>
 	{:else}
 		<Hero eyebrow="Exam prep" title={today.course.name} />
-		{#if scope && !scope.whole}
-			<p class="scope" data-exam-scope>
-				Planning {scope.topics} of {scope.of} topics. Change it on the course page.
-			</p>
-		{/if}
-		{#if sleepReminder}
-			<StickyNote title="That's what today can hold">
-				You've done today's planned work. Sleep now — it's what makes it stick. You can keep going
-				if you want to.
-				{#snippet actions()}<Button variant="secondary" onclick={() => (sleepReminder = false)}
-						>Keep going</Button
-					>{/snippet}
-			</StickyNote>
-		{:else}
-			<Row gap="md">
-				{#if prefs.companion !== 'off'}
-					<Yuki state={today.learn?.mode === 'onenight' ? 'sleepy' : 'idle'} size={72} />
+		<PageGrid layout="split">
+			{#snippet main()}
+				{#if today}
+					{#if scope && !scope.whole}
+						<p class="scope" data-exam-scope>
+							Planning {scope.topics} of {scope.of} topics. Change it on the course page.
+						</p>
+					{/if}
+					{#if sleepReminder}
+						<StickyNote title="That's what today can hold">
+							You've done today's planned work. Sleep now — it's what makes it stick. You can keep
+							going if you want to.
+							{#snippet actions()}<Button
+									variant="secondary"
+									onclick={() => (sleepReminder = false)}>Keep going</Button
+								>{/snippet}
+						</StickyNote>
+					{:else}
+						<YukiSays
+							yuki={prefs.companion !== 'off'}
+							state={today.learn?.mode === 'onenight' ? 'sleepy' : 'idle'}
+							size={72}
+							text={today.daysToExam === null
+								? "No exam date yet, so we'll keep it all fresh over time."
+								: today.daysToExam === 0
+									? 'Exam today. A short check, then go show them.'
+									: `${today.daysToExam} days to go. Here's today's share.`}
+						/>
+					{/if}
+					<Row gap="sm">
+						{#each order.filter((status) => (today?.counts[status] ?? 0) > 0) as status (status)}
+							<span><StatusBadge {status} /> {today.counts[status]}</span>
+						{/each}
+					</Row>
+					{#each today.splitPrompts as prompt (prompt.chunkId)}
+						<StickyNote title="One part of {prompt.title} is still hard">
+							It was hard when you learnt it and again on its retest. Splitting it into smaller
+							parts usually helps.
+						</StickyNote>
+					{/each}
+					<SectionHeading title="Today" id="plan" />
+					<PlanCards
+						{today}
+						{starting}
+						onreview={() => start('review')}
+						onblocktwo={() => start('block2')}
+					/>
 				{/if}
-				<SpeechBubble
-					text={today.daysToExam === null
-						? "No exam date yet, so we'll keep it all fresh over time."
-						: today.daysToExam === 0
-							? 'Exam today. A short check, then go show them.'
-							: `${today.daysToExam} days to go. Here's today's share.`}
-				/>
-			</Row>
-		{/if}
-		<Row gap="sm">
-			{#each order.filter((status) => (today?.counts[status] ?? 0) > 0) as status (status)}
-				<span><StatusBadge {status} /> {today.counts[status]}</span>
-			{/each}
-		</Row>
-		{#each today.splitPrompts as prompt (prompt.chunkId)}
-			<StickyNote title="One part of {prompt.title} is still hard">
-				It was hard when you learnt it and again on its retest. Splitting it into smaller parts
-				usually helps.
-			</StickyNote>
-		{/each}
-		<SectionHeading title="Today" id="plan" />
-		<PlanCards
-			{today}
-			{starting}
-			onreview={() => start('review')}
-			onblocktwo={() => start('block2')}
-		/>
-		<SectionHeading title="Your exam" id="exam" />
-		<Stack gap="md">
-			{#key `${today.course.examDate}-${today.course.examTime}-${today.course.examFormat}`}
-				<ExamForm
-					examDate={today.course.examDate}
-					examTime={today.course.examTime}
-					examFormat={today.course.examFormat}
-					onsave={saveExam}
-				/>
-			{/key}
-			<Button variant="ghost" href={coursePage}>Back to the course</Button>
-		</Stack>
+			{/snippet}
+			{#snippet side()}
+				{#if today}
+					<SectionHeading title="Your exam" id="exam" />
+					<ExamForm
+						examDate={today.course.examDate}
+						examTime={today.course.examTime}
+						examFormat={today.course.examFormat}
+						onsave={saveExam}
+					/>
+					<Button variant="ghost" href={coursePage}>Back to the course</Button>
+				{/if}
+			{/snippet}
+		</PageGrid>
 	{/if}
 	<BottomNav active="shelf" hrefs={navHrefs} />
 </Screen>
@@ -191,8 +196,8 @@
 	.scope {
 		margin: 0;
 		color: var(--text-soft);
-		font-family: var(--font-label);
-		font-size: var(--type-label-size-lg);
-		letter-spacing: var(--type-label-tracking);
+		font-family: var(--font-body);
+		font-size: var(--type-small-size);
+		line-height: var(--type-small-leading);
 	}
 </style>

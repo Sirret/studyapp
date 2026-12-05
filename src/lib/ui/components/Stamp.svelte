@@ -7,16 +7,23 @@
 	let {
 		text,
 		dashed = false,
-		href
+		href,
+		onclick
 	}: {
 		text: string;
 		dashed?: boolean;
 		/** Makes the stamp a link (a resolve()d href or an in-page `#id`), with a 44 px target. */
 		href?: string;
+		/** Makes the stamp a button (opens a Sheet), with a 44 px target. */
+		onclick?: () => void;
 	} = $props();
 </script>
 
-{#if href}
+{#if onclick}
+	<button type="button" class="stamp-link" {onclick}
+		><span class="stamp" class:dashed>{text}</span></button
+	>
+{:else if href}
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolve()d hrefs or #ids -->
 	<a class="stamp-link" {href}><span class="stamp" class:dashed>{text}</span></a>
 {:else}
@@ -48,6 +55,13 @@
 		align-items: center;
 		min-height: var(--touch-min);
 		text-decoration: none;
+	}
+
+	button.stamp-link {
+		padding: 0;
+		border: none;
+		background: none;
+		cursor: pointer;
 	}
 
 	.dashed {

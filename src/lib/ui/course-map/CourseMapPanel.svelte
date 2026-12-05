@@ -1,7 +1,8 @@
 <!--
-	The course map on the course page (PROMPTS §3 @bigpicture, @habit, @cheat; DESIGN §12 "Cheat
-	sheet"): how the topics connect (collapsible, it overflows on phones), the questions to be able
-	to answer, and the cheat table. Tokens only.
+	The course map on the course page's side column (PROMPTS §3 @bigpicture, @habit, @links, @cheat;
+	DESIGN §10 Course page, §12 "Cheat sheet"): how the topics connect and how they link (both
+	collapsible: they run long), the questions to be able to answer, and a button that opens the
+	cheat table in a Sheet (never inline). Tokens only.
 -->
 <script lang="ts">
 	import type { CourseMap } from '#lib/db/schemas/course.ts';
@@ -11,18 +12,34 @@
 
 	interface Props {
 		map: CourseMap;
-		/** Anchor id of the section heading (the top bar's "Cheat sheet" stamp links to it). */
+		/** Anchor id of the section heading. */
 		id?: string;
+		/** Opens the cheat sheet; without it (or without a cheat table) there is no button. */
+		oncheat?: () => void;
 	}
 
-	let { map, id }: Props = $props();
+	let { map, id, oncheat }: Props = $props();
 	let connectsOpen = $state(false);
+	let linksOpen = $state(false);
 	const connectsId = $derived(`${id ?? 'course-map'}-connects`);
+	const linksId = $derived(`${id ?? 'course-map'}-links`);
+	/** `@links` name topics by key: show their titles (the key when a topic isn't in the map). */
+	const links = $derived(
+		map.links.map((link) => ({
+			from: titleOf(link.from),
+			to: titleOf(link.to),
+			how: link.how
+		}))
+	);
+
+	function titleOf(key: string): string {
+		return map.topics.find((topic) => topic.key === key)?.title ?? key;
+	}
 </script>
 
 <section class="course-map" aria-label="Course map">
 	<Stack gap="lg">
-		<SectionHeading title="Cheat sheet" {id} />
+		<SectionHeading title="Course map" {id} />
 
 		{#if map.bigpicture.length > 0}
 			<Stack gap="sm">
@@ -55,32 +72,30 @@
 			</Stack>
 		{/if}
 
-		{#if map.cheat}
+		{#if links.length > 0}
 			<Stack gap="sm">
-				<h3>{map.cheat.name}</h3>
-				<div class="scroll">
-					<table>
-						<thead>
-							<tr>
-								<th scope="col"><span class="sr-only">Attribute</span></th>
-								{#each map.cheat.items as item (item)}
-									<th scope="col">{item}</th>
-								{/each}
-							</tr>
-						</thead>
-						<tbody>
-							{#each map.cheat.rows as row (row.attribute)}
-								<tr>
-									<th scope="row">{row.attribute}</th>
-									{#each row.values as value, index (index)}
-										<td>{value}</td>
-									{/each}
-								</tr>
-							{/each}
-						</tbody>
-					</table>
+				<div class="subhead">
+					<h3>How the topics link</h3>
+					<Button
+						variant="ghost"
+						aria-expanded={linksOpen}
+						aria-controls={linksId}
+						onclick={() => (linksOpen = !linksOpen)}
+						>{linksOpen ? 'Hide' : `Show ${links.length}`}</Button
+					>
 				</div>
+				<ul id={linksId} hidden={!linksOpen} data-map-links>
+					{#each links as link, index (index)}
+						<li><strong>{link.from} → {link.to}</strong>: {link.how}</li>
+					{/each}
+				</ul>
 			</Stack>
+		{/if}
+
+		{#if map.cheat && oncheat}
+			<Button variant="secondary" full onclick={oncheat} data-open-cheat-sheet
+				>Open the cheat sheet</Button
+			>
 		{/if}
 	</Stack>
 </section>
@@ -122,47 +137,8 @@
 		color: var(--accent);
 	}
 
-	.scroll {
-		overflow-x: auto;
-		border: var(--border-width) solid var(--outline);
-		border-radius: var(--r-sm);
-		background: var(--surface);
-	}
-
-	table {
-		border-collapse: collapse;
-		width: 100%;
-		font-family: var(--font-body);
-		font-size: var(--type-small-size);
-		line-height: var(--type-small-leading);
-		color: var(--text);
-	}
-
-	th,
-	td {
-		padding: var(--gap-xs) var(--gap-sm);
-		border-bottom: var(--hairline) solid var(--line-strong);
-		text-align: start;
-		vertical-align: top;
-	}
-
-	thead th {
-		font-family: var(--font-label);
-		font-size: var(--type-label-size);
-		font-weight: var(--type-label-weight);
-		letter-spacing: var(--type-label-tracking);
-		text-transform: uppercase;
-		color: var(--text-soft);
-		background: var(--surface-sunk);
-	}
-
-	tbody th {
-		font-weight: var(--type-strong-weight);
+	strong {
 		color: var(--text-strong);
-	}
-
-	tbody tr:last-child th,
-	tbody tr:last-child td {
-		border-bottom: none;
+		font-weight: var(--type-strong-weight);
 	}
 </style>

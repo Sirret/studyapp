@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { expectNoSidewaysScroll, expectOneYukiAtMost, expectWithinWidth } from './fit.ts';
 import { openLearnCourse } from './learn-course.ts';
 
 /**
@@ -13,28 +14,6 @@ TCP :: Transmission Control Protocol
 @fact
 UDP :: connectionless delivery [CHECK]
 @end`;
-
-/** DESIGN §9: at most one Yuki on screen (the Sidebar's counts). */
-async function expectOneYukiAtMost(page: Page): Promise<void> {
-	expect(await page.locator('[data-yuki-state]:visible').count()).toBeLessThanOrEqual(1);
-}
-
-async function expectNoSidewaysScroll(page: Page): Promise<void> {
-	const overflow = await page.evaluate(
-		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-	);
-	expect(overflow).toBeLessThanOrEqual(0);
-}
-
-/** The element is visible and lies inside the window's width (not cut off at either side). */
-async function expectWithinWidth(page: Page, target: Locator): Promise<void> {
-	await expect(target).toBeVisible();
-	const box = await target.boundingBox();
-	const width = page.viewportSize()?.width ?? 0;
-	expect(box).not.toBeNull();
-	expect(box!.x).toBeGreaterThanOrEqual(0);
-	expect(box!.x + box!.width).toBeLessThanOrEqual(width + 0.5);
-}
 
 /** A course with two cards, opened on its course page. */
 async function courseWithCards(page: Page): Promise<void> {
@@ -136,13 +115,10 @@ test.describe('layout', { tag: '@both' }, () => {
 		// An import and four screens: longer than the 30 s default on the slow laptop.
 		test.setTimeout(90_000);
 		await openLearnCourse(page);
-		await expectWithinWidth(page, page.getByRole('button', { name: /Play/ }));
-		// The "Coming soon" stamp stays inside the Play door (UX fix).
-		const play = await page.locator('[data-door-disabled]').boundingBox();
-		const stamp = await page.locator('[data-door-disabled] .stamp').first().boundingBox();
-		expect(play && stamp).toBeTruthy();
-		expect(stamp!.x).toBeGreaterThanOrEqual(play!.x - 1);
-		expect(stamp!.x + stamp!.width).toBeLessThanOrEqual(play!.x + play!.width + 1);
+		// Three doors (Play hidden, UX pass Q11), each inside the window.
+		const doors = page.getByRole('navigation', { name: 'Study modes' }).getByRole('link');
+		await expect(doors).toHaveCount(3);
+		for (const door of await doors.all()) await expectWithinWidth(page, door);
 		await expectNoSidewaysScroll(page);
 		await page.locator('[data-scope-change]').click();
 		await expectWithinWidth(page, page.locator('[data-scope-save]'));

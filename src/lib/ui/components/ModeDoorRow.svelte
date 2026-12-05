@@ -1,7 +1,8 @@
 <!--
 	ModeDoorRow (DESIGN §7 ModeDoor, mockup "Course"): the course page's doors side by side in one
-	row of equal columns, labelled for screen readers. Layout only; the doors style themselves. Four
-	doors (Learn, Practice, Exam prep, Play) make a 2 × 2 grid on phones and one row from 768 px.
+	row of equal columns, labelled for screen readers. Layout only; the doors style themselves. Three
+	doors (Learn, Practice, Exam prep; Play is hidden until Phase 11) share one row; four doors make
+	a 2 × 2 grid on phones and one row from 768 px.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';

@@ -23,7 +23,17 @@ test.describe('sample course and course map', () => {
 		await expect(
 			page.getByRole('heading', { name: 'Questions to be able to answer' })
 		).toBeVisible();
-		await expect(page.getByRole('table')).toBeVisible();
+		// The cheat sheet opens in a Sheet, never inline (UX pass B5); the top bar's stamp opens it too.
+		await expect(page.getByRole('table')).toHaveCount(0);
+		await page.locator('[data-open-cheat-sheet]').click();
+		const sheet = page.getByRole('dialog');
+		await expect(sheet.getByRole('table')).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(sheet).toBeHidden();
+		await page.getByRole('button', { name: 'Cheat sheet', exact: true }).click();
+		await expect(sheet.getByRole('table')).toBeVisible();
+		await sheet.getByRole('button', { name: 'Close' }).click();
+		await expect(sheet).toBeHidden();
 
 		await page.goto('/');
 		await expect(page.locator(`[data-shelf-course="${SAMPLE_NAME}"]`)).toBeVisible();

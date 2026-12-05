@@ -91,6 +91,8 @@ test.describe('planner', () => {
 		await expect(page.locator('[data-short="Networks"]')).toBeVisible();
 
 		await page.getByRole('link', { name: 'Back to Today' }).last().click();
+		// The planner shows a note per short exam too: wait for Home before reading its one note.
+		await page.waitForURL(/\/$/);
 		// The note names the first exam short before cuts and says what the plan cuts so it fits
 		// (Decisions "UX fix: one plan verdict").
 		await expect(page.getByRole('note')).toContainText('To fit everything before Networks');

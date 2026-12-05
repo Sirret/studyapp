@@ -30,11 +30,9 @@ function today(overrides: Partial<CourseToday> = {}): CourseToday {
 }
 
 describe('courseDoors', () => {
-	it('gives Learn, Practice, Exam prep and a disabled Play, in that order', () => {
+	it('gives Learn, Practice and Exam prep, in that order; Play is hidden (UX pass Q11)', () => {
 		const doors = courseDoors(today(), []);
-		expect(doors.map((door) => door.mode)).toEqual(['learn', 'practice', 'exam', 'play']);
-		expect(doors.map((door) => door.disabled)).toEqual([false, false, false, true]);
-		expect(doors[3]).toMatchObject({ hasWork: false, action: { kind: 'none' } });
+		expect(doors.map((door) => door.mode)).toEqual(['learn', 'practice', 'exam']);
 	});
 
 	it('Learn opens the Learn screen and counts the unread sections in scope', () => {
