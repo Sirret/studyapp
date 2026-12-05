@@ -1,31 +1,28 @@
 <!--
 	Welcome (SESSION_NOTES §K, DESIGN §12 "Welcome"): shown whenever there are no courses. Yuki says
-	hello beside the bubble (DESIGN §9), then "Try a sample course" (primary, in view without
-	scrolling at 390×844: UX_FIX_PASS B1), "Add my courses" (the built-in courses, Decisions log
-	"Built-in courses"), "Bring my lectures" and "Make cards by hand", then the 3-step "how it
-	works". Welcome is the walkthrough's first step (import or sample), so no walkthrough card shows
-	here. Never a payment-style push to add a course.
+	hello beside the bubble (DESIGN §9), then "Try our courses" (primary, in view without scrolling
+	at 390×844: UX_FIX_PASS B1; the sample and our course packs, nothing pre-ticked: Decisions log
+	"Try our courses replaces Built-in courses"), "Bring my lectures" and "Make cards by hand", then
+	the 3-step "how it works". Welcome is the walkthrough's first step (import or a course from the
+	list), so no walkthrough card shows here. Never a payment-style push to add a course.
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import type { CourseId } from '#lib/db/schemas/common.ts';
 	import { prefs } from '#lib/services/preferences.svelte.ts';
 	import Hero from '../components/Hero.svelte';
-	import AddMyCourses from './AddMyCourses.svelte';
 	import YukiSays from '../components/YukiSays.svelte';
+	import TryOurCourses from './TryOurCourses.svelte';
 	import { effectOn } from '../delight/delight.ts';
 	import Stack from '../layout/Stack.svelte';
 	import Button from '../primitives/Button.svelte';
 	import Card from '../primitives/Card.svelte';
 
 	let {
-		adding,
-		onsample,
 		onadded
 	}: {
-		adding: boolean;
-		onsample: () => void;
-		/** After "Add my courses" saved the built-in courses. */
-		onadded: () => void;
+		/** After "Try our courses" saved the picked courses. */
+		onadded: (courseIds: CourseId[]) => void;
 	} = $props();
 
 	/** DESIGN §9: big (about 100-180 px) on Welcome. */
@@ -55,11 +52,10 @@
 <YukiSays
 	size={YUKI_SIZE}
 	yuki={prefs.companion !== 'off'}
-	text="Hi, I'm {prefs.companionName}. Start with a sample course, or bring your lectures."
+	text="Hi, I'm {prefs.companionName}. Try one of our courses, or bring your lectures."
 />
 <Stack gap="sm">
-	<Button full loading={adding} onclick={onsample} data-try-sample>Try a sample course</Button>
-	<AddMyCourses full {onadded} />
+	<TryOurCourses full {onadded} />
 	<Button full variant="secondary" href={resolve('/import')}>Bring my lectures</Button>
 	<Button full variant="ghost" href={resolve('/course/new')} data-make-by-hand
 		>Make cards by hand</Button

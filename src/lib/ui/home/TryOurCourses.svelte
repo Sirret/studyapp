@@ -1,7 +1,8 @@
 <!--
-	A button that opens "Add my courses" (BuiltinCoursesSheet) and adds the picked built-in courses
-	through the import pipeline. The import code loads only when the sheet opens (CLAUDE.md rule 9).
-	Used on Welcome and on the Shelf. Decisions log "Built-in courses: my own packs".
+	"Try our courses": a button that opens BuiltinCoursesSheet and adds the courses the student
+	ticks through the import pipeline. The import code loads only when the sheet opens (CLAUDE.md
+	rule 9). The one entry point: Welcome's primary button and the top of the Shelf. Decisions log
+	"Try our courses replaces Built-in courses; nothing pre-ticked".
 -->
 <script lang="ts">
 	import type { CourseId } from '#lib/db/schemas/common.ts';
@@ -10,8 +11,8 @@
 	import BuiltinCoursesSheet from './BuiltinCoursesSheet.svelte';
 
 	let {
-		label = 'Add my courses',
-		variant = 'secondary',
+		label = 'Try our courses',
+		variant = 'primary',
 		full = false,
 		onadded
 	}: {
@@ -59,5 +60,5 @@
 	}
 </script>
 
-<Button {variant} {full} onclick={show} data-add-my-courses>{label}</Button>
+<Button {variant} {full} onclick={show} data-try-our-courses>{label}</Button>
 <BuiltinCoursesSheet bind:open {courses} {adding} {error} onadd={add} />

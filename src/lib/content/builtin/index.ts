@@ -1,19 +1,20 @@
 /**
- * The built-in courses: the student's own course packs (Import v2 replies, and images they drew
- * themselves), shipped with the app so a fresh install on any device can add them with one tap.
- * Each is added through the real import pipeline, as if pasted with its images attached.
+ * "Try our courses": the sample course and the student's own course packs (Import v2 replies, and
+ * images drawn for them), shipped with the app so a fresh install on any device can add the ones it
+ * needs. Each is added through the real import pipeline, as if pasted with its images attached.
  *
  * Only lazy code imports this module: each text is its own chunk (`?raw`), and the images are
  * files Vite serves under the base path and the service worker precaches (CLAUDE.md rule 9).
  *
- * @see BUILD_PLAN Decisions log "Built-in courses: my own packs, real import pipeline, added on request"
+ * @see BUILD_PLAN Decisions log "Built-in courses: my own packs, real import pipeline, added on request",
+ * "Try our courses replaces Built-in courses; nothing pre-ticked"
  */
 export interface BuiltinCourse {
 	/** Stable across releases: kv `builtinCourses` maps it to the course it made. */
 	id: string;
 	/** The course's name on the shelf. */
 	title: string;
-	/** One short line for the "Add my courses" sheet. */
+	/** One short line for the "Try our courses" sheet. */
 	description: string;
 	loadText: () => Promise<string>;
 	/** The image files the text's `@occlusion` and `@diagram … source:` lines name. */
@@ -21,6 +22,13 @@ export interface BuiltinCourse {
 }
 
 export const BUILTIN_COURSES: readonly BuiltinCourse[] = [
+	{
+		id: 'sample',
+		title: 'Sample: Network security',
+		description: 'A short sample course to look around with · 8 topics',
+		loadText: async () => (await import('../sample-course.ts')).SAMPLE_COURSE_REPLY,
+		images: []
+	},
 	{
 		id: 'infosec',
 		title: 'Information Security',

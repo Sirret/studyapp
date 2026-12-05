@@ -4,7 +4,7 @@ import type { CourseId } from '#lib/db/schemas/common.ts';
 import type { Course } from '#lib/db/schemas/course.ts';
 import type { ImportService } from './import-service.ts';
 
-/** One built-in course in the "Add my courses" sheet. */
+/** One course in the "Try our courses" sheet. */
 export interface BuiltinCourseView {
 	id: string;
 	title: string;
@@ -55,7 +55,6 @@ export async function builtinCourseViews(
  * as if attached, preview, commit (topics start unread). Any parse error, image that fails to
  * load or isn't found, or failed commit throws; kv `builtinCourses` is only set once it is saved.
  *
- * @see seedSampleCourse (the same steps, without images)
  */
 export async function addBuiltinCourse(
 	deps: BuiltinDeps,

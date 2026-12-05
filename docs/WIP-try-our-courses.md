@@ -11,12 +11,14 @@ Spec (user's request, 2026-12-05):
 ## Checkpoint log
 | Date | Step | What | Next | Commit |
 | --- | --- | --- | --- | --- |
-| 2026-12-05 | A | 3 courses + 4 SAD images in catalog; builtin-courses.test 27/27 | Part B (conflict check passed: other agent has no edits in the 5 files) | (this commit) |
+| 2026-12-05 | A | 3 courses + 4 SAD images in catalog; builtin-courses.test 27/27 | Part B (conflict check passed: other agent has no edits in the 5 files) | 9f5eeca |
+| 2026-12-05 | B | Try our courses on Welcome (primary) + Shelf top; sample is catalog entry 1; nothing pre-ticked, Add all secondary; e2e helper `tests/e2e/our-courses.ts`; cozy baseline; Decisions/HANDOFF/DESIGN/UNVERIFIED rows. builtin+home+course-map+course-delete+sounds 9/9 mobile, layout+visual 39/39 (4 on rerun) | `npm run verify`, PROGRESS, delete this file + builtin-incoming/, show user | (this commit) |
 
 ## Checklist
+
 - [x] A1 catalog + files
 - [x] A2 tests
-- [ ] B sample as catalog entry; Try our courses on Welcome (primary) + Shelf (top); nothing pre-ticked; Add all secondary
-- [ ] e2e: builtin.spec, specs using `[data-try-sample]`, home.spec, cozy-components baseline
+- [x] B sample as catalog entry; Try our courses on Welcome (primary) + Shelf (top); nothing pre-ticked; Add all secondary
+- [x] e2e: builtin.spec, specs using `[data-try-sample]`, home.spec, cozy-components baseline
 - [ ] docs: PROGRESS, Decisions log, HANDOFF/DESIGN mentions
 - [ ] tell the user what the UX-pass agent must merge (expected conflicts: `routes/courses/+page.svelte` 2b-2, Decisions log tail, PROGRESS tail)

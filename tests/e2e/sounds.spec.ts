@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { addOurCourse } from './our-courses.ts';
 
 /**
  * Phase 8.6 step 11 (SESSION_NOTES §D7; WIP "Sound toggle must be easy to find"): the speaker in
@@ -11,7 +12,7 @@ test.describe('sounds', () => {
 	test('mute in a session, reload, still muted; Settings shows Sounds off', async ({ page }) => {
 		test.setTimeout(120_000);
 		await page.goto('/');
-		await page.locator('[data-try-sample]').click();
+		await addOurCourse(page);
 		await page.waitForURL(/\/course\/[^/]+$/);
 		await page.getByRole('link', { name: /Practice/ }).click();
 		await expect(page.getByRole('heading', { name: 'Just practise' })).toBeVisible();

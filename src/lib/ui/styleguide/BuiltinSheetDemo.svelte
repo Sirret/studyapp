@@ -1,5 +1,6 @@
 <!--
-	Style guide demo of "Add my courses" (BuiltinCoursesSheet): one course already added, two ticked.
+	Style guide demo of "Try our courses" (BuiltinCoursesSheet): one course already added, nothing
+	ticked when it opens; tap a row to tick it.
 	Its own open state, so the light and the lamp-light pane each open their own sheet.
 -->
 <script lang="ts">
@@ -31,5 +32,5 @@
 	let open = $state(false);
 </script>
 
-<Button variant="secondary" onclick={() => (open = true)}>Add my courses</Button>
+<Button variant="secondary" onclick={() => (open = true)}>Try our courses</Button>
 <BuiltinCoursesSheet bind:open courses={COURSES} adding={false} onadd={() => (open = false)} />

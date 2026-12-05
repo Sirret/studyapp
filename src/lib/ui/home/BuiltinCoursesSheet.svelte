@@ -1,10 +1,11 @@
 <!--
-	"Add my courses" (Decisions log "Built-in courses: my own packs, real import pipeline, added on
-	request"): the built-in courses as checklist rows, all ticked except those already on the shelf
-	("Added", not tappable), then Add. Opened from Welcome and from the Shelf. `courses` is null
-	while the list loads.
+	"Try our courses" (Decisions log "Try our courses replaces Built-in courses; nothing pre-ticked"):
+	our courses as checklist rows, none ticked when the sheet opens; the student ticks the ones they
+	need and taps Add. A course already on the shelf shows "Added" and can't be picked. "Add all" is
+	the secondary action. Opened from Welcome and the Shelf. `courses` is null while the list loads.
 -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import type { BuiltinCourseView } from '#lib/services/builtin-courses.ts';
 	import { countOf } from '#lib/util/plural.ts';
@@ -29,23 +30,27 @@
 		onadd: (ids: string[]) => void;
 	} = $props();
 
-	const unticked = new SvelteSet<string>();
-	const picked = $derived(
-		(courses ?? []).filter((course) => !course.added && !unticked.has(course.id)).map((c) => c.id)
-	);
+	const ticked = new SvelteSet<string>();
+	const addable = $derived((courses ?? []).filter((course) => !course.added).map((c) => c.id));
+	const picked = $derived(addable.filter((id) => ticked.has(id)));
+
+	// Each opening starts with nothing ticked: the student chooses.
+	$effect(() => {
+		if (open) untrack(() => ticked.clear());
+	});
 
 	function toggle(id: string): void {
-		if (unticked.has(id)) unticked.delete(id);
-		else unticked.add(id);
+		if (ticked.has(id)) ticked.delete(id);
+		else ticked.add(id);
 	}
 </script>
 
-<Sheet bind:open title="Add my courses">
+<Sheet bind:open title="Try our courses">
 	<Stack gap="md">
 		{#if courses === null}
 			<p class="muted">Loading the courses…</p>
 		{:else}
-			<ul class="list" aria-label="Built-in courses">
+			<ul class="list" aria-label="Our courses">
 				{#each courses as course (course.id)}
 					<li data-builtin={course.id}>
 						{#if course.added}
@@ -76,6 +81,15 @@
 		>
 			{picked.length === 0 ? 'Add' : `Add ${countOf(picked.length, 'course')}`}
 		</Button>
+		{#if addable.length > 1}
+			<Button
+				full
+				variant="secondary"
+				disabled={adding}
+				onclick={() => onadd(addable)}
+				data-add-all-builtin>Add all {addable.length}</Button
+			>
+		{/if}
 	</Stack>
 </Sheet>
 

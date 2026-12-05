@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { addOurCourse } from './our-courses.ts';
 
 const SAMPLE_NAME = 'Sample: Network security';
 const REPLY = readFileSync(
@@ -10,13 +11,13 @@ const REPLY = readFileSync(
 const pasteArea = (page: Page) => page.getByLabel("Paste the chatbot's text");
 
 test.describe('sample course and course map', () => {
-	test('Welcome adds the sample course on tap, once, and it opens with its course map', async ({
+	test('Try our courses adds the sample on tap, once, and it opens with its course map', async ({
 		page
 	}) => {
 		await page.goto('/');
 		// Phase 8.6 Q17: nothing is added until the student taps.
 		await expect(page.getByRole('heading', { name: 'Welcome.' })).toBeVisible();
-		await page.locator('[data-try-sample]').click();
+		await addOurCourse(page);
 		await page.waitForURL(/\/course\/[0-9a-f-]+$/, { timeout: 30000 });
 		await expect(page.getByRole('heading', { name: 'How it connects' })).toBeVisible();
 		await expect(

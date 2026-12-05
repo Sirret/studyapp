@@ -126,7 +126,7 @@
 			<ChecklistRow title="Digital forensics" state="todo" meta="to come" label="To come" />
 		</div>
 	</GuideRow>
-	<GuideRow label="Add my courses sheet (built-in courses: ticked, unticked, Added)">
+	<GuideRow label="Try our courses sheet (nothing ticked on open, Added, Add all)">
 		<BuiltinSheetDemo />
 	</GuideRow>
 </GuideSection>

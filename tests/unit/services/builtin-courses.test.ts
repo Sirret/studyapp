@@ -29,6 +29,7 @@ import { ImportService, type ImageEncoder } from '#lib/services/import-service.t
  *
  * @see BUILD_PLAN Decisions log "Built-in courses: my own packs, real import pipeline, added on request"
  */
+const SAMPLE_FIXTURE = new URL('../../fixtures/import/security_reply.txt', import.meta.url);
 const IMAGES = new URL('../../../src/lib/content/builtin/images/', import.meta.url);
 const encoder: ImageEncoder = {
 	encode: async (source) => ({
@@ -81,6 +82,12 @@ describe('the built-in catalog', () => {
 		expect(new Set(BUILTIN_COURSES.map((entry) => entry.title)).size).toBe(BUILTIN_COURSES.length);
 	});
 
+	it('starts with the sample course, the security fixture byte for byte (no drift)', async () => {
+		const [first] = BUILTIN_COURSES;
+		expect(first?.title).toBe('Sample: Network security');
+		expect(await first?.loadText()).toBe(readFileSync(SAMPLE_FIXTURE, 'utf8'));
+	});
+
 	it('ships every image it lists, each with a served URL', () => {
 		for (const name of BUILTIN_COURSES.flatMap((entry) => entry.images)) {
 			expect(existsSync(new URL(name, IMAGES)), name).toBe(true);
@@ -107,6 +114,7 @@ describe('the built-in catalog', () => {
 
 describe('adding a built-in course through the real import pipeline', () => {
 	it.each([
+		['sample', 8],
 		['infosec', 7],
 		['datacoms', 5],
 		['database2', 7],
@@ -180,6 +188,7 @@ describe('adding a built-in course through the real import pipeline', () => {
 		const [first] = await addBuiltinCourses(deps, BUILTIN_COURSES, ['infosec']);
 		const views = await builtinCourseViews(deps, BUILTIN_COURSES);
 		expect(views.map((view) => [view.id, view.added])).toEqual([
+			['sample', false],
 			['infosec', true],
 			['datacoms', false],
 			['database2', false],
@@ -198,7 +207,8 @@ describe('adding a built-in course through the real import pipeline', () => {
 		const { deps, store } = setup();
 		const { courseId } = await addBuiltinCourse(deps, course('datacoms'));
 		await store.courses.softDelete(courseId);
-		expect((await builtinCourseViews(deps, BUILTIN_COURSES))[1]?.added).toBe(false);
+		const views = await builtinCourseViews(deps, BUILTIN_COURSES);
+		expect(views.find((view) => view.id === 'datacoms')?.added).toBe(false);
 		const again = await addBuiltinCourse(deps, course('datacoms'));
 		expect(again.kind).toBe('added');
 		expect(again.courseId).not.toBe(courseId);
