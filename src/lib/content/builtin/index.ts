@@ -71,6 +71,14 @@ export const BUILTIN_COURSES: readonly BuiltinCourse[] = [
 			'Data types, data mining, CRISP-DM, data science, pipelines and warehouses · 6 topics',
 		loadText: async () => (await import('./de_v1.txt?raw')).default,
 		images: []
+	},
+	{
+		id: 'science',
+		title: 'Basic Science',
+		description:
+			'Science basics for younger students: branches of science, the scientific method, lab apparatus, living things and classification · 6 topics',
+		loadText: async () => (await import('./science_v1.txt?raw')).default,
+		images: ['apparatus_1.png', 'apparatus_2.png']
 	}
 ];
 

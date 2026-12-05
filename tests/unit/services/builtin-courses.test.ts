@@ -120,7 +120,8 @@ describe('adding a built-in course through the real import pipeline', () => {
 		['database2', 7],
 		['web2', 7],
 		['sad', 6],
-		['dataeng', 6]
+		['dataeng', 6],
+		['science', 6]
 	] as const)('%s: no import errors, %i topics', async (id, topics) => {
 		const { deps, store, kv } = setup();
 		const outcome = await addBuiltinCourse(deps, course(id));
@@ -165,6 +166,20 @@ describe('adding a built-in course through the real import pipeline', () => {
 		expect((await store.media.list()).length).toBe(4);
 	});
 
+	it('Basic Science: 2 image notes with every box placed', async () => {
+		const { deps, store } = setup();
+		const { courseId } = await addBuiltinCourse(deps, course('science'));
+		const images = (await notesOf(store, courseId)).filter((note) => note.type === 'occlusion');
+		expect(images).toHaveLength(2);
+		for (const note of images) {
+			expect(note.payload.boxes.length).toBeGreaterThan(0);
+			expect(note.payload.unplaced ?? []).toEqual([]);
+			expect(note.payload.hide).toBe('all');
+		}
+		expect(images.flatMap((note) => note.payload.boxes)).toHaveLength(12);
+		expect((await store.media.list()).length).toBe(2);
+	});
+
 	it.each(BUILTIN_COURSES.map((entry) => [entry.id, entry] as const))(
 		'%s: every @diagram block becomes a diagram that lays out',
 		async (_id, entry) => {
@@ -194,7 +209,8 @@ describe('adding a built-in course through the real import pipeline', () => {
 			['database2', false],
 			['web2', false],
 			['sad', false],
-			['dataeng', false]
+			['dataeng', false],
+			['science', false]
 		]);
 		expect(await addBuiltinCourse(deps, course('infosec'))).toEqual({
 			kind: 'already-added',

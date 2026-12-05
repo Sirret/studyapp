@@ -185,3 +185,9 @@ Numbers come from `test-results/summary.md` after `npm run verify`.
 - **Bundle:** shell 130.1 KB gzipped (budget 150); `origin/main` before this step was 130.2 KB (the growth since 101.6 came with the UX pass)
 - **Review:** none (a side step, not a phase). **Decisions:** row "Try our courses replaces Built-in courses; nothing pre-ticked". kv `sampleCourseSeeded` no longer written (kept in the schema). e2e: shared `tests/e2e/our-courses.ts addOurCourse`; specs that tapped `[data-try-sample]` use it. Visual baseline `cozy-components` refreshed (row label + button text only; looked at).
 - **Known issues / next:** DATA_MODEL §5 rows `sampleCourseSeeded`/`builtinCourses` still say "Add my courses" (left alone to avoid a conflict with the UX pass's `shelf` row; the Decisions row overrides). UX pass 2b-2 must keep "Try our courses" at the top of the Shelf when it rebuilds that screen.
+
+### 2026-12-05 — Side step: Try our courses adds Basic Science
+- **Built:** on `feature/basic-science` from `origin/main` 1699b49, in a separate worktree (the UX pass is mid-step on local `main`). Catalog entry `science` "Basic Science" (6 topics; 2 images drawn by Claude, `apparatus_1.png` and `apparatus_2.png`, 6 positioned boxes each, `hide: all`; 5 diagrams), lazy `?raw` text, images precached like SAD's. The sheet now lists 8 courses.
+- **Tests (only what the step reaches, at the user's request):** `builtin-courses.test.ts` 35/35 (Basic Science: 0 import errors, 6 topics, 2 image notes, 12 boxes placed and 0 unplaced, all 5 diagrams build and lay out) · `builtin.spec.ts` under `/studyapp` 1/1 (8 courses listed, nothing ticked). The root run failed once on a `toHaveCount` (report overwritten by the base run before it was read); not chased, user asked to push. No full `verify` for this step.
+- **Bundle:** unchanged shell (text is a lazy chunk, the PNGs are precached assets).
+- **Review:** none (a small side step).

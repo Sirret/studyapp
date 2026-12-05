@@ -1,0 +1,574 @@
+@map Basic Science
+@bigpicture
+Science means knowledge: it is the study of living and non-living things, and it helps us in many ways, but it can also cause harm (science).
+Science has three main branches: biological, physical and social science, each with smaller sub-branches (branches).
+Scientists find things out using the scientific method, and famous scientists made great discoveries (method).
+Scientists use instruments called apparatus to do experiments, and must take care of them (lab).
+Living things share the characteristics of life, which make them different from non-living things; plants and animals are different too (living).
+Living things are sorted into groups: five kingdoms, plants, and animals with and without a backbone (classify).
+@habit
+Is it living or non-living? Which characteristic of life shows it?
+Which branch of science studies this, and what is the person called?
+Which piece of apparatus would you use, and what is it for?
+Which group does this living thing belong to?
+@topic science What Science Is | from: Science notes
+The meaning of science
+Importance of science
+Disadvantages of science
+@topic branches Branches of Science | from: Science notes
+Biological science
+Physical science
+Social science
+More social sciences
+@topic method Scientists and the Scientific Method | from: Science notes
+The scientific method
+Scientists and the qualities of a good scientist
+Famous scientists (part 1)
+Famous scientists (part 2)
+@topic lab Scientific Instruments | from: Science notes
+Apparatus for heating and holding
+Apparatus for measuring and moving liquids
+Taking care of apparatus
+@topic living Living Things | from: Science notes
+Characteristics of life
+Living and non-living things
+Plants and animals
+@topic classify Classification of Living Things | from: Science notes
+What classification is
+The five kingdoms
+Unicellular and multicellular organisms
+Flowering and non-flowering plants
+Vertebrates and invertebrates
+The five classes of vertebrates
+@links
+science -> branches : science is divided into branches, each studying a different part of the world
+method -> lab : during experimentation, scientists use apparatus
+living -> classify : living things are sorted into groups by how they look and are built
+branches -> classify : biology, and its sub-branches botany and zoology, study and classify living things
+@cheat Course quick reference
+| | studies | person |
+| Botany | plants | botanist |
+| Zoology | animals | zoologist |
+| Chemistry | substances | chemist |
+| Astronomy | sun, moon and stars | astronomer |
+| Geology | rocks | geologist |
+| Psychology | the mind | psychologist |
+| Criminology | crime | criminologist |
+| Sociology | people in groups | sociologist |
+@missing
+none
+
+@topic science What Science Is | from: Science notes
+@summary
+The word science comes from the Latin word "scientia", which means knowledge.
+Science is the study of living and non-living things.
+Science helps us in many ways, like better medicine, transport and communication.
+Science can also cause problems, like accidents, pollution and war.
+@section The meaning of science
+@priority high
+@read
+The word science comes from the Latin word "scientia", which means knowledge, or to find out.
+
+There are four ways to say what science is:
+1. Science is the study of living and non-living things.
+2. Science is the systematic (careful, step-by-step) study of nature.
+3. Science is the study of matter.
+4. Science is a continuous process of investigation and experimentation, to widen people's understanding of the world.
+
+So science is about finding things out about the world around us, carefully and step by step, and it never stops.
+@tip
+Science = scientia = knowledge.
+@fact
+Science :: the study of *living* and *non-living things*
+@scenario
+The Latin word that the word science comes from :: scientia
+What the Latin word "scientia" means :: knowledge
+Science is the systematic study of this :: nature
+@section Importance of science
+@priority normal
+@read
+Science is important because it makes our lives better. It helps to:
+1. improve communication (phones, radio, the internet);
+2. improve medical facilities (hospitals and medicine);
+3. improve food production and preservation (growing more food and keeping it fresh);
+4. improve transportation (cars, planes and ships);
+5. generate electricity for homes, schools, hospitals and industries;
+6. understand diseases, medicine and nutrition;
+7. keep our bodies healthy;
+8. help students choose a career in life;
+9. know about the structure of our body organs and their functions.
+@fact
+Five ways science is important :: *improves communication*, *improves medical facilities*, *improves food production and preservation*, *improves transportation*, *generates electricity*
+@scenario
+Phones and the internet help people talk across the world :: communication
+Keeping food fresh for longer :: food preservation
+Cars, planes and ships move people faster :: transportation
+@section Disadvantages of science
+@priority normal
+@read
+Science also has disadvantages. When people use science badly, it can lead to:
+1. accidents (for example, car and plane crashes);
+2. drug abuse;
+3. abortion;
+4. war (dangerous weapons);
+5. pollution (smoke and waste that make the air, water and land dirty);
+6. loss of jobs (machines doing work that people used to do);
+7. scams (cheating people, for example using phones and the internet).
+@fact
+Seven disadvantages of science :: *accidents*, *drug abuse*, *abortion*, *war*, *pollution*, *loss of jobs*, *scams*
+@scenario
+Smoke from factories makes the air dirty :: pollution
+A machine now does the work that people used to do :: loss of jobs
+Someone is cheated out of money through a phone message :: scam
+
+@topic branches Branches of Science | from: Science notes
+@summary
+There are three main branches of science: biological science, physical science and social science.
+Biological science studies living things; its sub-branches are botany and zoology.
+Physical science studies non-living things: chemistry, astronomy, geology and physics.
+Social science studies man and his environment, like economics, psychology and law.
+@section Biological science
+@priority high
+@read
+There are three main branches of science: biological science, physical science and social science.
+
+Biological science is the branch of science that deals with the study of living things (life). The word biology comes from two words: "bios", which means life, and "logos", which means study. So biology means the study of life.
+
+Biological science has two sub-branches:
+1. Botany is the branch of biological science that deals with the study of plants. A person who specializes in studying plants is called a botanist.
+2. Zoology is the branch of biological science that deals with the study of animals. A person who specializes in studying animals is called a zoologist.
+@diagram flow Branches of science
+Science -> Biological science
+Science -> Physical science
+Science -> Social science
+Biological science -> Botany : plants
+Biological science -> Zoology : animals
+@fact
+Three main branches of science :: *biological science*, *physical science*, *social science*
+@scenario
+The word that means life in "biology" :: bios
+The word that means study in "biology" :: logos
+The study of plants :: botany
+A person who studies plants :: botanist
+The study of animals :: zoology
+A person who studies animals :: zoologist
+@section Physical science
+@priority high
+@read
+Physical science is the branch of science that deals with the study of non-living things. Its sub-branches are:
+
+Chemistry: the study of the chemical composition of substances and how we interact with them. A specialist is called a chemist.
+Astronomy: the study of the sun, moon and stars (the solar system). A specialist is called an astronomer.
+Geology: the study of rocks in the earth's crust. A specialist is called a geologist.
+Physics: the study of force and energy. A specialist is called a physicist.
+
+Mathematics is the study of numbers. A specialist in this field is called a mathematician.
+@scenario
+The branch of science that studies non-living things :: physical science
+The study of the sun, moon and stars :: astronomy
+The study of rocks in the earth's crust :: geology
+A person who studies rocks :: geologist
+The study of force and energy :: physics
+The study of the chemical composition of substances :: chemistry
+The study of numbers :: mathematics
+A person who studies the sun, moon and stars :: astronomer
+@section Social science
+@priority normal
+@read
+Social science is the study of man and his environment: how people live, think and behave together. Its sub-branches include:
+
+Economics: how man earns and spends money on goods and services. A specialist is called an economist.
+Anthropology: the study of human behaviour, language, societies and the matters of people in the past and present.
+Communication: the study of how words and messages are understood, whether spoken (verbal), shown without words (non-verbal) or written.
+Politics: the study of power held by a group of people or a government.
+@scenario
+The branch of science that studies man and his environment :: social science
+How man earns and spends money on goods and services :: economics
+A person who studies how money is earned and spent :: economist
+The study of human behaviour, language and societies, past and present :: anthropology
+The study of power held by a group of people or a government :: politics
+How words and messages are understood, spoken or written :: communication
+@section More social sciences
+@priority normal
+@read
+More sub-branches of social science:
+
+Criminology: the study of crime, its causes, its consequences and how to prevent it. A person who studies it is called a criminologist.
+Psychology: the study of the mind, including the way people think, feel and behave. A person who studies it is called a psychologist.
+Sociology: the study of the relationship between people living in a group or society. A person who studies it is called a sociologist.
+Geography: the study of the physical features of the earth's surface and atmosphere, like wind, temperature, mountains, deserts, seas and rivers. A person who studies it is called a geographer.
+Law: the study of the rules a society or government makes and enforces to guide people's behaviour, deciding what is right or wrong. A person who studies it is called a lawyer.
+@scenario
+The study of crime and how to prevent it :: criminology
+The study of the mind: how people think, feel and behave :: psychology
+A person who studies the mind :: psychologist
+The study of people living together in a group or society :: sociology
+The study of mountains, deserts, seas, rivers and the weather :: geography
+The study of the rules that guide people's behaviour :: law
+A person who studies crime :: criminologist
+A person who studies the rules of society :: lawyer
+
+@topic method Scientists and the Scientific Method | from: Science notes
+@summary
+The scientific method is the steps scientists use during experiments.
+The steps are observation, identifying the problem, hypothesis, experimentation, data analysis, conclusion and theory.
+A scientist is a person who uses scientific methods to discover something.
+A good scientist is knowledgeable, curious, honest, careful, open-minded and conscientious.
+@section The scientific method
+@priority high
+@read
+Scientific methods are the steps scientists use during experiments. There are seven steps, shown here with an example: does sunlight help plants grow?
+
+1. Observation: using your sense organs to notice changes in the environment.
+2. Identification of the problem: noticing something strange happening in the environment, and asking a question. Example: does sunlight affect the growing of plants?
+3. Hypothesis: a scientific statement that is yet to be tested. It is an intelligent guess.
+4. Experimentation: the practical stage, to check (verify) the hypothesis.
+5. Data analysis: recording the observations and measurements obtained during the experiment.
+6. Conclusion: deciding whether the result supports the hypothesis. Example: the result shows that plants receiving enough sunlight grow better.
+7. Formulation of theory: a theory is a scientific fact that has been tested and accepted by other scientists.
+@diagram flow The scientific method
+Observation -> Identification of problem
+Identification of problem -> Hypothesis
+Hypothesis -> Experimentation
+Experimentation -> Data analysis
+Data analysis -> Conclusion
+Conclusion -> Theory
+@sequence Steps of the scientific method
+Observation
+Identification of problem
+Hypothesis
+Experimentation
+Data analysis
+Conclusion
+Formulation of theory
+@scenario
+An intelligent guess that is yet to be tested :: hypothesis
+Using your sense organs to notice changes :: observation
+The practical stage that checks the hypothesis :: experimentation
+Recording the observations and measurements :: data analysis
+Deciding whether the result supports the hypothesis :: conclusion
+A scientific fact that has been tested and accepted by other scientists :: theory
+@section Scientists and the qualities of a good scientist
+@priority normal
+@read
+A scientist is a person who uses the scientific method to study and understand nature. We can also say: a scientist is a person who uses scientific methods to discover something.
+
+A good scientist should be:
+1. knowledgeable (knows a lot);
+2. curious (always wants to find out);
+3. honest (tells the truth about results);
+4. careful;
+5. open-minded (willing to listen to new ideas);
+6. conscientious (works hard and does things properly).
+@fact
+Scientist :: a person who uses *scientific methods* to *discover something*
+Six qualities of a good scientist :: *knowledgeable*, *curious*, *honest*, *careful*, *open-minded*, *conscientious*
+@scenario
+A good scientist always wants to find things out :: curious
+A good scientist tells the truth about the results :: honest
+A good scientist is willing to listen to new ideas :: open-minded
+@section Famous scientists (part 1)
+@priority normal
+@read
+Some famous scientists and their discoveries or inventions:
+
+1. Michael Faraday: electricity.
+2. Alexander Graham Bell: the telephone.
+3. Robert Hooke: the cell.
+4. Archimedes: the principle of floating (why things float).
+5. John Dalton: the atomic theory.
+6. Joseph Lister: antiseptics (medicines that kill germs on the skin and in wounds).
+7. Gregor Mendel: genetics and the law of heredity (how parents pass features to their children).
+8. Charles Darwin: the theory of evolution.
+@scenario
+The scientist known for electricity :: Faraday
+The scientist who invented the telephone :: Graham Bell
+The scientist who discovered the cell :: Hooke
+The scientist who found the principle of floating :: Archimedes
+The scientist of the atomic theory :: Dalton
+The scientist who introduced antiseptics :: Lister
+The scientist of genetics and the law of heredity :: Mendel
+The scientist of the theory of evolution :: Darwin
+@section Famous scientists (part 2)
+@priority normal
+@read
+More famous scientists and their discoveries or inventions:
+
+9. Alexander Fleming: the antibiotic called penicillin.
+10. Ronald Ross: the malaria parasite, called plasmodium.
+11. Edward Jenner: the vaccine against smallpox.
+12. Antonie van Leeuwenhoek: microscopic forms of life (tiny living things seen with a microscope).
+13. Louis Pasteur: pasteurization, a way of preserving milk and other foods by heating them.
+14. Isaac Newton: the force of gravity.
+15. Karl Benz: the automobile (car).
+16. Orville and Wilbur Wright (the Wright brothers): the aeroplane.
+@scenario
+The scientist who discovered penicillin :: Fleming
+The scientist who studied the malaria parasite, plasmodium :: Ronald Ross
+The scientist who made the vaccine against smallpox :: Jenner
+The scientist who first saw microscopic forms of life :: Leeuwenhoek
+The scientist who found pasteurization to preserve milk :: Pasteur
+The scientist of the force of gravity :: Newton
+The inventor of the automobile :: Benz
+The brothers who invented the aeroplane :: Wright brothers
+
+@topic lab Scientific Instruments | from: Science notes
+@summary
+Scientific instruments, or apparatus, are the tools scientists use to carry out experiments.
+Some apparatus are for heating and holding, like the test tube, beaker, tripod stand and Bunsen burner.
+Others are for measuring and moving liquids, like the pipette, measuring cylinder and funnels.
+Apparatus must be handled with care, cleaned and stored safely.
+@section Apparatus for heating and holding
+@priority high
+@read
+Scientific instruments (apparatus) are the tools scientists use to carry out experiments.
+
+Test tube: for heating small quantities of substances, and for preparing solutions.
+Beaker: for heating certain substances, for preparing solutions, and for measuring volumes of solutions.
+Tripod stand: to support containers during heating.
+Bunsen burner: to supply the heat or flame needed for heating substances in a laboratory.
+Wire gauze: to protect and support glassware during heating. It sits on top of the tripod stand.
+Round-bottom flask: for boiling and heating.
+Conical flask (flat-bottom flask): to store certain quantities of solutions for a period of time.
+@occlusion apparatus_1.png
+hide: all
+box: Test tube @ 0.1063 0.4000 0.1207 0.0480
+box: Beaker @ 0.4527 0.4000 0.0947 0.0480
+box: Tripod stand @ 0.7547 0.4000 0.1573 0.0541
+box: Pipette @ 0.1177 0.8592 0.0980 0.0541
+box: Filter funnel @ 0.4223 0.8592 0.1553 0.0480
+box: Bunsen burner @ 0.7420 0.8592 0.1827 0.0480
+@fact
+Scientific instruments :: the tools (*apparatus*) scientists use to *carry out experiments*
+@scenario
+Used to heat small quantities of substances :: test tube
+Supplies the heat or flame in a laboratory :: Bunsen burner
+Supports containers during heating :: tripod stand
+Protects and supports glassware during heating :: wire gauze
+Used for boiling and heating :: round-bottom flask
+Stores solutions for a period of time :: conical flask
+@section Apparatus for measuring and moving liquids
+@priority high
+@read
+Pipette: to measure a specific or fixed volume of liquid.
+Measuring cylinder: to measure volumes of liquid.
+Filter funnel: to transfer liquid from one container to another.
+Separating funnel: for separating liquids that do not mix, such as water and oil. These are called immiscible liquids.
+Spatula: for lifting, mixing or spreading chemicals.
+Beaker: can also measure volumes of solutions.
+@occlusion apparatus_2.png
+hide: all
+box: Separating funnel @ 0.0573 0.4000 0.2187 0.0541
+box: Measuring cylinder @ 0.3840 0.4000 0.2320 0.0541
+box: Round-bottom flask @ 0.7137 0.4000 0.2393 0.0480
+box: Conical flask @ 0.0873 0.8592 0.1587 0.0480
+box: Spatula @ 0.4487 0.8592 0.1027 0.0541
+box: Wire gauze @ 0.7620 0.8592 0.1427 0.0541
+@scenario
+Measures a specific or fixed volume of liquid :: pipette
+Measures volumes of liquid :: measuring cylinder
+Transfers liquid from one container to another :: filter funnel
+Separates water and oil :: separating funnel
+Lifts, mixes or spreads chemicals :: spatula
+Liquids that do not mix, like water and oil :: immiscible
+@section Taking care of apparatus
+@priority normal
+@read
+Scientific apparatus must be looked after, because most of them are expensive and fragile (they break easily). To take care of them:
+
+1. Do not leave the apparatus on the floor.
+2. Handle them with care, because most of them are expensive and fragile.
+3. Clean them thoroughly after use.
+4. Keep them in cupboards or racks, to avoid the build-up of dust or breakages.
+@fact
+Four ways to take care of apparatus :: *do not leave them on the floor*, *handle them with care*, *clean them after use*, *keep them in cupboards or racks*
+@scenario
+Why apparatus must be handled with care :: expensive and fragile
+Where apparatus should be kept :: cupboards or racks
+
+@topic living Living Things | from: Science notes
+@summary
+Living things are things that have life in them.
+They show the characteristics of life: movement, growth, reproduction, nutrition, irritability, respiration and excretion.
+Non-living things cannot do these things.
+Plants and animals are both living, but they differ in movement, growth, food and more.
+@section Characteristics of life
+@priority high
+@read
+Living things are things that have life in them. All living things show seven characteristics of life:
+
+Movement: a change in position of a living thing.
+Growth: the increase in size and complexity of an organism.
+Reproduction: the process by which living organisms give birth to offspring (young ones) of their kind.
+Nutrition: the process by which living things obtain and use their food.
+Irritability: the ability of a living organism to detect and respond to a change (a stimulus) in its internal or external environment.
+Respiration: the process in which living cells break down food (glucose) to release usable energy.
+Excretion: the removal of waste substances from cells.
+@tip
+Remember MRS GREN: Movement, Respiration, Sensitivity (irritability), Growth, Reproduction, Excretion, Nutrition.
+@fact
+Seven characteristics of life :: *movement*, *growth*, *reproduction*, *nutrition*, *irritability*, *respiration*, *excretion*
+@scenario
+A change in position of a living thing :: movement
+The increase in size and complexity of an organism :: growth
+Giving birth to young ones of their kind :: reproduction
+Obtaining and using food :: nutrition
+Detecting and responding to a change, a stimulus :: irritability
+Breaking down food to release energy :: respiration
+Removing waste substances from cells :: excretion
+@section Living and non-living things
+@priority high
+@read
+Living things and non-living things are different in seven ways:
+
+1. Living things can move; non-living things cannot move.
+2. Living things can grow; non-living things cannot grow.
+3. Living things can breathe; non-living things cannot breathe.
+4. Living things can reproduce; non-living things cannot reproduce.
+5. Living things respond to stimuli; non-living things do not respond to stimuli.
+6. Living things get rid of waste materials; non-living things do not get rid of waste.
+7. Living things obtain food substances; non-living things do not need food to exist.
+
+For example, a goat is living: it moves, grows, eats and has young ones. A stone is non-living: it cannot do any of these.
+@scenario
+A goat that eats, grows and has young ones :: living thing
+A stone that cannot move, grow or breathe :: non-living thing
+Does not need food to exist :: non-living thing
+Responds when something changes around it :: living thing
+@section Plants and animals
+@priority normal
+@read
+Plants and animals are both living things, but they are different:
+
+Movement: plants only move parts of their body (for example, roots); animals move their whole body.
+Growth: plants grow continuously; animals have limited growth. Plants grow at the tips of their roots and shoots (apical growth); animals grow in all parts of the body.
+Chlorophyll: plants have a green pigment called chlorophyll in their chloroplasts to trap sunlight; animals have no chlorophyll, so they cannot photosynthesize.
+Position in the food chain: plants are called producers; animals are called consumers.
+Shape: plants have an irregular branching form; animals have a definite shape.
+Nutrition: plants make their own food by photosynthesis (autotrophic); animals depend on ready-made food (heterotrophic).
+Irritability: plants respond very slowly to stimuli, because they have no sense cells; animals respond fast, because they have sense cells.
+@scenario
+The green pigment plants use to trap sunlight :: chlorophyll
+Plants in the food chain, because they make food :: producers
+Animals in the food chain, because they eat food :: consumers
+Making your own food by photosynthesis :: autotrophic
+Depending on ready-made food :: heterotrophic
+Why animals respond fast to stimuli :: sense cells
+@cloze
+Plants grow {{continuously}}, but animals have {{limited}} growth.
+
+@topic classify Classification of Living Things | from: Science notes
+@summary
+Classification is sorting living things into groups by how they are built.
+The modern system has five kingdoms: Monera, Protista, Fungi, Plantae and Animalia.
+Organisms are unicellular (one cell) or multicellular (many cells).
+Plants are flowering or non-flowering; animals are vertebrates (backbone) or invertebrates (no backbone).
+@section What classification is
+@priority normal
+@read
+Classification is one of the major skills a scientist needs.
+
+Biological classification is the sorting out of living organisms into groups according to their structural similarities (how alike their bodies are).
+
+There are four reasons why living organisms are classified:
+1. For easy identification.
+2. To make the study of living organisms easier.
+3. To state the differences between living organisms.
+4. To show the natural relationships among living organisms.
+@fact
+Biological classification :: sorting living organisms into *groups* according to their *structural similarities*
+Four reasons for classifying living things :: *easy identification*, *make study easier*, *state the differences*, *show natural relationships*
+@section The five kingdoms
+@priority high
+@read
+In the modern system of classification, living organisms are divided into five kingdoms:
+
+1. Monera: single-celled organisms with prokaryotic cells, meaning their cells have no true nucleus. Examples: bacteria and blue-green algae.
+2. Protista: a mixed group of organisms (with a true nucleus) that do not fit into the animal, plant or fungus kingdoms. Examples: amoeba, paramecium, plasmodium, trypanosoma.
+3. Fungi: organisms that do not make their own food; they absorb nutrients from their surroundings. Examples: mushrooms, yeast, mould, rhizopus, corn smut.
+4. Plantae: plants. Many-celled organisms that mostly make their own food by photosynthesis. Examples: flowering and non-flowering plants.
+5. Animalia: animals. Many-celled organisms whose cells have no cell walls, and that eat ready-made food. Examples: vertebrates and invertebrates.
+@diagram flow The five kingdoms
+Living things -> Monera : bacteria
+Living things -> Protista : amoeba
+Living things -> Fungi : mushroom
+Living things -> Plantae : plants
+Living things -> Animalia : animals
+@fact
+Five kingdoms of living things :: *Monera*, *Protista*, *Fungi*, *Plantae*, *Animalia*
+@scenario
+The kingdom of bacteria, whose cells have no true nucleus :: Monera
+The kingdom of amoeba and paramecium :: Protista
+The kingdom of mushrooms and yeast :: Fungi
+The kingdom that makes its own food by photosynthesis :: Plantae
+The kingdom of animals :: Animalia
+Mushrooms get their food this way :: absorb nutrients
+@section Unicellular and multicellular organisms
+@priority normal
+@read
+Living organisms are divided into two groups according to the number of cells they have:
+
+1. Unicellular organisms are organisms with only one cell. Examples: amoeba, paramecium, bacteria and euglena.
+2. Multicellular organisms are organisms with more than one cell. Examples: man, goat, cow, mango and orange.
+
+A cell is the tiny building block that living things are made of. You need a microscope to see most cells.
+@scenario
+An organism with only one cell :: unicellular
+An organism with more than one cell :: multicellular
+Amoeba, paramecium and euglena :: unicellular
+A goat, a cow and a mango tree :: multicellular
+@section Flowering and non-flowering plants
+@priority normal
+@read
+Plants are living organisms that grow well in soil and water. They are divided into two groups:
+
+a. Flowering plants are plants that produce flowers and fruits. Examples: mango, orange, pawpaw and oil palm.
+b. Non-flowering plants are plants that do not produce flowers and fruits. Examples: ferns and mosses.
+@scenario
+Plants that produce flowers and fruits :: flowering plants
+Plants that do not produce flowers or fruits :: non-flowering plants
+A mango tree :: flowering plant
+A fern :: non-flowering plant
+@section Vertebrates and invertebrates
+@priority high
+@read
+Animals are divided into two main groups:
+
+a. Invertebrates are animals without a backbone. Examples: snail, crab, ant, worm, butterfly, housefly, cockroach and spider.
+b. Vertebrates are animals with a backbone. Examples: man, lion, snake, frog, cow and bird.
+
+Feel the middle of your back: the bones there are your backbone, so you are a vertebrate!
+@diagram flow Animals
+Animals -> Invertebrates : no backbone
+Animals -> Vertebrates : backbone
+@scenario
+Animals without a backbone :: invertebrates
+Animals with a backbone :: vertebrates
+A snail, a crab and a spider :: invertebrates
+A lion, a snake and a frog :: vertebrates
+@section The five classes of vertebrates
+@priority high
+@read
+There are five classes of vertebrates:
+
+1. Fishes (Pisces) are aquatic vertebrates that live in water, breathe using gills and move using fins. Examples: salmon, tuna, tilapia, catfish, mackerel, mudfish.
+2. Amphibians are cold-blooded vertebrates that live both in water and on land. Examples: frog, toad, newt, salamander, hellbender, mudpuppy.
+3. Reptiles are air-breathing, cold-blooded vertebrates with dry skin covered in scales, and they lay eggs. Examples: lizard, snake, turtle, tortoise, crocodile, alligator, chameleon, gecko.
+4. Birds (Aves) are warm-blooded, egg-laying, feathered vertebrates. Examples: sparrow, pigeon, parrot, owl, peacock, duck, goose, eagle, crow, hawk, ostrich, chicken.
+5. Mammals are warm-blooded vertebrates that have hair or fur and feed their babies milk made by the mother's body. Examples: elephant, dog, cow, human, whale, seal, polar bear, sea lion, hippopotamus, bat, dolphin.
+@diagram stack Five classes of vertebrates
+Mammals :: warm-blooded, hair or fur, feed babies milk
+Birds (Aves) :: warm-blooded, feathers, lay eggs
+Reptiles :: cold-blooded, dry scaly skin, lay eggs
+Amphibians :: cold-blooded, live in water and on land
+Fishes (Pisces) :: live in water, gills and fins
+@fact
+Five classes of vertebrates :: *fishes*, *amphibians*, *reptiles*, *birds*, *mammals*
+@scenario
+Live in water, breathe with gills and move with fins :: fishes
+Cold-blooded, live both in water and on land, like the frog :: amphibians
+Dry skin covered in scales, like the lizard and crocodile :: reptiles
+Warm-blooded, with feathers, and lay eggs :: birds
+Have hair or fur and feed their babies milk :: mammals
+A bat and a whale belong to this class :: mammals
+@end

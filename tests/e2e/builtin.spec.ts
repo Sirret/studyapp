@@ -10,8 +10,8 @@ import { expect, test, type Page } from '@playwright/test';
  * runs it there.
  */
 const SAD = 'Systems Analysis and Design';
-/** The sample and the six course packs. */
-const CATALOG_SIZE = 7;
+/** The sample and the seven course packs. */
+const CATALOG_SIZE = 8;
 
 /** The app's base path as served ('' at the root, '/studyapp' on Pages). */
 function basePath(page: Page): string {
