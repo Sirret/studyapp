@@ -7,6 +7,7 @@ import { clozeAnswers } from '#lib/engine/cardgen.ts';
 import { currentKind } from '#lib/engine/exercise-kinds.ts';
 import { titleOf } from '#lib/engine/exercise-prompts.ts';
 import type { LearnCard, LearnSection, LearnStep, MeetNote } from '#lib/engine/learn-flow.ts';
+import { splitParagraphs } from '#lib/engine/paragraphs.ts';
 import { isReview } from './study-answer.ts';
 import type { AddedSectionView, LearnScreen, MeetTermView } from './learn-types.ts';
 
@@ -180,7 +181,8 @@ function readScreen(source: ScreenSource, chunkId: ChunkId): LearnScreen {
 		step: 'read',
 		chunkId,
 		title: chunk?.title ?? null,
-		text: chunk?.text ?? '',
+		// Long paragraphs split for reading; the stored text never changes (Decisions "UX pass 2d paragraphs").
+		text: splitParagraphs(chunk?.text ?? '').result.join('\n\n'),
 		tip: chunk?.tip ?? null,
 		terms,
 		generated: chunk?.source === 'generated',
