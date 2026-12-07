@@ -9,7 +9,7 @@
 	import Hero from '#lib/ui/components/Hero.svelte';
 	import MeetTerms from '#lib/ui/components/MeetTerms.svelte';
 	import Reader from '#lib/ui/components/Reader.svelte';
-	import { readerOutline, sectionPosition, stepLabel, stepMeta } from '#lib/ui/learn/learn-nav.ts';
+	import { readerOutline, stepLabel, stepMeta } from '#lib/ui/learn/learn-nav.ts';
 	import Stack from '#lib/ui/layout/Stack.svelte';
 	import Button from '#lib/ui/primitives/Button.svelte';
 	import AddedReview from './AddedReview.svelte';
@@ -32,7 +32,6 @@
 
 	const screen = $derived(screens[index]);
 	const following = $derived(screens[index + 1]);
-	const position = $derived(sectionPosition(screens, index));
 
 	const INTROS = {
 		questions: 'A couple of questions on what you just read. Nothing here is graded.',
@@ -59,14 +58,15 @@
 	{#if screen?.step === 'summary'}
 		<Stack gap="md">
 			<Hero eyebrow={screen.at === 'start' ? 'Topic' : 'Recap'} title={topicName} />
-			<p class="text" data-learn-summary>{screen.text}</p>
+			<ul class="lines" data-learn-summary>
+				{#each screen.lines as line, i (i)}<li>{line}</li>{/each}
+			</ul>
 			{@render next()}
 		</Stack>
 	{:else if screen?.step === 'meetTerms'}
 		<MeetTerms terms={screen.terms} {busy} {onstart} />
 	{:else if screen?.step === 'read'}
 		<Reader
-			eyebrow={position ? `Section ${position.n} of ${position.of}` : undefined}
 			title={screen.title}
 			text={screen.text}
 			tip={screen.tip}
@@ -97,6 +97,16 @@
 </div>
 
 <style>
+	.lines {
+		display: grid;
+		gap: var(--gap-sm);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--type-reading-size);
+		line-height: var(--type-reading-leading);
+	}
+
 	.text {
 		margin: 0;
 		font-size: var(--type-reading-size);

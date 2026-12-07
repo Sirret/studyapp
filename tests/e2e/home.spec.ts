@@ -5,8 +5,9 @@ import { addOurCourse } from './our-courses.ts';
 
 /** Steps through the Security topic in Learn until one session step has been answered. */
 async function answerOneLearnStep(page: Page): Promise<void> {
+	// The door lands on Security, the first topic, from its start (UX pass Q14).
 	await page.getByRole('link', { name: /Learn/ }).click();
-	await page.getByRole('button', { name: /Security/ }).click();
+	await page.waitForURL(/via=continue/);
 	for (let guard = 0; guard < 10; guard += 1) {
 		await expect(page.locator('[data-learn-screen]')).toBeVisible();
 		const meet = page.locator('[data-meet-start]');

@@ -17,9 +17,11 @@ test.describe('learn', () => {
 		test.setTimeout(240_000);
 		await openLearnCourse(page);
 		await expect(page.locator('[data-topics-read]')).toHaveText('0 of 5 read');
+		// The door goes straight to where to continue (UX pass Q14): the first topic, from its start.
 		await page.getByRole('link', { name: /Learn/ }).click();
-		await expect(page.getByRole('heading', { name: 'Pick a topic' })).toBeVisible();
-		await page.getByRole('button', { name: /Security/ }).click();
+		await page.waitForURL(/step=0&via=continue/);
+		await expect(page.locator('[data-learn-continue]')).toHaveText('Continue: Security, section 1');
+		await expect(page.locator('[data-learn-summary] li')).toHaveText(['Security keeps data safe.']);
 
 		const seen: string[] = [];
 		const screen = page.locator('[data-learn-screen]');
@@ -29,8 +31,10 @@ test.describe('learn', () => {
 			if (await done.isVisible()) break;
 			const step = (await screen.getAttribute('data-learn-screen')) ?? '';
 			seen.push(step);
-			if (step === 'read' && seen.filter((s) => s === 'read').length === 1) {
-				await expect(page.getByText('Lock and key.')).toBeVisible();
+			if (step === 'read') {
+				const n = seen.filter((s) => s === 'read').length;
+				await expect(page.locator('[data-learn-progress]')).toContainText(`Section ${n} of 2`);
+				if (n === 1) await expect(page.getByText('Lock and key.').first()).toBeVisible();
 			}
 			const meet = page.locator('[data-meet-start]');
 			const start = page.locator('[data-learn-start]');
@@ -55,6 +59,21 @@ test.describe('learn', () => {
 
 		await page.getByRole('link', { name: 'Back to the course' }).click();
 		await expect(page.locator('[data-topics-read]')).toHaveText('2 of 5 read');
+	});
+
+	test('"Change topic" opens a Sheet of the topics; a pick opens that topic', async ({ page }) => {
+		test.setTimeout(90_000);
+		await openLearnCourse(page);
+		await page.getByRole('link', { name: /Learn/ }).click();
+		await page.waitForURL(/via=continue/);
+		await page.locator('[data-change-topic]').click();
+		const sheet = page.getByRole('dialog', { name: 'Change topic' });
+		await expect(sheet).toBeVisible();
+		await sheet.getByRole('button', { name: /Networks/ }).click();
+		await expect(page.getByRole('heading', { name: 'Learn · Networks' })).toBeVisible();
+		await expect(sheet).toBeHidden();
+		await expect(page.locator('[data-learn-continue]')).toHaveCount(0);
+		await expect(page.locator('[data-learn-progress]')).toContainText('Section 1 of 3');
 	});
 
 	test('the course page has three doors, no Play (UX pass Q11), and opens Exam prep', async ({

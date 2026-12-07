@@ -6,6 +6,13 @@ import { learnOrder, pickLookBack, topicFlow, type LearnStep } from '#lib/engine
 import { rngFor } from '#lib/engine/rng.ts';
 import type { Logger } from '#lib/log/logger.ts';
 import { courseScope } from './course-scope.ts';
+import {
+	resumeStep,
+	reviewStep,
+	unreadTopic,
+	weakestTopic,
+	type LearnContinue
+} from './learn-continue.ts';
 import type { CourseData } from './course-plan.ts';
 import {
 	learnCards,
@@ -90,6 +97,28 @@ export class LearnService {
 			topic: { id: topic.id, name: topic.name },
 			screens: loaded.steps.map((step) => screenOf(loaded.source, step))
 		};
+	}
+
+	/**
+	 * Where the Learn door lands (Q14): the first topic with an unread section, at its start or
+	 * its first unread section; with everything read, the topic with the fewest correct Learn
+	 * answers at its Mixed quiz; `pick` (the "Change topic" Sheet) when that is unclear.
+	 */
+	async continueAt(courseId: CourseId): Promise<LearnContinue> {
+		const topics = await this.topics(courseId);
+		const unread = unreadTopic(topics);
+		if (unread) {
+			const screens = (await this.flow(courseId, unread.id))?.screens ?? [];
+			const step = resumeStep(unread, screens);
+			this.deps.logger.info('learn', 'continue', { topicId: unread.id, step });
+			return { kind: 'continue', topicId: unread.id, step };
+		}
+		const data = await this.load(courseId);
+		const weakest = weakestTopic(topics, this.liveCards(data), data.events);
+		this.deps.logger.info('learn', 'continue', { review: weakest });
+		if (weakest === null) return { kind: 'pick' };
+		const screens = (await this.flow(courseId, weakest))?.screens ?? [];
+		return { kind: 'review', topicId: weakest, step: reviewStep(screens) };
 	}
 
 	/**

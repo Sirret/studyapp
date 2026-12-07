@@ -108,10 +108,11 @@
 	<GuideRow label="Meet the terms (then one matching check)">
 		<div class="wide"><MeetTerms terms={SAMPLE_TERMS} onstart={noop} /></div>
 	</GuideRow>
-	<GuideRow label="Reader: key terms underlined once, tip aside; three columns from 1024 px">
+	<GuideRow
+		label="Reader: key terms underlined once; on a phone the tip above the button; from 1024 px text + key terms and tip, the outline in a Sections Sheet; three columns from 1280 px"
+	>
 		<div class="wide">
 			<Reader
-				eyebrow="Section 2 of 3"
 				title={SAMPLE_READER.title}
 				text={SAMPLE_READER.text}
 				tip={SAMPLE_READER.tip}

@@ -7,7 +7,7 @@ import { clozeAnswers } from '#lib/engine/cardgen.ts';
 import { currentKind } from '#lib/engine/exercise-kinds.ts';
 import { titleOf } from '#lib/engine/exercise-prompts.ts';
 import type { LearnCard, LearnSection, LearnStep, MeetNote } from '#lib/engine/learn-flow.ts';
-import { splitParagraphs } from '#lib/engine/paragraphs.ts';
+import { splitParagraphs, splitSentences } from '#lib/engine/paragraphs.ts';
 import { isReview } from './study-answer.ts';
 import type { AddedSectionView, LearnScreen, MeetTermView } from './learn-types.ts';
 
@@ -211,7 +211,12 @@ function addedSection(source: ScreenSource, chunkId: ChunkId): AddedSectionView 
 export function screenOf(source: ScreenSource, step: LearnStep): LearnScreen {
 	switch (step.step) {
 		case 'summary':
-			return { step: 'summary', at: step.at, text: source.topic.summary ?? '', session: false };
+			return {
+				step: 'summary',
+				at: step.at,
+				lines: splitSentences(source.topic.summary ?? '').result,
+				session: false
+			};
 		case 'meetTerms': {
 			const { noteIds, examples } = step.terms;
 			const terms = noteIds.flatMap((id) => meetTermView(source, id, examples[id]));

@@ -110,3 +110,22 @@ export function splitParagraphs(text: string): Traced<string[]> {
 	const result = splitLong(paragraph, words);
 	return { result, trace: [{ rule: 'split', words: words.length, parts: result.length }] };
 }
+
+/**
+ * A short text (a topic summary) as one line per sentence: its own line breaks first, then each
+ * line at its sentence ends (the same rule as `splitParagraphs`, so never after "e.g." or "3.").
+ *
+ * @see UX_FIX_PASS B7 "Topic summary as short separate lines"; Decisions log "UX pass 2d-2 Learn"
+ */
+export function splitSentences(text: string): Traced<string[]> {
+	const lines = text
+		.split(/\n/u)
+		.map((line) => line.trim())
+		.filter((line) => line !== '');
+	const result = lines.flatMap((line) => {
+		const words = [...line.matchAll(/\S+/gu)].map((m) => ({ text: m[0], at: m.index }));
+		const starts = [0, ...breaksOf(words).map((at) => at.next), line.length];
+		return starts.slice(1).map((end, i) => line.slice(starts[i], end).trim());
+	});
+	return { result, trace: [{ rule: 'sentences', lines: lines.length, sentences: result.length }] };
+}

@@ -207,6 +207,8 @@ export const MEET_TERMS_MIN = 2;
 export const READING_SPLIT_OVER_WORDS = 80;
 /** Reader: such a paragraph breaks at the sentence end nearest each this many words (UX_FIX_PASS B8). */
 export const READING_TARGET_WORDS = 60;
+/** Learn progress: at most this many paws (one per section; more sections are scaled down) so they stay on one line at 360 px (UX_FIX_PASS B7). */
+export const LEARN_PAWS_MAX = 12;
 /** "Name N of M": N = ceil(M × this), at least `LIST_N_MIN` (Q9). */
 export const LIST_N_SHARE = 0.5;
 export const LIST_N_MIN = 2;

@@ -53,7 +53,13 @@ export interface AddedSectionView {
 
 /** One screen of a topic's flow. Steps with `session: true` start a session through `startStep`. */
 export type LearnScreen =
-	| { step: 'summary'; at: 'start' | 'end'; text: string; session: false }
+	| {
+			step: 'summary';
+			at: 'start' | 'end';
+			/** The topic summary, one sentence per line (UX_FIX_PASS B7). */
+			lines: string[];
+			session: false;
+	  }
 	| { step: 'meetTerms'; chunkId: ChunkId; terms: MeetTermView[]; session: true }
 	| {
 			step: 'read';

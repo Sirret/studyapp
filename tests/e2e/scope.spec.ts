@@ -30,8 +30,12 @@ test.describe('scope', () => {
 		await expect(line).toContainText('Studying 1 of 2 topics');
 
 		await page.getByRole('link', { name: /Learn/ }).click();
-		await expect(page.getByRole('button', { name: /Security/ })).toBeVisible();
-		await expect(page.getByRole('button', { name: /Networks/ })).toHaveCount(0);
+		await page.waitForURL(/via=continue/);
+		await page.locator('[data-change-topic]').click();
+		const topics = page.getByRole('dialog', { name: 'Change topic' });
+		await expect(topics.getByRole('button', { name: /Security/ })).toBeVisible();
+		await expect(topics.getByRole('button', { name: /Networks/ })).toHaveCount(0);
+		await page.keyboard.press('Escape');
 		await page.getByRole('link', { name: 'Course page' }).click();
 
 		await page.getByRole('link', { name: /Exam prep/ }).click();

@@ -79,7 +79,7 @@ describe('LearnService', () => {
 			'mixedQuiz',
 			'summary'
 		]);
-		expect(screens[0]).toMatchObject({ at: 'start', text: 'Security keeps data safe.' });
+		expect(screens[0]).toMatchObject({ at: 'start', lines: ['Security keeps data safe.'] });
 		expect(screens[1]).toMatchObject({
 			terms: [
 				{ term: 'Cipher', meaning: 'algorithm that encrypts data', example: null },

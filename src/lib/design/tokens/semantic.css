@@ -71,6 +71,8 @@
 	--card-padding: var(--space-16);
 	--page-container: var(--size-px-1180);
 	--reader-gutter: var(--space-20);
+	--reader-outline-width: var(--size-px-220);
+	--reader-side-width: var(--size-px-260);
 	--card-gap: var(--space-12);
 	--content-max: var(--size-px-560);
 	--page-max: var(--size-px-1280);

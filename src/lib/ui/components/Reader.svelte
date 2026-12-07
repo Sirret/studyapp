@@ -1,23 +1,26 @@
 <!--
 	Reader (DESIGN §10 Reader, §12; mockups 03-reader and 08-desktop-reader): one section of a
 	topic. The text sits at a reading measure, with each section term underlined (KeyTerm) where it
-	first appears and the tip in an aside. Once the reader is 900 px wide (a desktop window) it is three columns: the topic's section
-	outline (left), the text (centre), key terms and tip (right). A section the chatbot wrote
-	(source `generated`) carries an "Added by the chatbot" stamp. `footer` holds the next action.
-	Reading is quiet: no sounds and no Yuki in the text (DESIGN §8, §9).
+	first appears. Columns follow the window's breakpoints (DESIGN §10): from `--wide` the topic's
+	section outline (220 px) | the text | key terms and tip (260 px); from `--desktop` the text and
+	the side column, with the outline in a "Sections" Sheet; on a phone one column with the tip
+	above the next button. A section the chatbot wrote (source `generated`) carries an "Added by
+	the chatbot" stamp. `footer` holds the next action. Reading is quiet: no sounds and no Yuki in
+	the text (DESIGN §8, §9).
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { markSection } from '../reader/mark-terms.ts';
+	import Button from '../primitives/Button.svelte';
 	import KeyTerm from './KeyTerm.svelte';
 	import PawRing, { type RingState } from './PawRing.svelte';
+	import Sheet from './Sheet.svelte';
 	import Stamp from './Stamp.svelte';
 	import TrapAside from './TrapAside.svelte';
 
 	type OutlineItem = { title: string; state: RingState; label?: string };
 
 	let {
-		eyebrow,
 		title,
 		text,
 		tip = null,
@@ -27,8 +30,6 @@
 		outline = [],
 		footer
 	}: {
-		/** A Courier line above the title, e.g. "Section 2 of 3". */
-		eyebrow?: string;
 		title: string | null;
 		text: string;
 		tip?: string | null;
@@ -41,26 +42,35 @@
 	} = $props();
 
 	const paragraphs = $derived(markSection(text, terms));
+	let sections = $state(false);
 </script>
 
-<div class="reader-box" data-reader>
-	<div class="reader">
+{#snippet outlineList()}
+	{#if outlineTitle}<p class="outline-title">{outlineTitle}</p>{/if}
+	<ol>
+		{#each outline as item, i (i)}
+			<li aria-current={item.state === 'current' ? 'step' : undefined}>
+				<PawRing state={item.state} label={item.label} small />
+				<span>{item.title}</span>
+			</li>
+		{/each}
+	</ol>
+{/snippet}
+
+<div data-reader>
+	<div class="reader" class:has-outline={outline.length > 0}>
 		{#if outline.length > 0}
-			<nav class="outline" aria-label="Sections">
-				{#if outlineTitle}<p class="outline-title">{outlineTitle}</p>{/if}
-				<ol>
-					{#each outline as item, i (i)}
-						<li aria-current={item.state === 'current' ? 'step' : undefined}>
-							<PawRing state={item.state} label={item.label} small />
-							<span>{item.title}</span>
-						</li>
-					{/each}
-				</ol>
-			</nav>
+			<nav class="outline" aria-label="Sections">{@render outlineList()}</nav>
 		{/if}
 
 		<article class="text">
-			{#if eyebrow}<p class="eyebrow">{eyebrow}</p>{/if}
+			{#if outline.length > 0}
+				<span class="sections-button">
+					<Button variant="ghost" onclick={() => (sections = true)} data-reader-sections>
+						Sections
+					</Button>
+				</span>
+			{/if}
 			{#if title}<h1>{title}</h1>{/if}
 			{#if generated}<span class="stamp"><Stamp text="Added by the chatbot" dashed /></span>{/if}
 			{#each paragraphs as segments, p (p)}
@@ -70,6 +80,11 @@
 					{/each}
 				</p>
 			{/each}
+			{#if tip}
+				<div class="tip-inline" data-reader-tip>
+					<TrapAside label="Tip"><p class="tip">{tip}</p></TrapAside>
+				</div>
+			{/if}
 			{#if footer}<div class="footer">{@render footer()}</div>{/if}
 		</article>
 
@@ -91,29 +106,34 @@
 	</div>
 </div>
 
-<style>
-	/* The columns follow the reader's own width (beside the app sidebar, or a style-guide pane), not the window. */
-	.reader-box {
-		container-type: inline-size;
-	}
+{#if outline.length > 0}
+	<Sheet bind:open={sections} title="Sections">
+		<div class="outline-sheet" data-reader-outline-sheet>{@render outlineList()}</div>
+	</Sheet>
+{/if}
 
+<style>
 	.reader {
 		display: grid;
 		gap: var(--gap-xl);
 	}
 
 	.outline,
-	.terms {
+	.side,
+	.sections-button {
 		display: none;
 	}
 
 	.text {
 		display: grid;
 		gap: var(--gap-md);
-		max-width: var(--measure-max);
+		max-width: var(--measure-reading);
 	}
 
-	.eyebrow,
+	.sections-button {
+		justify-self: start;
+	}
+
 	.outline-title,
 	.side-title {
 		margin: 0;
@@ -151,12 +171,6 @@
 		margin-top: var(--gap-md);
 	}
 
-	.side {
-		display: grid;
-		align-content: start;
-		gap: var(--gap-lg);
-	}
-
 	.tip {
 		margin: 0;
 	}
@@ -170,18 +184,41 @@
 		list-style: none;
 	}
 
-	.outline li {
+	.outline,
+	.outline-sheet {
+		gap: var(--gap-sm);
+	}
+
+	.outline-sheet {
+		display: grid;
+	}
+
+	li[aria-current] {
+		color: var(--text);
+		font-weight: var(--type-strong-weight);
+	}
+
+	.outline li,
+	.outline-sheet li {
 		display: flex;
 		align-items: center;
 		gap: var(--gap-sm);
-		color: var(--text-soft);
 		font-size: var(--type-small-size);
 		line-height: var(--type-small-leading);
 	}
 
-	.outline li[aria-current] {
-		color: var(--text);
-		font-weight: var(--type-strong-weight);
+	.outline li:not([aria-current]),
+	.outline-sheet li:not([aria-current]) {
+		color: var(--text-soft);
+	}
+
+	.terms {
+		display: grid;
+		gap: var(--gap-sm);
+		padding: var(--gap-lg);
+		border: var(--border-width) solid var(--outline);
+		border-radius: var(--r-md);
+		background: var(--surface);
 	}
 
 	.terms li {
@@ -190,59 +227,51 @@
 		line-height: var(--type-small-leading);
 	}
 
-	/*
-	 * A 1024 px window minus the sidebar leaves about 730 px: text and the key terms and tip side by
-	 * side; the outline joins from 900 px (Decisions "UX fix: reader key terms").
-	 */
-	@container (min-width: 700px) {
+	/* DESIGN §10: from --desktop the text and a side column (key terms + tip); the outline in a Sheet. */
+	@media (--desktop) {
 		.reader {
-			grid-template-columns: minmax(0, var(--measure-max)) minmax(0, 1fr);
+			grid-template-columns: minmax(0, var(--measure-reading)) minmax(0, var(--reader-side-width));
 			align-items: start;
-		}
-
-		.terms {
-			display: grid;
-			gap: var(--gap-sm);
-			padding: var(--gap-lg);
-			border: var(--border-width) solid var(--outline);
-			border-radius: var(--r-md);
-			background: var(--surface);
-		}
-	}
-
-	/*
-	 * DESIGN §10 desktop reader: outline · text at 60–70 ch · key terms and tip, once the reader is
-	 * at least 900 px wide (a 1280 px window minus the sidebar leaves about 1020 px).
-	 */
-	@container (min-width: 900px) {
-		.reader {
-			grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure-max)) minmax(0, 1fr);
-			align-items: start;
-		}
-
-		.outline,
-		.terms {
-			display: grid;
-			gap: var(--gap-sm);
-		}
-
-		.outline {
-			grid-column: 1;
-		}
-
-		.text {
-			grid-column: 2;
 		}
 
 		.side {
+			display: grid;
+			align-content: start;
+			gap: var(--gap-lg);
+		}
+
+		.tip-inline {
+			display: none;
+		}
+
+		.sections-button {
+			display: block;
+		}
+	}
+
+	/* DESIGN §10: from --wide three columns, outline 220 | text | key terms + tip 260. */
+	@media (--wide) {
+		.reader.has-outline {
+			grid-template-columns:
+				minmax(0, var(--reader-outline-width)) minmax(0, var(--measure-reading))
+				minmax(0, var(--reader-side-width));
+		}
+
+		.outline {
+			display: grid;
+			align-content: start;
+		}
+
+		.has-outline .text {
+			grid-column: 2;
+		}
+
+		.has-outline .side {
 			grid-column: 3;
 		}
 
-		.terms {
-			padding: var(--gap-lg);
-			border: var(--border-width) solid var(--outline);
-			border-radius: var(--r-md);
-			background: var(--surface);
+		.sections-button {
+			display: none;
 		}
 	}
 </style>

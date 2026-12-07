@@ -124,8 +124,10 @@ test.describe('layout', { tag: '@both' }, () => {
 		await expectWithinWidth(page, page.locator('[data-scope-save]'));
 		await expectNoSidewaysScroll(page);
 		await page.keyboard.press('Escape');
+		// The Learn door lands on the first topic's start (UX pass Q14).
 		await page.getByRole('link', { name: /Learn/ }).click();
-		await page.getByRole('button', { name: /Security/ }).click();
+		await page.waitForURL(/step=0&via=continue/);
+		await expectWithinWidth(page, page.locator('[data-change-topic]'));
 		await page.locator('[data-learn-next]').click();
 		await expect(page.locator('[data-learn-screen="meetTerms"]')).toBeVisible();
 		await expectWithinWidth(page, page.locator('[data-meet-start]'));

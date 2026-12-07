@@ -5,7 +5,8 @@
  *
  * @see SESSION_NOTES C; DESIGN §12 Reader, Question + look-back, Topic done
  */
-import type { TopicId } from '#lib/db/schemas/common.ts';
+import { LEARN_PAWS_MAX } from '#lib/config/defaults.ts';
+import type { ChunkId, TopicId } from '#lib/db/schemas/common.ts';
 import type { LearnScreen, LearnTopicView } from '#lib/services/learn-types.ts';
 import type { RingState } from '#lib/ui/components/PawRing.svelte';
 import { countOf } from '#lib/util/plural.ts';
@@ -17,14 +18,38 @@ function reads(screens: readonly LearnScreen[]): { screen: ReadScreen; index: nu
 	return screens.flatMap((screen, index) => (screen.step === 'read' ? [{ screen, index }] : []));
 }
 
-/** "Section k of n" for the read screen at `index`; null for any other screen. */
-export function sectionPosition(
+/**
+ * The Learn progress line (UX_FIX_PASS B7): which section the screen at `index` belongs to
+ * (0-based; 0 before the first, `of` once past the last), the words ("Section 2 of 6", "All 6
+ * sections read") and the paws: one per section, scaled down to at most `LEARN_PAWS_MAX`.
+ */
+export function sectionProgress(
 	screens: readonly LearnScreen[],
 	index: number
-): { n: number; of: number } | null {
-	const all = reads(screens);
-	const at = all.findIndex((read) => read.index === index);
-	return at < 0 ? null : { n: at + 1, of: all.length };
+): { at: number; of: number; label: string; paws: number; pawAt: number } {
+	const order: ChunkId[] = reads(screens).map((read) => read.screen.chunkId);
+	const of = order.length;
+	const screen = screens[index];
+	const own = screen && 'chunkId' in screen ? order.indexOf(screen.chunkId) : -1;
+	const past = screens.slice(0, index).filter((s) => s.step === 'read').length;
+	const at = own >= 0 ? own : Math.min(past, of);
+	const label =
+		at < of ? `Section ${at + 1} of ${of}` : of === 1 ? 'Section read' : `All ${of} sections read`;
+	const paws = Math.min(of, LEARN_PAWS_MAX);
+	const pawAt = of === 0 ? 0 : Math.floor((at * paws) / of);
+	return { at, of, label, paws, pawAt };
+}
+
+/** The line over the screen the Learn door landed on: "Continue: Networks, section 2" or "Review: Networks". */
+export function continueLine(
+	via: 'continue' | 'review',
+	topicName: string,
+	screens: readonly LearnScreen[],
+	index: number
+): string {
+	if (via === 'review') return `Review: ${topicName}`;
+	const { at, of } = sectionProgress(screens, index);
+	return at < of ? `Continue: ${topicName}, section ${at + 1}` : `Continue: ${topicName}`;
 }
 
 /**
