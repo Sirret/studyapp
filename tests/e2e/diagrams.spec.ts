@@ -124,6 +124,18 @@ test.describe('diagrams and pictures', () => {
 		await expect(place).toHaveText(/Place 3 labels · slide\.png/);
 		await place.click();
 		await page.waitForURL(/\/course\/[^/]+\/image\/[^/]+$/);
+		// The heading is the picture's own title (typed here), never its file name; the picture zooms.
+		const heading = page.getByRole('heading', { level: 2 }).first();
+		await expect(heading).toHaveText('Untitled picture');
+		await page.getByLabel('Describe the picture (read aloud to blind users)').fill('Disk buffers');
+		await expect(heading).toHaveText('Disk buffers');
+		await expect(page.getByText('Tap a label below, then tap where it goes')).toBeVisible();
+		const zoom = page.getByRole('group', { name: 'Picture to edit' });
+		await page.getByRole('button', { name: 'Zoom in' }).click();
+		await expect(page.getByText('150%')).toBeVisible();
+		expect(await zoom.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+		await page.getByRole('button', { name: 'Zoom out' }).click();
+		await expect(page.getByText('100%')).toBeVisible();
 		await placeLabels(page, ['Disk', 'Buffer', 'Log']);
 		await page.locator('[data-figure-save]').click();
 		await expect(page.locator('[data-figure-saved]')).toHaveText('Saved: 3 cards.');
@@ -132,6 +144,7 @@ test.describe('diagrams and pictures', () => {
 		const imagePayload = image?.payload as { boxes: { label: string }[]; unplaced?: string[] };
 		expect(imagePayload.boxes.map((b) => b.label)).toEqual(['Disk', 'Buffer', 'Log']);
 		expect(imagePayload.unplaced).toBeUndefined();
+		expect((image?.payload as { title?: string }).title).toBe('Disk buffers');
 
 		// One session over the pictures: every figure kind, answered by taps only.
 		const courseId = page.url().match(/\/course\/([^/]+)\//)?.[1] ?? '';

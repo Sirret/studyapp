@@ -2,7 +2,8 @@
 	ZoomFrame (DESIGN §7; UX_FIX_PASS B10): a picture with zoom out / zoom in buttons (44 px, named,
 	with the zoom as text between them) and a two-finger pinch, for editing on a phone. Zooming
 	widens the content (not a transform), so boxes placed by percentage and pointer maths stay
-	right; the frame scrolls, keeping its centre in view. One finger still scrolls the frame.
+	right; the frame scrolls, keeping its centre in view. One finger still scrolls the frame, and
+	two fingers pan it too (for content that keeps one finger for itself, like the image editor).
 -->
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
@@ -19,7 +20,7 @@
 	let frame: HTMLDivElement | undefined = $state();
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- pointer bookkeeping, never rendered
 	const pointers = new Map<number, { x: number; y: number }>();
-	let pinch: { zoom: number; distance: number } | null = null;
+	let pinch: { zoom: number; distance: number; mid: { x: number; y: number } } | null = null;
 
 	/** Changes the zoom and keeps the point at the frame's centre where it was. */
 	async function rezoom(next: number): Promise<void> {
@@ -33,6 +34,11 @@
 		frame.scrollTop = cy * ratio - frame.clientHeight / 2;
 	}
 
+	function midpoint(): { x: number; y: number } {
+		const [a, b] = [...pointers.values()];
+		return a && b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : { x: 0, y: 0 };
+	}
+
 	function spread(): number {
 		const [a, b] = [...pointers.values()];
 		return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
@@ -41,13 +47,18 @@
 	function onpointerdown(event: PointerEvent): void {
 		if (event.pointerType !== 'touch') return;
 		pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-		if (pointers.size === 2) pinch = { zoom, distance: spread() };
+		if (pointers.size === 2) pinch = { zoom, distance: spread(), mid: midpoint() };
 	}
 
 	function onpointermove(event: PointerEvent): void {
 		if (!pointers.has(event.pointerId)) return;
 		pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-		if (pinch) void rezoom(pinchZoom(pinch.zoom, pinch.distance, spread()));
+		if (!pinch || !frame) return;
+		const mid = midpoint();
+		frame.scrollLeft -= mid.x - pinch.mid.x;
+		frame.scrollTop -= mid.y - pinch.mid.y;
+		pinch.mid = mid;
+		void rezoom(pinchZoom(pinch.zoom, pinch.distance, spread()));
 	}
 
 	function onpointerend(event: PointerEvent): void {

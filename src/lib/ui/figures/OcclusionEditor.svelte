@@ -2,8 +2,10 @@
 	Occlusion editor (BUILD_PLAN §7.1; CONCEPT §13): drag on the picture to draw a hide box, or tap
 	it to drop a default-size box; drag a box to move it, or its corner handle to resize it. Every
 	drag has a tap alternative: the step buttons of the selected box, and the tray of labels still
-	to place (tap a label, then tap the picture). Hide mode (one or all) and the screen-reader name
-	are set per image. Changes stay in `edit`; the screen saves them.
+	to place (tap a label, then tap the picture). The picture sits in a ZoomFrame: one finger draws,
+	two fingers zoom and pan (a second finger cancels the box the first one started). The picture's
+	description (its title, read aloud) comes first; hide mode is set per image. Changes stay in
+	`edit`; the screen saves them. @see docs/UX_FIX_PASS.md B10, A7
 -->
 <script lang="ts">
 	import {
@@ -16,6 +18,7 @@
 	} from '#lib/services/figure-edit.ts';
 	import type { OcclusionEdit } from '#lib/services/occlusion-service.ts';
 	import TapChip from '../components/TapChip.svelte';
+	import ZoomFrame from '../components/ZoomFrame.svelte';
 	import Input from '../primitives/Input.svelte';
 	import Segmented from '../primitives/Segmented.svelte';
 	import { percentRect, type ShownBox } from './figure-geometry.ts';
@@ -40,6 +43,8 @@
 	let placing = $state<string | null>(null);
 	let gesture = $state<Gesture | null>(null);
 	let base: OcclusionEdit | null = null;
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- pointer bookkeeping, never rendered
+	const fingers = new Set<number>();
 
 	const index = $derived(edit.boxes.findIndex((b) => b.id === selected));
 	const current = $derived<OcclusionBox | undefined>(edit.boxes[index]);
@@ -68,6 +73,9 @@
 
 	function down(event: PointerEvent): void {
 		if (!frame || event.button > 0) return;
+		if (event.isPrimary) fingers.clear(); // the first finger down: none can still be held
+		fingers.add(event.pointerId);
+		if (fingers.size > 1) return cancel();
 		const target = event.target as HTMLElement;
 		const point = at(event);
 		const boxId = target.closest<HTMLElement>('[data-box-id]')?.dataset.boxId;
@@ -84,14 +92,21 @@
 	}
 
 	function move(event: PointerEvent): void {
-		if (!gesture || !base) return;
+		if (!gesture || !base || fingers.size > 1) return;
 		gesture = { ...gesture, now: at(event) };
 		const d = delta(gesture);
 		if (gesture.kind === 'move') apply(moveBox(base, gesture.boxId, d.x, d.y));
 		if (gesture.kind === 'resize') apply(resizeBox(base, gesture.boxId, d.x, d.y));
 	}
 
-	function up(): void {
+	/** A second finger: the gesture is a pinch, so undo what the first finger was doing. */
+	function cancel(): void {
+		if (gesture && base) edit = base;
+		gesture = null;
+	}
+
+	function up(event: PointerEvent): void {
+		fingers.delete(event.pointerId);
 		const done = gesture;
 		gesture = null;
 		if (done?.kind !== 'draw') return;
@@ -107,46 +122,58 @@
 </script>
 
 <div class="editor" data-occlusion-editor>
-	<div
-		class="surface"
-		role="presentation"
-		onpointerdown={down}
-		onpointermove={move}
-		onpointerup={up}
-		onpointercancel={() => (gesture = null)}
-	>
-		<OcclusionFigure
-			{src}
-			title={edit.title || fileName}
-			boxes={shown}
-			bind:frame
-			onbox={(id) => (selected = id)}
+	<Input
+		label="Describe the picture (read aloud to blind users)"
+		bind:value={edit.title}
+		placeholder="e.g. The OSI layers"
+	/>
+	<ZoomFrame label="Picture to edit">
+		<div
+			class="surface"
+			role="presentation"
+			onpointerdown={down}
+			onpointermove={move}
+			onpointerup={up}
+			onpointercancel={(event) => {
+				fingers.delete(event.pointerId);
+				gesture = null;
+			}}
 		>
-			{#snippet overlay()}
-				{#if drawing}
-					<span
-						class="drawing"
-						style:left={drawing.left}
-						style:top={drawing.top}
-						style:width={drawing.width}
-						style:height={drawing.height}
-					></span>
-				{/if}
-				{#if handle}
-					<span
-						class="handle"
-						style:left={handle.left}
-						style:top={handle.top}
-						data-resize-handle
-						aria-hidden="true"
-					></span>
-				{/if}
-			{/snippet}
-		</OcclusionFigure>
-	</div>
+			<OcclusionFigure
+				{src}
+				title={edit.title || fileName}
+				boxes={shown}
+				bind:frame
+				onbox={(id) => (selected = id)}
+			>
+				{#snippet overlay()}
+					{#if drawing}
+						<span
+							class="drawing"
+							style:left={drawing.left}
+							style:top={drawing.top}
+							style:width={drawing.width}
+							style:height={drawing.height}
+						></span>
+					{/if}
+					{#if handle}
+						<span
+							class="handle"
+							style:left={handle.left}
+							style:top={handle.top}
+							data-resize-handle
+							aria-hidden="true"
+						></span>
+					{/if}
+				{/snippet}
+			</OcclusionFigure>
+		</div>
+	</ZoomFrame>
 	<p class="help" role="status">
 		{#if placing !== null}
 			Tap the picture where “{placing}” goes.
+		{:else if edit.unplaced.length > 0}
+			Tap a label below, then tap where it goes on the picture.
 		{:else}
 			Drag on the picture to draw a box, or tap to drop one.
 		{/if}
@@ -187,7 +214,6 @@
 		value={edit.hide}
 		onchange={(hide) => (edit = { ...edit, hide })}
 	/>
-	<Input label="Name for screen readers" bind:value={edit.title} placeholder={fileName} />
 </div>
 
 <style>

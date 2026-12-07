@@ -208,7 +208,7 @@ Students colour each course's book from this fixed set (no free picker). Colour 
 | **Stepper** | The import step indicator: "Step 2 of 5" plus the step names, the current one bold; earlier steps are links back (nothing is lost going back) |
 | **WalkthroughCard** | A small YukiSays card for the first-run walkthrough: one step at a time, "Step N of 4", Next and Skip. Never modal, never covers the screen |
 | **StickyFooter** | Holds a question's feedback and its button; sticks to the bottom of the viewport when the question is taller than the screen, so the button and feedback stay visible |
-| **ZoomFrame** | A picture with zoom in / zoom out buttons (and pinch) for editing on a phone |
+| **ZoomFrame** | A picture with zoom in / zoom out buttons (and pinch) for editing on a phone; two fingers also pan it (the image editor keeps one finger for drawing boxes) |
 | **DiagramRows** | The diagram editor's rows: stack = layer rows (name + description) with add, remove and reorder; flow = box rows (name + description) plus arrow rows (from, to, optional label). A "Text view" toggle opens DiagramTextEditor |
 | **Flashcard** | Tab radius, a slight stacked-deck offset behind it (two cards peeking), Literata 22-26 for the front term. Flips in 3D (§8). "Hint" is a link button that reveals the first 3 words |
 | **PawTrail (progress)** | A row of small paws: done = solid ink, current = oxblood (gently pulsing opacity), upcoming = dashed `--decor` outline. Plus Courier meta "§2 of 3 · 3 min". It replaces bars everywhere |

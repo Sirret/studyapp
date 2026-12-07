@@ -100,7 +100,7 @@
 	{:else}
 		<Stack gap="md">
 			<Hero
-				title={edit.title || doc.image.fileName || 'Image'}
+				title={edit.title.trim() || 'Untitled picture'}
 				subline="Cover each label with a box and name it. Each named box is one card."
 			/>
 			<OcclusionEditor
