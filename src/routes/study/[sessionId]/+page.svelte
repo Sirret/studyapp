@@ -19,22 +19,19 @@
 	import HintLink from '#lib/ui/components/HintLink.svelte';
 	import PhaseInterstitial from '#lib/ui/components/PhaseInterstitial.svelte';
 	import RoundSummary from '#lib/ui/components/RoundSummary.svelte';
-	import SessionSummary from '#lib/ui/components/SessionSummary.svelte';
 	import StickyNote from '#lib/ui/components/StickyNote.svelte';
-	import Toast from '#lib/ui/components/Toast.svelte';
-	import CountUp from '#lib/ui/delight/CountUp.svelte';
-	import { effectOn } from '#lib/ui/delight/delight.ts';
 	import PawLoader from '#lib/ui/delight/PawLoader.svelte';
-	import PawWalk from '#lib/ui/delight/PawWalk.svelte';
 	import SnowBurst from '#lib/ui/delight/SnowBurst.svelte';
 	import SnowFlurry from '#lib/ui/delight/SnowFlurry.svelte';
 	import Screen from '#lib/ui/layout/Screen.svelte';
 	import Button from '#lib/ui/primitives/Button.svelte';
 	import QuestionFooter from './QuestionFooter.svelte';
+	import SessionEnd from './SessionEnd.svelte';
 	import SessionTop from './SessionTop.svelte';
+	import SkipToast from './SkipToast.svelte';
 	import { SessionDelight } from './session-delight.svelte.ts';
-	import { claimable, claimLine, isTypingTarget } from './feedback-text.ts';
-	import { learnHref, nextLineFor } from './session-text.ts';
+	import { claimable, claimLine } from './feedback-text.ts';
+	import { exposeForTests, learnHref, nextLineFor } from './session-text.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -106,12 +103,7 @@
 		accepted = null;
 		claimed = null;
 		presented += 1;
-		if (__DEV_ROUTES__) {
-			// e2e hook: the spec on screen and a counter that moves with every new view.
-			const hook = window as unknown as Record<string, unknown>;
-			hook.__snowpackExercise = next.item?.exercise ?? null;
-			hook.__snowpackStep = presented;
-		}
+		if (__DEV_ROUTES__) exposeForTests(next.item?.exercise ?? null, presented);
 	}
 
 	async function submit(): Promise<void> {
@@ -168,14 +160,6 @@
 		if (view) void act(() => (service as Service).undoSkip(view!.sessionId));
 	}
 
-	/** S skips on a laptop, unless a field has focus (typing an "s" never skips). */
-	function onkey(event: KeyboardEvent): void {
-		if (event.key !== 's' && event.key !== 'S') return;
-		if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
-		event.preventDefault();
-		void skip();
-	}
-
 	/**
 	 * Inside a Learn unit there is no ceremony (SESSION_NOTES B): a round that ends carries straight
 	 * on, and the end of the step goes straight back to the unit. A Learn topic step (`unit=learn`)
@@ -210,7 +194,6 @@
 </script>
 
 <svelte:head><title>Study</title></svelte:head>
-<svelte:window onkeydown={onkey} />
 
 {#if failed}
 	<Screen>
@@ -239,37 +222,24 @@
 				/>
 			{/if}
 		{/snippet}
-		{#if skippedToast > 0 && !view.ended}
-			{#key skippedToast}
-				<Toast
-					message="Skipped. It comes back next session."
-					action="Undo"
-					onaction={undoSkip}
-					ondismiss={() => (skippedToast = 0)}
-				/>
-			{/key}
-		{/if}
+		<SkipToast
+			count={view.ended ? 0 : skippedToast}
+			onskip={() => void skip()}
+			onundo={undoSkip}
+			ondismiss={() => (skippedToast = 0)}
+		/>
 		{#if data.inUnit && (view.ended || (view.round && !data.roundPause))}
 			<EmptyState message="Back to the part…" companion={false}>
 				{#snippet action()}<PawLoader />{/snippet}
 			</EmptyState>
 		{:else if view.ended && view.summary}
-			<SessionSummary
-				practised={view.summary.practised}
-				ready={view.summary.ready}
-				skipped={view.summary.skipped}
+			<SessionEnd
+				summary={view.summary}
 				next={nextLine}
 				{companion}
-			>
-				{#snippet figure(value)}<CountUp
-						{value}
-						play={effectOn('countUp', prefs.companion)}
-					/>{/snippet}
-				{#snippet actions()}<Button full onclick={leave} data-session-continue
-						>{data.back ? 'Continue' : 'Back to Today'}</Button
-					>{/snippet}
-				{#snippet footer()}{#if effectOn('pawWalk', prefs.companion)}<PawWalk />{/if}{/snippet}
-			</SessionSummary>
+				label={data.back ? 'Continue' : 'Back to Today'}
+				onleave={leave}
+			/>
 		{:else if view.round}
 			<RoundSummary
 				summary={view.round}
