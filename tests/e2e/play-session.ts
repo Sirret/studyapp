@@ -1,9 +1,11 @@
 import { expect, type Page } from '@playwright/test';
+import { expectOneYukiAtMost } from './fit.ts';
 
 /**
  * Plays a study session through the real controls, as a student who knows everything: reads the
  * current spec from the dev hook (`window.__snowpackExercise`) and answers it. Shared by the e2e
- * specs that run sessions.
+ * specs that run sessions. On every question and round summary it also checks there is at most one
+ * Yuki on screen (DESIGN §9; UX pass 2d-2b).
  */
 
 type Spec = {
@@ -120,6 +122,7 @@ export async function playOpenSession(page: Page): Promise<Set<string>> {
 		if (await backInUnit.first().isVisible()) return seen;
 		const before = await stepOf(page);
 		if (await round.isVisible()) {
+			await expectOneYukiAtMost(page);
 			await round.getByRole('button', { name: 'Continue' }).click();
 			await nextView(page, before);
 			continue;
@@ -133,6 +136,7 @@ export async function playOpenSession(page: Page): Promise<Set<string>> {
 			() => (window as unknown as { __snowpackExercise: unknown }).__snowpackExercise
 		)) as Spec;
 		seen.add(spec.kind);
+		await expectOneYukiAtMost(page);
 		await answer(page, spec);
 		await expect(check).toBeEnabled();
 		await check.click();

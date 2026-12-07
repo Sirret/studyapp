@@ -61,6 +61,9 @@ test.describe('practice', () => {
 		// Quick quiz: straight back to Practice's own summary, no session summary in between.
 		await page.locator('[data-practice-quiz]').click();
 		await page.waitForURL(/\/study\//);
+		// Not a Learn screen: the course's own header, not the Learn one (UX pass 2d-2b).
+		await expect(page.getByRole('heading', { name: 'Security and Networks' })).toBeVisible();
+		await expect(page.locator('[data-learn-back]')).toHaveCount(0);
 		await playOpenSession(page);
 		await page.waitForURL(/\/practice\?quiz=/);
 		await expect(page.locator('[data-session-summary]')).toHaveCount(0);

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectOneYukiAtMost } from './fit.ts';
 import { openLearnCourse } from './learn-course.ts';
 import { playOpenSession } from './play-session.ts';
 
@@ -59,6 +60,37 @@ test.describe('learn', () => {
 
 		await page.getByRole('link', { name: 'Back to the course' }).click();
 		await expect(page.locator('[data-topics-read]')).toHaveText('2 of 5 read');
+	});
+
+	test('a Learn question screen keeps the Learn header and goes back to its Learn screen', async ({
+		page
+	}) => {
+		// UX pass 2d-2b (UX_FIX_PASS B7, A5): "Learn · <topic>", a back arrow, one small Yuki.
+		test.setTimeout(90_000);
+		await openLearnCourse(page);
+		await page.getByRole('link', { name: /Learn/ }).click();
+		await page.waitForURL(/via=continue/);
+		const meet = page.locator('[data-meet-start]');
+		const start = page.locator('[data-learn-start]');
+		const next = page.locator('[data-learn-next]');
+		for (let guard = 0; guard < 6 && !/\/study\//.test(page.url()); guard += 1) {
+			await expect(meet.or(start).or(next).first()).toBeVisible();
+			const before = page.url();
+			if (await meet.isVisible()) await meet.click();
+			else if (await start.isVisible()) await start.click();
+			else await next.click();
+			await expect.poll(() => page.url()).not.toBe(before);
+		}
+		await page.waitForURL(/\/study\/.*[?&]topic=.+&step=\d+/);
+		const step = new URL(page.url()).searchParams.get('step');
+		await expect(page.getByRole('heading', { name: 'Learn · Security' })).toBeVisible();
+		await expect(page.locator('[data-check]')).toBeVisible();
+		await expectOneYukiAtMost(page);
+
+		await page.locator('[data-learn-back]').click();
+		await page.waitForURL(new RegExp(`/learn\\?topic=[^&]+&step=${step}$`));
+		await expect(page.getByRole('heading', { name: 'Learn · Security' })).toBeVisible();
+		await expect(page.locator('[data-learn-screen]')).toBeVisible();
 	});
 
 	test('"Change topic" opens a Sheet of the topics; a pick opens that topic', async ({ page }) => {

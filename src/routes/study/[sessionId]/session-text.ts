@@ -1,3 +1,4 @@
+import { resolve } from '$app/paths';
 import type { Mode } from '#lib/db/schemas/common.ts';
 
 /**
@@ -9,4 +10,14 @@ export function nextLineFor(mode: Mode | undefined): string {
 	if (mode === 'acquisition') return "Tomorrow's retest is where it counts.";
 	if (mode === 'onenight') return 'Sleep is part of the plan: the morning check is the real test.';
 	return "Come back tomorrow for the retest — that's when it sticks.";
+}
+
+/**
+ * The Learn screen a Learn step's questions came from, for the back arrow in the Learn header.
+ *
+ * @see UX_FIX_PASS B7 ("the question screen keeps the Learn header")
+ */
+export function learnHref(courseId: string, at: { topic: string; step: number }): string {
+	const page = resolve('/course/[courseId]/learn', { courseId });
+	return `${page}?topic=${encodeURIComponent(at.topic)}&step=${at.step}`;
 }

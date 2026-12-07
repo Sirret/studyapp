@@ -3,9 +3,9 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { STREAK_FOR_FLURRY } from '#lib/config/defaults.ts';
-	import type { SessionId } from '#lib/db/schemas/common.ts';
+	import type { CourseId, SessionId, TopicId } from '#lib/db/schemas/common.ts';
 	import Exercise from '#lib/exercises/Exercise.svelte';
-	import { checkMeta, hintLabel } from '#lib/exercises/exercise-ui.ts';
+	import { hintLabel } from '#lib/exercises/exercise-ui.ts';
 	import { logger } from '#lib/services/app.ts';
 	import { prefs } from '#lib/services/preferences.svelte.ts';
 	import type {
@@ -32,9 +32,9 @@
 	import { answerSound, playSound } from '#lib/ui/delight/sound.ts';
 	import Screen from '#lib/ui/layout/Screen.svelte';
 	import Button from '#lib/ui/primitives/Button.svelte';
-	import AnswerFeedback from './AnswerFeedback.svelte';
+	import QuestionFooter from './QuestionFooter.svelte';
 	import SessionTop from './SessionTop.svelte';
-	import { nextLineFor } from './session-text.ts';
+	import { learnHref, nextLineFor } from './session-text.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -65,9 +65,10 @@
 
 	const companion = $derived(prefs.companion !== 'off');
 	const shown = $derived(view?.item ?? null);
-	/** The pinned action shows only while an exercise waits for its answer, so it never covers feedback. */
-	const checkable = $derived(
-		view !== null && shown !== null && !answer && !view.round && !interstitial && !view.ended
+	/** A Learn screen's questions keep the Learn header (UX_FIX_PASS B7). */
+	let learnTitle = $state('Learn');
+	const learn = $derived(
+		view && data.learn ? { title: learnTitle, href: learnHref(view.course.id, data.learn) } : null
 	);
 
 	async function load(): Promise<void> {
@@ -77,6 +78,12 @@
 			const opened = await service.open(data.sessionId as SessionId);
 			if (opened) show(opened);
 			else failed = true;
+			const topic = data.learn?.topic as TopicId | undefined;
+			const name =
+				opened &&
+				topic &&
+				(await wiring.learnService.topicName(opened.course.id as CourseId, topic));
+			if (name) learnTitle = `Learn · ${name}`;
 		} catch (error) {
 			logger.error('study', 'open failed', { error: String(error) });
 			failed = true;
@@ -189,20 +196,6 @@
 	}
 </script>
 
-{#snippet checkBar()}
-	<Button
-		full
-		size="session"
-		disabled={!response}
-		loading={busy}
-		meta={checkMeta(response)}
-		onclick={submit}
-		data-check
-	>
-		{shown?.exercise.shape === 'selfRate' || shown?.exercise.shape === 'study' ? 'Done' : 'Check'}
-	</Button>
-{/snippet}
-
 <svelte:head><title>Study</title></svelte:head>
 
 {#if failed}
@@ -220,9 +213,12 @@
 		</EmptyState>
 	</Screen>
 {:else}
-	<Screen bottom={checkable ? checkBar : undefined}>
+	<Screen>
 		{#snippet top()}
-			{#if view && !view.ended}<SessionTop {view} {yuki} {companion} />{/if}
+			{#if view && !view.ended}
+				<!-- One Yuki per screen: a round summary or interstitial shows its own (DESIGN §9). -->
+				<SessionTop {view} {yuki} {learn} companion={companion && !view.round && !interstitial} />
+			{/if}
 		{/snippet}
 		{#if data.inUnit && (view.ended || (view.round && !data.roundPause))}
 			<EmptyState message="Back to the part…" companion={false}>
@@ -280,18 +276,18 @@
 						<SnowBurst key={burst} />
 						<SnowFlurry key={flurry} />
 					{/snippet}
-					{#snippet feedback()}
-						{#if answer}
-							<AnswerFeedback
-								verdict={answer.verdict}
-								{accepted}
-								canClaim={shown.exercise.shape === 'type'}
-								oncontinue={() => answer && show(answer.view)}
-								onclaim={iWasRight}
-							/>
-						{/if}
-					{/snippet}
 				</ExerciseCard>
+				<QuestionFooter
+					{answer}
+					{response}
+					{busy}
+					{accepted}
+					selfRated={shown.exercise.shape === 'selfRate' || shown.exercise.shape === 'study'}
+					canClaim={shown.exercise.shape === 'type'}
+					oncheck={submit}
+					oncontinue={() => answer && show(answer.view)}
+					onclaim={iWasRight}
+				/>
 			{/key}
 		{/if}
 	</Screen>

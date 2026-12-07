@@ -87,6 +87,15 @@ export class LearnService {
 			});
 	}
 
+	/**
+	 * A topic's name for the question screen's Learn header; null when it is missing, deleted or
+	 * another course's. @see UX_FIX_PASS B7 ("the question screen keeps the Learn header")
+	 */
+	async topicName(courseId: CourseId, topicId: TopicId): Promise<string | null> {
+		const topic = await this.deps.repos.topics.get(topicId);
+		return topic && topic.courseId === courseId ? topic.name : null;
+	}
+
 	/** A topic's flow as screens; null when the topic is not in the course or not in scope. */
 	async flow(courseId: CourseId, topicId: TopicId): Promise<LearnFlowView | null> {
 		const loaded = await this.loadTopic(courseId, topicId);

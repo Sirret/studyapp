@@ -214,10 +214,12 @@ test.describe('layout', { tag: '@both' }, () => {
 		await page.goto('/dev/session');
 		await page.locator('button[data-start-sample]').click();
 		await page.waitForURL(/\/study\//);
-		await expectWithinWidth(
-			page,
-			page.locator('[data-check], [data-next], [data-session-continue]').first()
-		);
+		const action = page.locator('[data-check], [data-next], [data-session-continue]').first();
+		await expectWithinWidth(page, action);
+		// In the window without scrolling: under a short question, or stuck at the bottom (DESIGN §10).
+		const box = await action.boundingBox();
+		expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0);
+		await expectOneYukiAtMost(page);
 		await expectNoSidewaysScroll(page);
 	});
 

@@ -101,8 +101,10 @@
 			}
 			const back = stepUrl(topicId, index + 1);
 			const study = resolve('/study/[sessionId]', { sessionId: view.sessionId });
+			// The Learn screen it started from, for the question screen's Learn header (B7).
+			const here = `topic=${topicId}&step=${index}`;
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve()d path plus a query
-			await goto(`${study}?unit=learn&back=${encodeURIComponent(back)}`);
+			await goto(`${study}?unit=learn&${here}&back=${encodeURIComponent(back)}`);
 		} finally {
 			busy = false;
 		}
