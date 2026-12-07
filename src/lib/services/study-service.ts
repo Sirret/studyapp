@@ -186,7 +186,7 @@ export class StudyService {
 	 */
 	async iWasRight(
 		id: SessionId,
-		input: { typed?: string; reviewEventId?: EventId }
+		input: { typed?: string | undefined; reviewEventId?: EventId | undefined }
 	): Promise<{ counted: boolean; view: StudyView }> {
 		const counted = await claimCounts(this.deps, this.answered.get(id), input, (typed) =>
 			this.acceptTyped(id, typed)

@@ -1,7 +1,7 @@
 <!--
 	A question's footer (DESIGN §7 StickyFooter, §10 "A question fits"): the Check (or Done) button
-	while the exercise waits for its answer, then the feedback with Continue / Try again. On a
-	question taller than the screen it sticks to the bottom, so the button and feedback stay in view.
+	and a quiet Skip while the exercise waits for its answer, then the feedback (AnswerFeedback). On
+	a question taller than the screen it sticks to the bottom, so the buttons and feedback stay in view.
 -->
 <script lang="ts">
 	import { checkMeta } from '#lib/exercises/exercise-ui.ts';
@@ -19,7 +19,9 @@
 		accepted,
 		oncheck,
 		oncontinue,
-		onclaim
+		onretry,
+		onclaim,
+		onskip
 	}: {
 		answer: StudyAnswer | null;
 		response: ExerciseResponse | null;
@@ -31,13 +33,23 @@
 		accepted: string | null;
 		oncheck: () => void;
 		oncontinue: () => void;
+		onretry: () => void;
 		onclaim: () => void;
+		onskip: () => void;
 	} = $props();
 </script>
 
 <StickyFooter>
 	{#if answer}
-		<AnswerFeedback verdict={answer.verdict} {accepted} {canClaim} {oncontinue} {onclaim} />
+		<AnswerFeedback
+			verdict={answer.verdict}
+			{accepted}
+			{canClaim}
+			{oncontinue}
+			{onretry}
+			{onclaim}
+			{onskip}
+		/>
 	{:else}
 		<Button
 			full
@@ -50,5 +62,6 @@
 		>
 			{selfRated ? 'Done' : 'Check'}
 		</Button>
+		<Button full variant="ghost" disabled={busy} onclick={onskip} data-skip>Skip</Button>
 	{/if}
 </StickyFooter>

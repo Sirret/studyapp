@@ -72,7 +72,7 @@ export async function markRight(
 export async function claimCounts(
 	deps: Pick<StudyServiceDeps, 'events' | 'replay'>,
 	spec: ExerciseSpec | undefined,
-	input: { typed?: string; reviewEventId?: EventId },
+	input: { typed?: string | undefined; reviewEventId?: EventId | undefined },
 	accept: (typed: { typed: string; reviewEventId?: EventId }) => Promise<{ passesGuard: boolean }>
 ): Promise<boolean> {
 	if (spec?.shape === 'type') {

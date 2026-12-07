@@ -33,9 +33,18 @@ export function stemWord(word: string): string {
 	return suffix ? word.slice(0, -suffix.length) : word;
 }
 
+/** Two stems match when equal, or when one is the other with its last letter doubled (controll/control). */
+function sameStem(a: string, b: string): boolean {
+	if (a === b) return true;
+	const [long, short] = a.length > b.length ? [a, b] : [b, a];
+	return (
+		long.length === short.length + 1 && long.startsWith(short) && long.endsWith(short.slice(-1))
+	);
+}
+
 /** One typed word stands for one key-word word: equal, the same stem, or within its tolerance. */
 function sameWord(typed: string, key: string): boolean {
-	if (typed === key || stemWord(typed) === stemWord(key)) return true;
+	if (typed === key || sameStem(stemWord(typed), stemWord(key))) return true;
 	return osaDistance(typed, key) <= allowedEdits(textLength(key));
 }
 

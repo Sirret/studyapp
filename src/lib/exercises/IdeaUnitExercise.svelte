@@ -2,8 +2,10 @@
 	Idea unit (BUILD_PLAN §5.1 row ideaUnit; Decisions log "Phase 8.6 Q1"): type the definition in
 	your own words, then "Next" shows the definition and its key words. The key words the typed text
 	already holds come pre-ticked; tick any others your answer really covered, then Check. Correct
-	needs every key word ticked; ticking one yourself counts as recognition (graded by the engine).
-	After the verdict, ticked words show ✓ and unticked ones are revealed as missed.
+	needs every key word ticked; ticking one yourself still counts as full recall, two or more as
+	recognition (graded by the engine; Decisions log "Definition boxes"). Lines under the chips say
+	which words were found in your answer (✓) and which you ticked; after the verdict, which were
+	missed.
 -->
 <script lang="ts">
 	import { preTickedKeyWords } from '#lib/services/exercise-helpers.ts';
@@ -49,6 +51,15 @@
 		ticking = true;
 	}
 
+	const wordsAt = (indexes: readonly number[]) =>
+		[...indexes]
+			.sort((a, b) => a - b)
+			.map((i) => spec.keyWords[i])
+			.join(', ');
+	const found = $derived(wordsAt(preTicked));
+	const self = $derived(wordsAt(ticked.filter((i) => !preTicked.includes(i))));
+	const missed = $derived(wordsAt(verdict?.marks ?? []));
+
 	function toggle(i: number): void {
 		ticked = ticked.includes(i) ? ticked.filter((t) => t !== i) : [...ticked, i];
 	}
@@ -93,9 +104,9 @@
 					</span>
 				{/each}
 			</div>
-			{#if preTicked.length > 0 && verdict === null}
-				<p class="note">Already ticked: the words your answer matched.</p>
-			{/if}
+			{#if found}<p class="note" data-key-found>✓ Found in your answer: {found}</p>{/if}
+			{#if self}<p class="note" data-key-self>Ticked by you: {self}</p>{/if}
+			{#if verdict && missed}<p class="note" data-key-missed>Missed: {missed}</p>{/if}
 		</div>
 	</Stack>
 {/if}

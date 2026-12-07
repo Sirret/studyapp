@@ -2,7 +2,6 @@
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { STREAK_FOR_FLURRY } from '#lib/config/defaults.ts';
 	import type { CourseId, SessionId, TopicId } from '#lib/db/schemas/common.ts';
 	import Exercise from '#lib/exercises/Exercise.svelte';
 	import { hintLabel } from '#lib/exercises/exercise-ui.ts';
@@ -22,18 +21,19 @@
 	import RoundSummary from '#lib/ui/components/RoundSummary.svelte';
 	import SessionSummary from '#lib/ui/components/SessionSummary.svelte';
 	import StickyNote from '#lib/ui/components/StickyNote.svelte';
-	import type { YukiState } from '#lib/ui/components/yuki/yuki.ts';
+	import Toast from '#lib/ui/components/Toast.svelte';
 	import CountUp from '#lib/ui/delight/CountUp.svelte';
-	import { effectOn, hapticTick } from '#lib/ui/delight/delight.ts';
+	import { effectOn } from '#lib/ui/delight/delight.ts';
 	import PawLoader from '#lib/ui/delight/PawLoader.svelte';
 	import PawWalk from '#lib/ui/delight/PawWalk.svelte';
 	import SnowBurst from '#lib/ui/delight/SnowBurst.svelte';
 	import SnowFlurry from '#lib/ui/delight/SnowFlurry.svelte';
-	import { answerSound, playSound } from '#lib/ui/delight/sound.ts';
 	import Screen from '#lib/ui/layout/Screen.svelte';
 	import Button from '#lib/ui/primitives/Button.svelte';
 	import QuestionFooter from './QuestionFooter.svelte';
 	import SessionTop from './SessionTop.svelte';
+	import { SessionDelight } from './session-delight.svelte.ts';
+	import { claimable, claimLine, isTypingTarget } from './feedback-text.ts';
 	import { learnHref, nextLineFor } from './session-text.ts';
 	import type { PageProps } from './$types';
 
@@ -57,11 +57,12 @@
 	let busy = $state(false);
 	let accepted: string | null = $state(null);
 	let interstitial: SessionPhase | null = $state(null);
-	let yuki: { state: YukiState; key: number } = $state({ state: 'idle', key: 0 });
-	let burst = $state(0);
-	let flurry = $state(0);
-	let streak = 0;
+	const delight = new SessionDelight();
 	let presented = $state(0);
+	/** After "I was right" counted: the session to continue with. */
+	let claimed: StudyView | null = $state(null);
+	/** The "Skipped" toast; the key restarts its timer on each skip. */
+	let skippedToast = $state(0);
 
 	const companion = $derived(prefs.companion !== 'off');
 	const shown = $derived(view?.item ?? null);
@@ -103,28 +104,13 @@
 		response = null;
 		hint = null;
 		accepted = null;
+		claimed = null;
 		presented += 1;
 		if (__DEV_ROUTES__) {
 			// e2e hook: the spec on screen and a counter that moves with every new view.
 			const hook = window as unknown as Record<string, unknown>;
 			hook.__snowpackExercise = next.item?.exercise ?? null;
 			hook.__snowpackStep = presented;
-		}
-	}
-
-	function react(correct: boolean, becameReady: boolean): void {
-		const level = prefs.companion;
-		playSound(answerSound(correct, becameReady), 'session', prefs.sounds);
-		if (correct) {
-			streak += 1;
-			const onStreak = streak % STREAK_FOR_FLURRY === 0;
-			yuki = { state: 'happy', key: yuki.key + 1 };
-			if (effectOn('snowBurst', level)) burst += 1;
-			if (onStreak && effectOn('snowFlurry', level)) flurry += 1;
-			hapticTick(prefs.haptics && effectOn('haptic', level));
-		} else {
-			streak = 0;
-			yuki = { state: 'thinking', key: yuki.key + 1 };
 		}
 	}
 
@@ -137,7 +123,7 @@
 			const graded = item.exercise.shape !== 'selfRate' && item.exercise.shape !== 'study';
 			if (!graded) show(result.view);
 			else {
-				if (item.firstAttempt) react(result.verdict.correct, result.becameReady);
+				if (item.firstAttempt) delight.react(result.verdict.correct, result.becameReady);
 				answer = result;
 			}
 		} finally {
@@ -150,17 +136,44 @@
 		if (service && view && !answer) hint = service.hint(view.sessionId);
 	}
 
+	/** "I was right" on the typed answer just checked wrong (every typed format). */
 	async function iWasRight(): Promise<void> {
-		// The typed exercise just answered: `response` still holds what was typed.
-		if (!service || !view || !answer || response?.shape !== 'type') return;
-		const typed = response.typed;
-		const result = await service.acceptTyped(view.sessionId, {
+		if (!service || !view || !answer || !shown) return;
+		const typed = response?.shape === 'type' ? response.typed : '';
+		const { counted, view: after } = await service.iWasRight(view.sessionId, {
 			typed,
-			...(answer.reviewEventId ? { reviewEventId: answer.reviewEventId } : {})
+			reviewEventId: answer.reviewEventId
 		});
-		accepted = result.passesGuard
-			? `Added "${typed}" as accepted. It counts as right.`
-			: `Added "${typed}", but it's another card's answer, so this one stays wrong.`;
+		accepted = claimLine(shown.exercise.shape, typed, counted);
+		if (counted) claimed = after;
+	}
+
+	/** Continue: on after a right answer or a claim; after a wrong one the card moves on. */
+	function next(): void {
+		if (!answer || !view) return;
+		if (claimed) show(claimed);
+		else if (answer.verdict.correct) show(answer.view);
+		else void act(() => (service as Service).moveOn(view!.sessionId));
+	}
+
+	/** Skip the card on screen; the toast offers Undo. */
+	async function skip(): Promise<void> {
+		if (!service || !view?.item || busy || answer?.verdict.correct || claimed) return;
+		await act(() => (service as Service).skip(view!.sessionId));
+		skippedToast += 1;
+	}
+
+	function undoSkip(): void {
+		skippedToast = 0;
+		if (view) void act(() => (service as Service).undoSkip(view!.sessionId));
+	}
+
+	/** S skips on a laptop, unless a field has focus (typing an "s" never skips). */
+	function onkey(event: KeyboardEvent): void {
+		if (event.key !== 's' && event.key !== 'S') return;
+		if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
+		event.preventDefault();
+		void skip();
 	}
 
 	/**
@@ -197,6 +210,7 @@
 </script>
 
 <svelte:head><title>Study</title></svelte:head>
+<svelte:window onkeydown={onkey} />
 
 {#if failed}
 	<Screen>
@@ -217,9 +231,24 @@
 		{#snippet top()}
 			{#if view && !view.ended}
 				<!-- One Yuki per screen: a round summary or interstitial shows its own (DESIGN §9). -->
-				<SessionTop {view} {yuki} {learn} companion={companion && !view.round && !interstitial} />
+				<SessionTop
+					{view}
+					yuki={delight.yuki}
+					{learn}
+					companion={companion && !view.round && !interstitial}
+				/>
 			{/if}
 		{/snippet}
+		{#if skippedToast > 0 && !view.ended}
+			{#key skippedToast}
+				<Toast
+					message="Skipped. It comes back next session."
+					action="Undo"
+					onaction={undoSkip}
+					ondismiss={() => (skippedToast = 0)}
+				/>
+			{/key}
+		{/if}
 		{#if data.inUnit && (view.ended || (view.round && !data.roundPause))}
 			<EmptyState message="Back to the part…" companion={false}>
 				{#snippet action()}<PawLoader />{/snippet}
@@ -228,6 +257,7 @@
 			<SessionSummary
 				practised={view.summary.practised}
 				ready={view.summary.ready}
+				skipped={view.summary.skipped}
 				next={nextLine}
 				{companion}
 			>
@@ -264,6 +294,7 @@
 						<Exercise
 							spec={shown.exercise}
 							verdict={answer?.verdict ?? null}
+							challenge={view?.mode === 'practice'}
 							{hint}
 							media={(id) => (service as Service).media(id)}
 							bind:response
@@ -273,8 +304,8 @@
 						{#if hintText && !answer}
 							<HintLink label={hintText} {hint} onrequest={askHint} />
 						{/if}
-						<SnowBurst key={burst} />
-						<SnowFlurry key={flurry} />
+						<SnowBurst key={delight.burst} />
+						<SnowFlurry key={delight.flurry} />
 					{/snippet}
 				</ExerciseCard>
 				<QuestionFooter
@@ -283,10 +314,12 @@
 					{busy}
 					{accepted}
 					selfRated={shown.exercise.shape === 'selfRate' || shown.exercise.shape === 'study'}
-					canClaim={shown.exercise.shape === 'type'}
+					canClaim={claimable(shown.exercise)}
 					oncheck={submit}
-					oncontinue={() => answer && show(answer.view)}
+					oncontinue={next}
+					onretry={() => answer && show(answer.view)}
 					onclaim={iWasRight}
+					onskip={skip}
 				/>
 			{/key}
 		{/if}
