@@ -84,9 +84,21 @@ export function sortEvents<T extends Keyed>(events: readonly T[]): T[] {
 	return out;
 }
 
-/** The card an event belongs to, if any. */
+/**
+ * The card an event belongs to for replay, if any. A `skip` is not an answer, so replay never sees
+ * it (Decisions log "Skip: leaves the session, no grade, no FSRS change").
+ */
 function cardOfEvent(event: StudyEvent): CardId | undefined {
-	return event.type === 'acceptAdded' ? undefined : event.cardId;
+	switch (event.type) {
+		case 'acceptAdded':
+		case 'markedRight':
+		case 'skip':
+			return undefined;
+		case 'review':
+		case 'pretest':
+		case 'selfRated':
+			return event.cardId;
+	}
 }
 
 /**

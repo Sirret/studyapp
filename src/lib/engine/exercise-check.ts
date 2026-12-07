@@ -10,6 +10,7 @@ import type {
 } from './exercise-types.ts';
 import { checkIdeaUnit, checkList } from './exercise-check-units.ts';
 import { gradeTyped } from './grading.ts';
+import type { ListEntryMark } from './list-grading.ts';
 import { gradeSequence, type Point, type RenderedSize } from './grading-shapes.ts';
 import { checkConnect, checkPlace } from './exercise-check-figure.ts';
 import type { Traced } from './trace.ts';
@@ -61,6 +62,14 @@ export interface ExerciseVerdict {
 	 * words the student ticked themselves is `recognition` (Decisions log "Phase 8.6 Q1").
 	 */
 	weight?: Weight;
+	/**
+	 * A list answer's per-box marks and what it named (Decisions log "Long lists: name N of M"):
+	 * `entries` for typed boxes (empty for picks), `named` = item (typed) or option (picked) indexes
+	 * counted, `required` = N, `total` = M.
+	 */
+	list?: { entries: ListEntryMark[]; named: number[]; required: number; total: number };
+	/** A correct answer that ends the card for this session (idea unit, 2+ self-ticks). */
+	final?: true;
 }
 
 type ResponseOf<S extends ExerciseSpec['shape']> = Extract<ExerciseResponse, { shape: S }>;

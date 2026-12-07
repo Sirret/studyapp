@@ -35,6 +35,34 @@ export function listPath(itemCount: number): ExerciseKind[] {
 	return ['listPick', 'listNot', 'listN', 'listAll'];
 }
 
+/**
+ * How one typed box was read: `right` (exact match of an item), `typo` (a fuzzy match, counted;
+ * `item` is the spelling to show), `duplicate` (names an item an earlier box already named;
+ * counted once) or `wrong` (no item). @see Decisions log "Long lists: name N of M"
+ */
+export interface ListEntryMark {
+	/** The box's index in the typed entries (empty boxes keep their index but get no mark). */
+	index: number;
+	mark: 'right' | 'typo' | 'duplicate' | 'wrong';
+	/** The item it names; null for `wrong`. */
+	item: number | null;
+}
+
+/**
+ * Marks each non-empty typed box in box order (empty boxes are left out), matching items the way
+ * `gradeListTyped` does (exact, else the closest item within its tolerance, collision-guarded).
+ *
+ * @see Decisions log "Long lists: name N of M"
+ */
+export function markListEntries(
+	items: readonly string[],
+	typed: readonly string[]
+): ListEntryMark[] {
+	void items;
+	void typed;
+	throw new Error('not implemented');
+}
+
 const ascending = (values: Iterable<number>) => [...values].sort((a, b) => a - b);
 
 /**

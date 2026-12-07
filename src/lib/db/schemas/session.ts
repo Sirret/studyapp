@@ -15,7 +15,9 @@ export const SessionCardSchema = z.object({
 	attempt: z.number().int().min(0),
 	done: z.boolean(),
 	/** Its next answer is its first attempt ever, with no pretest (known-on-first-try can apply). */
-	firstEver: z.boolean()
+	firstEver: z.boolean(),
+	/** Skipped: it left the session unanswered and cleanup won't bring it back. Absent = false. */
+	skipped: z.boolean().optional()
 });
 export type SessionCard = z.infer<typeof SessionCardSchema>;
 

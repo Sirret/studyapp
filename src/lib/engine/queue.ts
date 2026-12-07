@@ -33,6 +33,11 @@ export interface QueueAnswer {
 	 * @see BUILD_PLAN §6.3; Decisions log "Phase 8.6 Q10", "Phase 8.6 SPEC-GAP (hinted)"
 	 */
 	hinted?: boolean;
+	/**
+	 * This answer ends the card for the session when correct (an idea unit with 2+ self-ticks:
+	 * `recognition`, never repeated). @see Decisions log "Definition boxes"
+	 */
+	final?: boolean;
 }
 
 /**

@@ -14,6 +14,18 @@ export interface IdeaUnitGrade {
 	missing: number[];
 }
 
+/**
+ * A light stem for matching word forms ("monitoring" → "monitor", "reviews" → "review",
+ * "studies" → "study"): `ies` → `y`, else one of `ing`, `ed`, `es`, `s` is stripped, each only
+ * while at least `STEM_MIN_LETTERS` letters remain; other words are returned unchanged.
+ *
+ * @see Decisions log "Definition boxes"
+ */
+export function stemWord(word: string): string {
+	void word;
+	throw new Error('not implemented');
+}
+
 /** True when some run of `key`'s word count in `words` equals it, or is within its tolerance. */
 function holds(words: readonly string[], key: string): boolean {
 	const size = key.split(' ').length;

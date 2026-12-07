@@ -69,7 +69,7 @@ erDiagram
   }
   EVENT {
     uuid id PK
-    enum type "review | pretest | selfRated | acceptAdded"
+    enum type "review | pretest | selfRated | acceptAdded | skip | markedRight"
     uuid cardId FK
     uuid sessionId FK
     uuid deviceId FK
@@ -227,7 +227,7 @@ Common to all events:
 | `deviceId` | `ID` | ✓ | | Recording device |
 | `seq` | `number` | ✓ | per-device, strictly increasing | Order within the device (see below) |
 | `tzOffsetMin` | `number` | — | integer, −840…840 | Device's minutes east of UTC when logged; replay's study day for this event. Absent on events from before the Fix pass (replay uses the current offset) |
-| `type` | `'review' \| 'pretest' \| 'selfRated' \| 'acceptAdded'` | ✓ | | Discriminant |
+| `type` | `'review' \| 'pretest' \| 'selfRated' \| 'acceptAdded' \| 'skip' \| 'markedRight'` | ✓ | | Discriminant |
 
 `type: 'review'` — every answer in a session:
 
@@ -278,6 +278,21 @@ Common to all events:
 | `value` | `string` | ✓ | Normalised accepted string |
 | `reviewEventId` | `ID` | — | The review re-judged as correct, if any |
 
+`type: 'skip'` — the student skipped a card (Decisions log "Skip: leaves the session, no grade, no FSRS change"). Not an answer: replay never reads it (no FSRS, criterion, status or `pathStep` change). Learn counts an `acquisition` skip like an answer when deciding a section was read (`readSections`), so a skipped card never blocks the section. Undoing a skip keeps the event (append-only):
+
+| Field | Type | Req | Meaning |
+|---|---|---|---|
+| `cardId` | `ID` | ✓ | Card skipped |
+| `sessionId` | `ID` | ✓ | Session it left |
+| `mode` | `Mode` | ✓ | The session's mode (§4.4) |
+
+`type: 'markedRight'` — "I was right" on a list or idea-unit answer (Decisions log "I was right on every typed format"). Replay counts the named review as correct, like `acceptAdded` with a `reviewEventId`; nothing is added to an accept list:
+
+| Field | Type | Req | Meaning |
+|---|---|---|---|
+| `cardId` | `ID` | ✓ | The review's card (merge marks it stale; replay never puts this event in a card's stream) |
+| `reviewEventId` | `ID` | ✓ | The review re-judged as correct |
+
 Indexes: `id, ts, cardId, sessionId, type, [cardId+ts]` (unchanged by `tzOffsetMin`, so no Dexie version bump). **Order for replay:** each device's events in `seq` order (a device's clock can jump back; its counter can't), devices interleaved by time: repeatedly take, among each device's next event, the one with the smallest `(ts, deviceId, seq, id)`. Within one device, `seq` ties (never expected) fall back to `ts`, then `id`. With clocks that only move forward this is exactly `(ts, deviceId, seq)`. `sortEvents` in `engine/replay.ts` is the one implementation; `compareEvents` compares two heads (BUILD_PLAN §6.12).
 
 ### 3.7 `sessions` — local
@@ -290,7 +305,7 @@ Indexes: `id, ts, cardId, sessionId, type, [cardId+ts]` (unchanged by `tzOffsetM
 | `startedAt` / `endedAt` | `number` | ✓ / — | |
 | `plannedMinutes` | `number` | ✓ | From the planner |
 | `phase` | `'warmup' \| 'new' \| 'recall' \| 'discrimination' \| 'cleanup'` | ✓ | Current phase |
-| `snapshot` | `{ queue: CardId[]; backlog: CardId[]; cards: Record<CardId, SessionCard>; clearing: CardId \| null; cleanup: boolean; round: SessionRound; studySince: number; roundBy?: 'clock' \| 'count' }` | ✓ | The round's cards in play (head = current card), cards not yet in play, per-card state, the card being cleared by redo-till-right, whether cleanup has started, the current round, when study started or the last break ended, and how rounds pause (`roundBy`: absent or `clock` = Exam prep rounds by `ROUND_MAX_ANSWERS`/`ROUND_MAX_MINUTES`; `count` = Learn and Practice rounds of `LEARN_ROUND_CARDS` cards ending after `LEARN_ROUND_CARDS` answers, no minutes; Phase 8.6) — saved after every answer so a closed tab resumes |
+| `snapshot` | `{ queue: CardId[]; backlog: CardId[]; cards: Record<CardId, SessionCard>; clearing: CardId \| null; cleanup: boolean; round: SessionRound; studySince: number; roundBy?: 'clock' \| 'count' }` | ✓ | The round's cards in play (head = current card), cards not yet in play, per-card state, the card being cleared after a wrong answer ("Try again now" asks it at once; "Continue" moves it on, Decisions log "Wrong answer: Continue moves on"), whether cleanup has started, the current round, when study started or the last break ended, and how rounds pause (`roundBy`: absent or `clock` = Exam prep rounds by `ROUND_MAX_ANSWERS`/`ROUND_MAX_MINUTES`; `count` = Learn and Practice rounds of `LEARN_ROUND_CARDS` cards ending after `LEARN_ROUND_CARDS` answers, no minutes; Phase 8.6) — saved after every answer so a closed tab resumes |
 
 `SessionCard` (plan §6.3, §6.4):
 
@@ -302,8 +317,9 @@ Indexes: `id, ts, cardId, sessionId, type, [cardId+ts]` (unchanged by `tzOffsetM
 | `lastFull` | `boolean` | Whether the last counting correct was `weight: 'full'` |
 | `failed` | `boolean` | Had a wrong counting answer this session |
 | `attempt` | `number` | Presentations so far; seeds derive from `(cardId, sessionId, attempt)` |
-| `done` | `boolean` | Criterion met (or warm-up shown) |
+| `done` | `boolean` | Criterion met (or warm-up shown), or moved on after a wrong answer, or skipped, or claimed right |
 | `firstEver` | `boolean` | Its next answer is its first attempt ever, with no pretest (known-on-first-try can still apply) |
+| `skipped` | `boolean` (optional) | Skipped: left the session unanswered (`done` is also true); cleanup never brings it back; counted as "Skipped N" in the summary. Absent = false |
 
 `SessionRound` (plan §6.4):
 

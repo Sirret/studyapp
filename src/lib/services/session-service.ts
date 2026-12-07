@@ -9,7 +9,7 @@ import type {
 	SessionId,
 	Weight
 } from '#lib/db/schemas/common.ts';
-import type { NewStudyEvent, ReviewEvent } from '#lib/db/schemas/event.ts';
+import type { ReviewEvent } from '#lib/db/schemas/event.ts';
 import type { RoundBy, Session, SessionSnapshot } from '#lib/db/schemas/session.ts';
 import { weightOf } from '#lib/engine/exercise-kinds.ts';
 import { retrievabilityAt } from '#lib/engine/fsrs.ts';
@@ -25,6 +25,7 @@ import {
 } from '#lib/engine/session.ts';
 import type { Logger } from '#lib/log/logger.ts';
 import type { ReplayConfigSource, ReplayService } from './replay-service.ts';
+import { answerEvent } from './session-events.ts';
 
 /** What `SessionService` needs; all injected so tests can pass fakes. */
 export interface SessionServiceDeps {
@@ -66,6 +67,8 @@ export interface AnswerInput {
 	verdictKind?: 'fuzzy' | 'ideaUnit' | 'listN';
 	/** A micro hint was used (Q10): the answer never counts toward the criterion. */
 	hinted?: boolean;
+	/** A correct answer that ends the card for this session (idea unit, 2+ self-ticks). */
+	final?: boolean;
 }
 
 /** The self-rated lane's extra fields. */
@@ -73,13 +76,6 @@ export interface SelfRatedInput {
 	checked?: string[];
 	missedCardIds?: CardId[];
 	rating?: 'again' | 'hard' | 'good';
-}
-
-const SELF_RATED_KINDS = ['flip', 'explainIt', 'blurt', 'redraw', 'exampleStudy'] as const;
-type SelfRatedKind = (typeof SELF_RATED_KINDS)[number];
-
-function isSelfRated(kind: ExerciseKind): kind is SelfRatedKind {
-	return (SELF_RATED_KINDS as readonly ExerciseKind[]).includes(kind);
 }
 
 /**
@@ -160,6 +156,52 @@ export class SessionService {
 		});
 	}
 
+	/**
+	 * Skip: the current card leaves the session unanswered (`skipCard`), logged as a `skip` event
+	 * together with the new snapshot; no review, no replay. Keeps the session as it was before, for
+	 * `undoSkip`.
+	 *
+	 * @see Decisions log "Skip: leaves the session, no grade, no FSRS change"
+	 */
+	skip(id: SessionId): Promise<SessionView> {
+		void id;
+		throw new Error('not implemented');
+	}
+
+	/**
+	 * Undo the last skip: restores the session as it was before it, only if nothing changed since
+	 * (same queue, backlog, round answers and end); otherwise returns the session as it is. The
+	 * `skip` event stays (append-only).
+	 *
+	 * @see Decisions log "Skip: leaves the session, no grade, no FSRS change"
+	 */
+	undoSkip(id: SessionId): Promise<SessionView> {
+		void id;
+		throw new Error('not implemented');
+	}
+
+	/**
+	 * "Continue" after a wrong answer: the card being cleared leaves the round (`moveOn`); cleanup
+	 * brings it back once. No event.
+	 *
+	 * @see Decisions log "Wrong answer: Continue moves on"
+	 */
+	moveOn(id: SessionId): Promise<SessionView> {
+		void id;
+		throw new Error('not implemented');
+	}
+
+	/**
+	 * "I was right" that counts: the card being cleared is done for this session (`claimRight`).
+	 * The event that re-judges the review is the caller's (`acceptAdded` or `markedRight`).
+	 *
+	 * @see Decisions log "I was right on every typed format"
+	 */
+	claimRight(id: SessionId): Promise<SessionView> {
+		void id;
+		throw new Error('not implemented');
+	}
+
 	private serially(id: SessionId, change: () => Promise<SessionView>): Promise<SessionView> {
 		const run = (this.pending.get(id) ?? Promise.resolve()).catch(() => undefined).then(change);
 		this.pending.set(id, run);
@@ -186,7 +228,7 @@ export class SessionService {
 		const next = this.updated(session, snapshot);
 		const required = snapshot.cards[item.cardId]?.required ?? item.required;
 		await this.deps.events.appendWithSession(
-			await this.eventFields(session, item, input, required),
+			await answerEvent(this.deps.cards, session, item, input, required),
 			next
 		);
 		await this.deps.replay.rebuildCards([item.cardId]);
@@ -206,66 +248,6 @@ export class SessionService {
 		await this.deps.sessions.save(next);
 		if (next.endedAt !== undefined) this.deps.logger.info('session', 'ended', { id: next.id });
 		return next;
-	}
-
-	/**
-	 * The event an answer logs: `selfRated` for the self-rated lane, `pretest` for a pretest, else a
-	 * review. All three move the queue the same way (as `none` weight for the first two).
-	 *
-	 * @see DATA_MODEL §3.6 and Decisions log (Phase 5: self-rated and pretest events)
-	 */
-	private async eventFields(
-		session: Session,
-		item: CurrentItem,
-		input: AnswerInput,
-		required: number
-	): Promise<NewStudyEvent> {
-		const { kind } = input;
-		if (kind === 'pretest') {
-			return {
-				type: 'pretest',
-				cardId: item.cardId,
-				sessionId: session.id,
-				skipped: false,
-				responseMs: input.responseMs
-			};
-		}
-		if (!isSelfRated(kind)) return this.reviewFields(session, item, input, required);
-		const card = await this.deps.cards.get(item.cardId);
-		if (!card) throw new Error(`No card ${item.cardId}`);
-		return {
-			type: 'selfRated',
-			noteId: card.noteId,
-			cardId: item.cardId,
-			sessionId: session.id,
-			kind,
-			...input.selfRated
-		};
-	}
-
-	private reviewFields(
-		session: Session,
-		item: CurrentItem,
-		input: AnswerInput,
-		required: number
-	): NewStudyEvent {
-		return {
-			type: 'review',
-			cardId: item.cardId,
-			sessionId: session.id,
-			mode: session.mode,
-			kind: input.kind,
-			weight: input.weight ?? weightOf(input.kind),
-			firstAttempt: item.firstAttempt,
-			correct: input.correct,
-			responseMs: input.responseMs,
-			credited: input.credited,
-			required,
-			...(input.chosen === undefined ? {} : { chosen: input.chosen }),
-			...(input.chosenFromCardId === undefined ? {} : { chosenFromCardId: input.chosenFromCardId }),
-			...(input.verdictKind ? { verdictKind: input.verdictKind } : {}),
-			...(input.hinted ? { hinted: true } : {})
-		};
 	}
 
 	/** Starts cleanup, weakest (lowest retrievability) first. */

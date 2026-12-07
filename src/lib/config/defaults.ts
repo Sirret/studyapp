@@ -222,8 +222,16 @@ export const LIST_ALL_ONLY_MAX = 3;
 export const HINT_WORDS = 3;
 /** Micro hint: letters shown per word of a typed answer (Q10). */
 export const HINT_LETTERS = 2;
-/** Bump when `generateCards` paths change, so stored cards are refreshed once (path-refresh.ts). 1 = Phase 8.6 list and key-word paths. */
-export const CARD_PATHS_VERSION = 1;
+/** Bump when `generateCards` paths change, so stored cards are refreshed once (path-refresh.ts). 1 = Phase 8.6 list and key-word paths; 2 = long lists end at `listN` (Decisions "Long lists"). */
+export const CARD_PATHS_VERSION = 2;
+/** Idea unit: at most this many key words ticked by the student (not pre-ticked) still count as full recall (Decisions "Definition boxes"). */
+export const IDEA_SELF_TICKS_FULL = 1;
+/** Key-word pre-tick: at most this many other typed words between two words of a key word (Decisions "Definition boxes"). */
+export const KEY_WORD_GAP_MAX = 2;
+/** Key-word pre-tick: a word ending is stripped only while at least this many letters remain (`stemWord`). */
+export const STEM_MIN_LETTERS = 3;
+/** Study screen: how long the "Skipped" toast with Undo stays, ms (Decisions "Skip"). */
+export const SKIP_TOAST_MS = 5000;
 /** Sound effects: master volume (0–1), kept low (SESSION_NOTES §D7; Q11). */
 export const SOUND_VOLUME = 0.3;
 /** Sound effects: fade-in time of every tone, seconds (avoids clicks). */
