@@ -12,6 +12,7 @@
 
 | Date | Phase | Step | Model | What was done | Files | Next | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 | Skip + lists | SL-1 interface (checkpoint a) | Opus 5.5 | schemas (`skip`, `markedRight`, `SessionCard.skipped`) + DATA_MODEL; defaults; stubs `queue-moves.ts`, `markListEntries`, `stemWord`, Session/StudyService skip/undoSkip/moveOn/claimRight/iWasRight; extracted `session-events.ts`, `study-claim.ts`, `study-summary.ts`; 5 Decisions rows; unit 2974/2974 | 18 | SL-2: spec-test-writer with brief SL-2, then resolve SPEC-GAPs | aa65081 |
 
 ## Spec (user's words, Dec 7)
 
@@ -54,8 +55,8 @@ Problem (real use, Dec 5): a 7-item list card ("Seven problems of file systems t
 
 ## Steps
 
-- [ ] **SL-1 Interface** (checkpoint a): schemas (`SessionCard.skipped?`, events `skip`, `markedRight`) + DATA_MODEL §3.6/§3.7 + export note; defaults (`CARD_PATHS_VERSION` 2, `IDEA_SELF_TICKS_FULL`, `KEY_WORD_GAP_MAX`, `STEM_MIN_LETTERS`, `SKIP_TOAST_MS`); engine stubs `queue-moves.ts` (`skipCard`, `moveOn`, `claimRight`), `QueueAnswer.final`, `ListGrade.entries` + `ListEntryMark`, `ExerciseVerdict.list`/`final`, `stemWord`; service stubs (`SessionService.skip/undoSkip/moveOn/claimRight`, `StudyService.skip/undoSkip/moveOn/markRight`); Decisions log rows. Commit.
-- [ ] **SL-2 Spec tests** (checkpoint b): `spec-test-writer` (Sonnet) with brief SL-2 below; resolve SPEC-GAPs.
+- [x] **SL-1 Interface** (aa65081) (checkpoint a): schemas (`SessionCard.skipped?`, events `skip`, `markedRight`) + DATA_MODEL §3.6/§3.7 + export note; defaults (`CARD_PATHS_VERSION` 2, `IDEA_SELF_TICKS_FULL`, `KEY_WORD_GAP_MAX`, `STEM_MIN_LETTERS`, `SKIP_TOAST_MS`); engine stubs `queue-moves.ts` (`skipCard`, `moveOn`, `claimRight`), `QueueAnswer.final`, `ListGrade.entries` + `ListEntryMark`, `ExerciseVerdict.list`/`final`, `stemWord`; service stubs (`SessionService.skip/undoSkip/moveOn/claimRight`, `StudyService.skip/undoSkip/moveOn/markRight`); Decisions log rows. Commit.
+- [ ] **SL-2 Spec tests** (checkpoint b): `spec-test-writer` (Sonnet) with brief SL-2 below; resolve SPEC-GAPs. Agent launched 2026-12-07 (owns the files listed in the brief); its tests stay uncommitted until SL-3 (pre-commit trap).
 - [ ] **SL-3 Engine + services** (checkpoint c): implement until green; listPath; refreshCardPaths migration test; replay ignores `skip`, rejudges `markedRight`; readSections counts skips.
 - [ ] **SL-4 UI** (screen-group checkpoint): Skip button (QuestionFooter + wrong panel), Toast with Undo, S key, summary "Skipped N"; AnswerFeedback Continue / Try again now / I was right; ListExercise boxes + Add another + Challenge + marks + "The answer"; IdeaUnit found/ticked marks; `/dev/ui` entries; e2e `skip-lists.spec.ts`; play-session helper update.
 - [ ] **SL-5 Verify, review, log**: `npm run verify`; reviewer agent (fresh, diff from `37ce7c0`); PROGRESS entry, Decisions rows final, HANDOFF note; screenshots of a list card before/after Check (phone); delete this file; commit; report to the user. Don't push/merge.
