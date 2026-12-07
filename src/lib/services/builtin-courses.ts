@@ -1,4 +1,4 @@
-import type { BuiltinCourse } from '#lib/content/builtin/index.ts';
+import type { BuiltinCourse, CourseGroup } from '#lib/content/builtin/index.ts';
 import type { KvRepo } from '#lib/db/repos/kv-repo.ts';
 import type { CourseId } from '#lib/db/schemas/common.ts';
 import type { Course } from '#lib/db/schemas/course.ts';
@@ -9,6 +9,8 @@ export interface BuiltinCourseView {
 	id: string;
 	title: string;
 	description: string;
+	/** The block it is listed under ("Little brother" or "Big brother"). */
+	group: CourseGroup;
 	/** Already on the shelf (added before, and not deleted since): it can't be added twice. */
 	added: boolean;
 }
@@ -44,9 +46,9 @@ export async function builtinCourseViews(
 ): Promise<BuiltinCourseView[]> {
 	const added = (await deps.kv.get('builtinCourses')) ?? {};
 	const live = new Set((await deps.courses.list()).map((course) => course.id));
-	return catalog.map(({ id, title, description }) => {
+	return catalog.map(({ id, title, description, group }) => {
 		const courseId = added[id];
-		return { id, title, description, added: courseId !== undefined && live.has(courseId) };
+		return { id, title, description, group, added: courseId !== undefined && live.has(courseId) };
 	});
 }
 

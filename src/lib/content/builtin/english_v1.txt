@@ -1,0 +1,743 @@
+@map English Grammar
+@bigpicture
+A noun is a word that names a person, a place, an animal or a thing; common nouns are general names and proper nouns are special names with capital letters (nouns).
+Nouns come in more kinds: abstract nouns are ideas and feelings, concrete nouns can be seen or touched, compound nouns join words, and collective nouns name groups (kinds).
+Most nouns have a singular form for one and a plural form for more than one, and there are rules for making plurals (plurals).
+A pronoun is a word used in place of a noun; personal, reflexive and possessive pronouns point to people and what belongs to them (pronouns).
+Interrogative, relative, demonstrative, indefinite and distributive pronouns ask questions, join sentences, point, and talk about people in general (morepronouns).
+Articles are the small words "a", "an" and "the" that come before nouns (articles).
+@habit
+Is this word naming a person, place, animal or thing? Then it is a noun.
+Is it a special name that needs a capital letter, or a general name?
+Can you see or touch it, or is it an idea or a feeling?
+Is it one, or more than one? Which plural rule does it follow?
+Which noun does this pronoun stand for, and what type of pronoun is it?
+@topic nouns Nouns: Common and Proper | from: English notes
+What a noun is
+Common nouns
+Proper nouns
+Capital letters for proper nouns
+@topic kinds Kinds of Nouns | from: English notes
+Abstract nouns
+Concrete nouns
+Compound nouns
+Collective nouns
+@topic plurals Singular and Plural Nouns | from: English notes
+Singular and plural
+Adding -s
+Adding -es
+Nouns ending in -y
+Nouns ending in -f or -fe
+Irregular plurals
+Plurals of compound nouns
+Uncountable nouns
+@topic pronouns Pronouns: Personal, Reflexive and Possessive | from: English notes
+What a pronoun is
+Types of pronouns
+Personal pronouns
+Reflexive pronouns
+Possessive pronouns
+@topic morepronouns More Types of Pronouns | from: English notes
+Interrogative pronouns
+Relative pronouns
+Demonstrative pronouns
+Indefinite pronouns
+Distributive pronouns
+Which type of pronoun is it?
+@topic articles Articles | from: English notes
+The definite article "the"
+The indefinite articles "a" and "an"
+@links
+nouns -> kinds : common and proper nouns are the start; nouns can also be abstract, concrete, compound or collective
+nouns -> plurals : most nouns change their form when there is more than one
+nouns -> pronouns : a pronoun is used in place of a noun, so we don't repeat the noun
+pronouns -> morepronouns : there are eight types of pronouns; this topic covers the other five
+nouns -> articles : articles come before nouns
+@cheat Course quick reference
+| | what it is | examples |
+| Common noun | a general name | teacher, city, dog |
+| Proper noun | a special name, capital letter | Banjul, Monday, Amina |
+| Abstract noun | an idea or feeling | courage, honesty, happiness |
+| Concrete noun | can be seen, heard, touched, smelt or tasted | apple, water, kitchen |
+| Compound noun | two or more words as one noun | toothbrush, bus stop, mother-in-law |
+| Collective noun | a group | team, herd, fleet, swarm |
+| Personal pronoun | stands for people or things | I, you, he, she, it, we, they |
+| Reflexive pronoun | ends in -self or -selves | myself, himself, themselves |
+| Possessive pronoun | shows who owns something | mine, yours, his, hers, ours, theirs |
+| Interrogative pronoun | asks a question | who, whom, whose, what, which |
+| Relative pronoun | joins two sentences | who, whom, whose, which, that |
+| Demonstrative pronoun | points | this, that, these, those |
+| Indefinite pronoun | not a particular person or thing | everybody, nothing, none, all |
+| Distributive pronoun | one at a time | each, either, neither |
+@missing
+Some notebook pages were too blurry to read (compound noun forms, -f/-fe plurals, collective noun definition); those sections use the standard school rules.
+
+@topic nouns Nouns: Common and Proper | from: English notes
+@summary
+A noun is a word that names a person, a place, an animal or a thing.
+Days and months are nouns too.
+A common noun is a general name, like teacher, city or dog.
+A proper noun is a special name, like Banjul, Monday or Amina, and always starts with a capital letter.
+@section What a noun is
+@priority high
+@read
+A noun is a word that names a person, a place, an animal or a thing. Days and months are also nouns.
+
+Examples:
+Kofi: the name of a person.
+Accra: the name of a place.
+Car: the name of a thing.
+
+In a sentence, a noun can be the subject (the one doing the action) or the object (the one the action happens to). In "The dog chased the cat", "dog" is the subject and "cat" is the object.
+
+There are different types of nouns: common nouns, proper nouns, abstract nouns, concrete nouns, compound nouns and collective nouns.
+@tip
+If you can put "a", "an" or "the" in front of a word, it is probably a noun: a car, the teacher, an apple.
+@fact
+Noun :: a word that names a *person*, a *place*, an *animal* or a *thing*
+@scenario
+Kofi is the name of a person, so it is a :: noun
+In "The dog chased the cat", the subject is :: dog
+In "The dog chased the cat", the object is :: cat
+@section Common nouns
+@priority high
+@read
+Common nouns are general names of a person, place, thing or animal. They do not start with a capital letter (unless they begin a sentence).
+
+Person: teacher, lecturer, artist, doctor.
+Place: school, street, town, hotel, park.
+Thing: chair, book, pen, broom.
+Animal: dog, cow, goat, donkey, hen.
+
+The word "country" is a common noun, but "The Gambia" is a proper noun, because it is the name of one particular country. In the same way, "city" is a common noun and "Banjul" is a proper noun.
+
+Practice: find the common nouns.
+The eagle is the king of birds. (eagle, king, birds)
+This road leads to the bus stop. (road, bus stop)
+The farmers are reaping the harvest. (farmers, harvest)
+The child has many playthings. (child, playthings)
+These oranges are ripe. (oranges)
+@fact
+Common noun :: a *general name* of a person, place, thing or animal
+@scenario
+"country" or "The Gambia": the common noun is :: country
+"city" or "Banjul": the common noun is :: city
+The common noun in "These oranges are ripe" :: oranges
+The common noun in "The girl spilled the milk" that names a person :: girl
+School, street, town and park are all names of a :: place
+@section Proper nouns
+@priority high
+@read
+Proper nouns are special names of particular people, places, days, months, events and occasions. They always begin with a capital letter, wherever they are in a sentence.
+
+Places: Accra, The Gambia, Mexico, Banjul.
+People: Lamin, Binta, Kofi, Omar.
+Days: Monday, Tuesday, Wednesday.
+Months: January, February, March.
+Events: Christmas, Easter, Eid al-Adha.
+Rivers and lakes: the Gambia River, the Volta, the Pra, the Oti.
+Mountains: Mount Afadjato (the highest mountain in Ghana).
+
+Practice: find the proper nouns.
+Accra is the capital of Ghana. (Accra, Ghana)
+We are expecting the goods on Monday. (Monday)
+Omar is my elder brother. (Omar)
+We wish all Muslims a happy Eid al-Adha. (Muslims, Eid al-Adha)
+6th March is an exciting day for Ghanaians. (March, Ghanaians)
+@fact
+Proper noun :: a *special name* of a particular person, place, day, month or event; it starts with a *capital letter*
+@scenario
+The proper noun in "Omar is my elder brother" :: Omar
+The proper nouns in "Accra is the capital of Ghana" :: Accra and Ghana
+Christmas, Easter and Eid al-Adha are proper nouns that name :: events
+January, February and March are proper nouns that name :: months
+The highest mountain in Ghana :: Afadjato
+Paris: common or proper noun? :: proper
+Teacher: common or proper noun? :: common
+Friday: common or proper noun? :: proper
+River: common or proper noun? :: common
+@section Capital letters for proper nouns
+@priority normal
+@read
+Because proper nouns always start with a capital letter, we must fix sentences where they are written in small letters.
+
+Wrong: My friend amina lives in banjul.
+Right: My friend Amina lives in Banjul.
+
+Wrong: We visited the gambia river on monday.
+Right: We visited the Gambia River on Monday.
+
+Wrong: sarah and john go to st mary's school.
+Right: Sarah and John go to St Mary's School.
+
+Wrong: december is my favourite month.
+Right: December is my favourite month.
+
+Wrong: The teacher said, "Open your book, fatou."
+Right: The teacher said, "Open your book, Fatou."
+@scenario
+Correct this name: amina :: Amina
+Correct this place: banjul :: Banjul
+Correct this day: monday :: Monday
+Correct this month: december :: December
+Proper nouns always begin with a :: capital letter
+
+@topic kinds Kinds of Nouns | from: English notes
+@summary
+Abstract nouns name ideas, feelings and qualities that cannot be seen or touched, like courage and honesty.
+Concrete nouns name physical things you can see, hear, touch, smell or taste, like an apple or water.
+Compound nouns are made of two or more words that work together as one noun, like toothbrush or bus stop.
+Collective nouns name a group of people, animals or things, like a team, a herd or a swarm.
+@section Abstract nouns
+@priority high
+@read
+Abstract nouns are nouns for things that cannot be seen or touched. They are ideas, feelings and qualities. They are also called intangible nouns, because they can only be imagined or felt (intangible means you cannot touch it).
+
+Examples: courage, happiness, patience, wisdom, friendship, fear, honesty, kindness, freedom, bravery, success, glory, peace, power, pity.
+
+Practice: find the abstract noun.
+Success would be mine at the end of the day. (success)
+It is a pity. (pity)
+The world needs nothing more than peace now. (peace)
+Power and glory belong to God. (power, glory)
+True friendship lasts through good and bad times. (friendship)
+His patience helped him wait without getting angry. (patience)
+The old man shared his wisdom with the children. (wisdom)
+@tip
+Ask: can I put it in a box? If not, it is probably an abstract noun. You can't put happiness in a box!
+@fact
+Abstract noun :: a noun for an *idea*, *feeling* or quality that *cannot be seen or touched*
+@cloze
+She showed great {{courage}} when she spoke in front of the class.
+The dark room filled the child with {{fear}}.
+Winning the prize brought her great {{happiness}}.
+@scenario
+Another name for abstract nouns, because they can only be imagined :: intangible nouns
+The abstract noun in "His patience helped him wait" :: patience
+Honesty: abstract or concrete? :: abstract
+Kindness: abstract or concrete? :: abstract
+Freedom: abstract, common or proper? :: abstract
+@section Concrete nouns
+@priority high
+@read
+Concrete nouns name something physical: something you can see, hear, touch, smell or taste.
+
+Person: teacher, baby, doctor.
+Place: kitchen, beach, school.
+Thing: apple, phone, guitar.
+Substance: water, smoke, sand.
+Animal: dog, bird, cat.
+
+Practice: find the concrete nouns.
+The teacher placed the chalk on the desk. (teacher, chalk, desk)
+My sister bought a new smartphone. (sister, smartphone)
+The children drank water from plastic bottles. (children, water, bottles)
+Honesty is important, but the medal was made of gold. (medal, gold; "honesty" is abstract)
+@fact
+Concrete noun :: a noun for something *physical* that you can *see*, *hear*, *touch*, *smell* or *taste*
+@scenario
+Water, smoke and sand are concrete nouns that name a :: substance
+Apple: concrete or abstract? :: concrete
+Courage: concrete or abstract? :: abstract
+In "Honesty is important, but the medal was made of gold", the abstract noun is :: honesty
+@section Compound nouns
+@priority high
+@read
+A compound noun is a noun formed from two or more words that work together as one noun.
+
+There are three main forms of compound nouns:
+1. Closed (written as one word): toothbrush, toothpaste, bookshelf, sunflower, classroom, raincoat, playground, firefighter.
+2. Open (written as separate words): bus stop, swimming pool, school bus, seat belt.
+3. Hyphenated (joined with a hyphen, -): mother-in-law, brother-in-law, man-of-war.
+
+Practice: find the compound nouns.
+I need a toothbrush and toothpaste.
+The firefighter rescued the cat from the tree house.
+We waited at the bus stop for the school bus.
+My mother-in-law baked a cake.
+The swimming pool was full of sunlight.
+
+Careful: words like fearless, unhappy, powerful and ungrateful are NOT compound nouns. They describe things (they are adjectives), and "un-" and "-ful" are not words on their own. A compound noun joins two real words: tooth + brush = toothbrush.
+@diagram flow Three forms of compound nouns
+Compound nouns -> Closed : toothbrush
+Compound nouns -> Open : bus stop
+Compound nouns -> Hyphenated : mother-in-law
+@fact
+Compound noun :: a noun formed from *two or more words* that work together as *one noun*
+Three forms of compound nouns :: *closed*, *open*, *hyphenated*
+@scenario
+tooth + brush :: toothbrush
+A compound noun written as one word, like bookshelf :: closed
+A compound noun written as separate words, like bus stop :: open
+A compound noun joined with hyphens, like mother-in-law :: hyphenated
+The compound nouns in "We waited at the bus stop for the school bus" :: bus stop and school bus
+Is "fearless" a compound noun? :: no
+Raincoat: compound or abstract? :: compound
+Happiness: compound or abstract? :: abstract
+@section Collective nouns
+@priority high
+@read
+A collective noun is the name for a group or collection of people, animals or things, spoken of as one.
+
+Examples: class, team, army, gang, troop, police, mob, crowd, fleet (of ships), herd (of cattle), flock (of birds or sheep), swarm (of bees), bench (of magistrates), battalion (of soldiers), library (of books), bunch (of bananas).
+
+Practice: find the collective nouns.
+The timely arrival of the police saved him from the mob. (police, mob)
+When the fleet arrives, we will attack. (fleet)
+The outbreak affected the entire herd. (herd)
+The case was presided over by a bench of magistrates. (bench)
+The battalion will be arriving tonight. (battalion)
+The flock of birds flew over the river. (flock)
+Make sure you don't disturb the swarm of bees when you come across them on the farm. (swarm)
+@fact
+Collective noun :: the name for a *group* of people, animals or things
+@scenario
+A group of bees :: swarm
+A group of ships :: fleet
+A group of cattle :: herd
+A group of birds or sheep :: flock
+A group of magistrates :: bench
+A large group of soldiers :: battalion
+The collective nouns in "The police saved him from the mob" :: police and mob
+
+@topic plurals Singular and Plural Nouns | from: English notes
+@summary
+A singular noun means one; a plural noun means more than one.
+Most nouns add -s; nouns ending in -s, -x, -ch, -sh and some ending in -o add -es.
+Nouns ending in a consonant + y change y to -ies; vowel + y just adds -s.
+Some plurals are irregular (man, men), some stay the same (sheep), and uncountable nouns like water and furniture have no plural.
+@section Singular and plural
+@priority high
+@read
+Nouns can be singular or plural.
+
+A singular noun refers to one person, place or thing.
+A plural noun refers to more than one person, place or thing.
+
+Examples: place → places, bed → beds, boy → boys.
+
+When the noun becomes plural, the rest of the sentence often changes too:
+The woman in the car is my friend. → The women in the cars are my friends.
+The class prefect is sitting on new furniture. → The class prefects are sitting on new furniture.
+@fact
+Singular noun :: refers to *one* person, place or thing
+Plural noun :: refers to *more than one* person, place or thing
+@scenario
+"boy" is :: singular
+"boys" is :: plural
+Make it plural: The woman in the car is my friend. :: The women in the cars are my friends.
+@section Adding -s
+@priority high
+@read
+Most nouns form their plural by adding -s to the end, whether the last letter is a consonant or a vowel.
+
+dog → dogs, goat → goats, cat → cats, hat → hats, book → books, pencil → pencils, ball → balls.
+
+Many nouns ending in -o also just add -s:
+casino → casinos, solo → solos, photo → photos, memo → memos, radio → radios, rhino → rhinos.
+@scenario
+Plural of pencil :: pencils
+Plural of photo :: photos
+Plural of radio :: radios
+Plural of rhino :: rhinos
+@section Adding -es
+@priority high
+@read
+Nouns that end with -s, -x, -ch or -sh form their plural by adding -es. Some nouns ending in -o add -es too.
+
+box → boxes, fox → foxes, church → churches, class → classes, bush → bushes, mango → mangoes, potato → potatoes, tomato → tomatoes.
+
+The word fish is special: the plural is usually just fish ("I caught three fish"). "Fishes" is used when talking about different kinds of fish.
+@tip
+Say the plural out loud: if you hear an extra sound, like box-es or church-es, add -es.
+@scenario
+Plural of box :: boxes
+Plural of church :: churches
+Plural of class :: classes
+Plural of mango :: mangoes
+Plural of fox :: foxes
+@section Nouns ending in -y
+@priority high
+@read
+Nouns that end with -y after a consonant form their plural by changing the -y to -ies:
+body → bodies, country → countries, city → cities, fly → flies, boundary → boundaries, story → stories, army → armies.
+
+Nouns that end with -ay, -ey or -oy (a vowel before the y) just add -s:
+day → days, valley → valleys, way → ways, railway → railways, monkey → monkeys, boy → boys, toy → toys.
+@cloze
+A consonant + y changes to {{-ies}}, but a vowel + y just adds {{-s}}.
+@scenario
+Plural of city :: cities
+Plural of story :: stories
+Plural of army :: armies
+Plural of monkey :: monkeys
+Plural of railway :: railways
+Plural of toy :: toys
+@section Nouns ending in -f or -fe
+@priority normal
+@read
+Many nouns that end in -f or -fe change the -f or -fe to -ves:
+leaf → leaves, loaf → loaves, knife → knives, wife → wives, life → lives, half → halves, wolf → wolves, thief → thieves.
+
+Some just add -s: roof → roofs, chief → chiefs.
+@scenario
+Plural of leaf :: leaves
+Plural of knife :: knives
+Plural of loaf :: loaves
+Plural of wife :: wives
+Plural of roof :: roofs
+@section Irregular plurals
+@priority high
+@read
+Some nouns form their plural by changing some vowels inside the word:
+man → men, woman → women, tooth → teeth, foot → feet, mouse → mice, goose → geese.
+
+Some change in other ways:
+child → children, ox → oxen.
+
+Some nouns stay the same for both singular and plural:
+sheep → sheep, deer → deer, fish → fish.
+@scenario
+Plural of tooth :: teeth
+Plural of mouse :: mice
+Plural of goose :: geese
+Plural of woman :: women
+Plural of child :: children
+Plural of sheep :: sheep
+@section Plurals of compound nouns
+@priority normal
+@read
+For compound nouns, usually only the main word becomes plural:
+brother-in-law → brothers-in-law, mother-in-law → mothers-in-law, man-of-war → men-of-war, step-son → step-sons, step-daughter → step-daughters.
+
+When a compound like "woman teacher" is made plural, both words change:
+woman teacher → women teachers, woman lawyer → women lawyers, man servant → men servants.
+@scenario
+Plural of brother-in-law :: brothers-in-law
+Plural of mother-in-law :: mothers-in-law
+Plural of man-of-war :: men-of-war
+Plural of woman teacher :: women teachers
+@section Uncountable nouns
+@priority high
+@read
+Some nouns cannot be counted, so they do not have a plural form made with -s, -es or -ies. They are called uncountable nouns.
+
+Examples: furniture, sand, sugar, water, rice, bread, advice, pain, happiness, joy.
+
+We say "some furniture" or "new furniture", not "a furniture" or "furnitures".
+
+To count them, we use a counting word with "of":
+a loaf of bread → loaves of bread
+a piece of chalk (or advice) → pieces of chalk
+a bottle of kerosene → bottles of kerosene
+a glass of wine → glasses of wine
+a bag of corn → bags of corn
+a tin of coffee → tins of coffee
+a sachet of water → sachets of water
+a cube of sugar → cubes of sugar
+a gallon of petrol → gallons of petrol
+a sack of rice → sacks of rice
+@fact
+Uncountable noun :: a noun that *cannot be counted*, so it has *no plural* form
+@scenario
+Water, sugar and furniture are :: uncountable nouns
+Correct this: "a new furniture" :: new furniture
+How to count bread :: a loaf of bread
+How to count rice :: a sack of rice
+How to count petrol :: a gallon of petrol
+Plural of "a piece of chalk" :: pieces of chalk
+
+@topic pronouns Pronouns: Personal, Reflexive and Possessive | from: English notes
+@summary
+A pronoun is a word used in place of a noun, so we don't repeat names and our sentences are shorter.
+There are eight types of pronouns.
+Personal pronouns stand for the person speaking (first person), spoken to (second person) or spoken of (third person).
+Reflexive pronouns end in -self or -selves; possessive pronouns show who owns something.
+@section What a pronoun is
+@priority high
+@read
+Pronouns are words used in place of nouns. They are important in a sentence because they help us avoid repeating the names of people or things. They also make sentences shorter.
+
+Examples: you, they, she, he, his, my, it.
+
+How to identify a pronoun: look for a word that replaces a noun or a group of nouns.
+It is wet. (The word "it" replaces a noun.)
+He is going. (The word "he" replaces a noun.)
+They are very hungry. (The word "they" replaces a group of nouns.)
+
+Without pronouns: Lamin said Lamin would bring Lamin's book.
+With pronouns: Lamin said he would bring his book.
+@fact
+Pronoun :: a word used *in place of a noun*
+Two reasons pronouns are important :: they *avoid repeating names*, they *shorten sentences*
+@scenario
+In "They are very hungry", the pronoun "they" replaces a :: group of nouns
+The pronoun in "It is wet" :: it
+@section Types of pronouns
+@priority high
+@read
+There are eight types of pronouns:
+1. Personal pronouns
+2. Reflexive pronouns
+3. Possessive pronouns
+4. Interrogative pronouns
+5. Relative pronouns
+6. Demonstrative pronouns
+7. Indefinite pronouns
+8. Distributive pronouns
+@fact
+Eight types of pronouns :: *personal*, *reflexive*, *possessive*, *interrogative*, *relative*, *demonstrative*, *indefinite*, *distributive*
+@section Personal pronouns
+@priority high
+@read
+Personal pronouns refer to persons. They could be the person speaking, the person spoken to, or the person spoken of.
+
+1. First person: the person who speaks. I, me, we, us.
+2. Second person: the person who is spoken to (the hearer). You.
+3. Third person: the person or thing that is spoken of. He, him, she, her, it, they, them.
+
+Practice: find the personal pronouns.
+He is always complaining. (he)
+I will beat you if you keep up with this attitude. (I, you)
+The children drove away the goat because it was disturbing them. (it, them)
+@diagram flow Personal pronouns
+Personal pronouns -> First person : I, me, we, us
+Personal pronouns -> Second person : you
+Personal pronouns -> Third person : he, she, it, they
+@scenario
+The person who speaks :: first person
+The person who is spoken to :: second person
+The person who is spoken of :: third person
+"I" and "we" are in the :: first person
+"you" is in the :: second person
+"she" and "they" are in the :: third person
+@section Reflexive pronouns
+@priority high
+@read
+Reflexive pronouns are formed by adding -self (for one) or -selves (for more than one) to the end of a personal or possessive pronoun.
+
+They are called reflexive because they reflect (turn back) the action of the doer onto him or her. In other words, the doer of the action is both the subject and the object of the action.
+
+my + self = myself
+your + self = yourself
+him + self = himself
+her + self = herself
+it + self = itself
+our + selves = ourselves
+your + selves = yourselves
+them + selves = themselves
+
+Example: The dacoit shot himself dead. (The dacoit did the shooting, and the dacoit was shot.)
+@fact
+Reflexive pronoun :: ends in *-self* or *-selves* and turns the action back on the *doer*
+@scenario
+my + self :: myself
+our + selves :: ourselves
+them + selves :: themselves
+him + self :: himself
+The reflexive pronoun in "The dacoit shot himself dead" :: himself
+The two endings that make reflexive pronouns :: self and selves
+@section Possessive pronouns
+@priority high
+@read
+Possessive pronouns stand for nouns and also show who owns something (possession). Each personal pronoun has two possessive forms:
+
+I → my, mine
+we → our, ours
+you → your, yours
+he → his
+she → her, hers
+it → its
+they → their, theirs
+
+"My", "your" and "their" come before a noun: This is my book.
+"Mine", "yours" and "theirs" stand alone: This book is mine. This is the same book as mine.
+
+Careful with spelling: it is "their", not "thier", and "its" (belonging to it) has no apostrophe.
+@scenario
+The possessive forms of "I" :: my and mine
+The possessive forms of "they" :: their and theirs
+The possessive forms of "she" :: her and hers
+The possessive forms of "we" :: our and ours
+The possessive pronoun in "This book is mine" :: mine
+
+@topic morepronouns More Types of Pronouns | from: English notes
+@summary
+Interrogative pronouns ask questions: who, whom, whose, what, which.
+Relative pronouns stand for a noun mentioned before them and join two sentences: who, whom, whose, which, that.
+Demonstrative pronouns point to things: this, that, these, those.
+Indefinite pronouns don't name a particular person or thing (everybody, nothing, none); distributive pronouns take people one at a time (each, either, neither).
+@section Interrogative pronouns
+@priority high
+@read
+Interrogative pronouns are used to ask questions about the nouns they stand for.
+
+Examples:
+Who made my bed?
+Whom do you want to see?
+Whose fountain pen is this?
+Which is your bag, Kweku?
+What brings you here, George?
+
+Note the following:
+1. Who, whom and whose are used for persons only.
+2. What is used for things only.
+3. Which is used for both persons and things.
+@fact
+Interrogative pronoun :: a pronoun used to *ask questions*
+Five interrogative pronouns :: *who*, *whom*, *whose*, *what*, *which*
+@scenario
+Interrogative pronouns used for persons only :: who, whom and whose
+The interrogative pronoun used for things only :: what
+The interrogative pronoun used for both persons and things :: which
+The pronoun type in "Who is jumping on the roof?" :: interrogative
+@section Relative pronouns
+@priority high
+@read
+A relative pronoun, as its name shows, stands for a noun mentioned before it, and also relates (joins) two sentences.
+
+Examples:
+We got into a room which was very dark. (We got into a room. The room was very dark.)
+I saw a robber who had a revolver.
+She is the girl whom I will marry.
+Here is the man whose wife died yesterday.
+This is the house that I am going to.
+
+How to tell relative from interrogative: an interrogative pronoun asks a question ("Who broke your slate?"). A relative pronoun comes after a noun and joins two ideas ("I know the boy who broke your slate.").
+@fact
+Relative pronoun :: stands for a *noun mentioned before it* and *joins two sentences*
+Five relative pronouns :: *who*, *whom*, *whose*, *which*, *that*
+@scenario
+The relative pronoun in "I saw a robber who had a revolver" :: who
+The relative pronoun in "She has a parrot that talks like a man" :: that
+"Who broke your slate?": interrogative or relative? :: interrogative
+"I know the boy who broke your slate": interrogative or relative? :: relative
+@section Demonstrative pronouns
+@priority normal
+@read
+Demonstrative pronouns point to particular people or things (to demonstrate means to show).
+
+This and these point to things that are near. That and those point to things that are far.
+This (one, near), these (more than one, near), that (one, far), those (more than one, far).
+
+Examples:
+This is the news. (this)
+These are my shoes.
+That is our school.
+Those are my friends.
+
+Careful: "that" can be demonstrative ("That is our school") or relative ("This is the news that shocked her"). If it points, it is demonstrative; if it joins a noun to more information, it is relative.
+@fact
+Four demonstrative pronouns :: *this*, *that*, *these*, *those*
+@scenario
+Points to one thing that is near :: this
+Points to more than one thing that is far :: those
+In "This is the news that shocked her", the demonstrative pronoun is :: this
+In "This is the news that shocked her", the relative pronoun is :: that
+@section Indefinite pronouns
+@priority normal
+@read
+Indefinite pronouns do not refer to a particular person or thing. They talk about people or things in general.
+
+Examples: everybody, somebody, nobody, anyone, everyone, nothing, something, none, all, some, many.
+
+Everybody is to die one day.
+All praise him for his honesty.
+Nothing can be said about him.
+None dared come near me.
+All of them are cheats.
+@scenario
+The pronoun type in "Everybody is to die one day" :: indefinite
+The indefinite pronoun in "Nothing can be said about him" :: nothing
+The indefinite pronoun in "None dared come near me" :: none
+@section Distributive pronouns
+@priority normal
+@read
+Distributive pronouns refer to people or things one at a time (singly or separately). In other words, they distribute them.
+
+The three distributive pronouns are each, either and neither.
+
+The two soldiers have a gun each.
+Either of the two sisters is pretty.
+Neither of the two sisters is fat.
+
+Note: "all" talks about the whole group together, not one at a time, so "All of them are cheats" uses an indefinite pronoun, not a distributive one.
+@fact
+Three distributive pronouns :: *each*, *either*, *neither*
+@scenario
+Distributive pronouns refer to people or things :: one at a time
+The distributive pronoun in "Neither of the two sisters is fat" :: neither
+"All of them are cheats": distributive or indefinite? :: indefinite
+@section Which type of pronoun is it?
+@priority high
+@read
+Practice naming the type of pronoun. The pronoun is in capitals.
+
+The dacoit shot HIMSELF dead. → reflexive
+The students respect HIM very highly. → personal
+Show me the girl WHOM you want to marry. → relative
+THIS is the news THAT shocked her. → demonstrative, relative
+WHAT made you laugh so loudly? → interrogative
+I and YOU are to blame. → personal (I and you are both personal pronouns)
+WHAT day of the week is it today? → interrogative
+WHOSE are these red ribbons? → interrogative
+It is HE WHO is at fault. → personal, relative
+@scenario
+"The dacoit shot himself dead": himself is :: reflexive
+"The students respect him very highly": him is :: personal
+"Show me the girl whom you want to marry": whom is :: relative
+"What made you laugh so loudly?": what is :: interrogative
+"I and you are to blame": I and you are :: personal
+"Whose are these red ribbons?": whose is :: interrogative
+"Each of the boys has a pen": each is :: distributive
+"Somebody took my pen": somebody is :: indefinite
+"These are my shoes": these is :: demonstrative
+"This book is mine": mine is :: possessive
+
+@topic articles Articles | from: English notes
+@summary
+Articles are the words "the", "a" and "an", and they come before nouns.
+"The" is the definite article: we use it when the listener already knows which person or thing we mean.
+"A" and "an" are the indefinite articles: we use them when we don't mean a particular person or thing.
+"A" goes before consonant sounds and "an" goes before vowel sounds.
+@section The definite article "the"
+@priority high
+@read
+The definite article is "the". It is used when the speaker expects the listener to know which person or thing is being talked about. It presupposes (expects) that the listener already knows what he or she is talking about.
+
+Examples:
+Please close the door. (We both know which door.)
+The teacher is in the classroom.
+The sun rises in the east. (There is only one sun.)
+@fact
+Definite article :: *the*, used when the listener already knows *which* person or thing is meant
+@scenario
+The definite article :: the
+"Please close the door": the listener knows which door, so we use :: the
+@section The indefinite articles "a" and "an"
+@priority high
+@read
+The indefinite articles are "a" and "an". They are used when the listener does not know which thing or person is being talked about, or when the speaker does not mean a particular thing or person.
+
+"A" is used before consonant sounds: a car, a book, a mobile phone.
+"An" is used before vowel sounds (a, e, i, o, u): an apple, an egg, an orange.
+
+Listen to the sound, not the letter:
+an hour (the h is silent, so it starts with an "o" sound)
+a university (it starts with a "y" sound, "you")
+
+Examples:
+Mr John has bought a new car.
+Can you get me a mobile phone?
+@fact
+Indefinite articles :: *a* and *an*, used when we don't mean a *particular* person or thing
+@cloze
+"A" is used before {{consonant}} sounds and "an" is used before {{vowel}} sounds.
+@scenario
+The article for "apple" :: an
+The article for "car" :: a
+The article for "hour" :: an
+The article for "university" :: a
+The article for "egg" :: an
+The two indefinite articles :: a and an
+@end

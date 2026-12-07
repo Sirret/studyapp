@@ -10,8 +10,11 @@ import { expect, test, type Page } from '@playwright/test';
  * runs it there.
  */
 const SAD = 'Systems Analysis and Design';
-/** The sample and the six course packs. */
-const CATALOG_SIZE = 7;
+/** Little brother: the two courses for younger students. */
+const LITTLE = ['science', 'english'];
+/** Big brother: the sample and the six university course packs. */
+const BIG = ['sample', 'infosec', 'datacoms', 'database2', 'web2', 'sad', 'dataeng'];
+const CATALOG_SIZE = LITTLE.length + BIG.length;
 
 /** The app's base path as served ('' at the root, '/studyapp' on Pages). */
 function basePath(page: Page): string {
@@ -32,6 +35,14 @@ test.describe('try our courses', () => {
 		await page.locator('[data-try-our-courses]').click();
 		const sheet = page.getByRole('dialog', { name: 'Try our courses' });
 		await expect(sheet.locator('[data-builtin]')).toHaveCount(CATALOG_SIZE);
+		// Two blocks, Little brother first, each under its plain label.
+		await expect(sheet.locator('[data-group] > p')).toHaveText(['Little brother', 'Big brother']);
+		const idsIn = (group: string) =>
+			sheet
+				.locator(`[data-group="${group}"] [data-builtin]`)
+				.evaluateAll((rows) => rows.map((row) => row.getAttribute('data-builtin')));
+		expect(await idsIn('little')).toEqual(LITTLE);
+		expect(await idsIn('big')).toEqual(BIG);
 		// Nothing is pre-ticked: the student chooses. "Add all" is there, as the second button.
 		await expect(sheet.getByRole('img', { name: 'Not ticked' })).toHaveCount(CATALOG_SIZE);
 		await expect(sheet.getByRole('img', { name: 'Ticked', exact: true })).toHaveCount(0);
