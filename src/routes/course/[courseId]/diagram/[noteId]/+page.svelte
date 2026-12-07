@@ -1,21 +1,21 @@
 <!--
-	The diagram editor screen (BUILD_PLAN §7.2; Decisions log "Phase 6 Q5": text first): the diagram
-	in the import grammar with a live drawing and per-line errors. Saving keeps node IDs by label
-	and arrow IDs by (from, to), so unchanged parts keep their cards; the rename list keeps a box's
-	ID. The services load lazily (CLAUDE.md rule 9).
+	The diagram editor screen (BUILD_PLAN §7.2; UX_FIX_PASS B10; Decisions log "UX pass Q13"): the
+	diagram as rows (or the import grammar in Text view) with a live drawing. Saving keeps each
+	row's node ID and arrow IDs by (from, to), so a renamed box and unchanged parts keep their
+	cards. The services load lazily (CLAUDE.md rule 9).
 -->
 <script lang="ts">
 	import { ArrowLeft } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import type { NoteId } from '#lib/db/schemas/common.ts';
 	import { logger } from '#lib/services/app.ts';
-	import type { DiagramDoc, DiagramSaveError } from '#lib/services/figure-wiring.ts';
-	import type { Result } from '#lib/util/result.ts';
+	import type { DiagramDraft, DraftProblem } from '#lib/services/figure-edit.ts';
+	import type { DiagramDoc } from '#lib/services/figure-wiring.ts';
 	import EmptyState from '#lib/ui/components/EmptyState.svelte';
 	import Hero from '#lib/ui/components/Hero.svelte';
 	import StickyNote from '#lib/ui/components/StickyNote.svelte';
 	import PawLoader from '#lib/ui/delight/PawLoader.svelte';
-	import DiagramTextEditor from '#lib/ui/figures/DiagramTextEditor.svelte';
+	import DiagramEditor from '#lib/ui/figures/DiagramEditor.svelte';
 	import Screen from '#lib/ui/layout/Screen.svelte';
 	import Stack from '#lib/ui/layout/Stack.svelte';
 	import TopBar from '#lib/ui/layout/TopBar.svelte';
@@ -32,7 +32,9 @@
 
 	let doc = $state.raw<DiagramDoc | null>(null);
 	let missing = $state(false);
-	let text = $state('');
+	let draft = $state<DiagramDraft>({ kind: 'stack', boxes: [], arrows: [] });
+	let problems = $state.raw<DraftProblem[]>([]);
+	let editor = $state<ReturnType<typeof DiagramEditor>>();
 	let busy = $state(false);
 	let message = $state('');
 	let error = $state('');
@@ -44,7 +46,7 @@
 			const loaded = await (await service()).load(noteId);
 			if (!loaded) return void (missing = true);
 			doc = loaded;
-			text = loaded.text;
+			draft = loaded.draft;
 		} catch (cause) {
 			logger.error('diagram', 'editor not loaded', { error: String(cause) });
 			missing = true;
@@ -55,28 +57,18 @@
 		void reload();
 	});
 
-	/** The save's outcome; unreadable lines are already listed under the text box. */
-	function report(saved: Result<{ cards: number }, DiagramSaveError>): void {
-		if (saved.ok) message = `Saved: ${countOf(saved.value.cards, 'card')}.`;
-		else error = saved.error.message;
-	}
-
 	async function save(): Promise<void> {
+		message = '';
+		error = '';
+		const rows = editor?.current();
+		if (!rows) return void (error = 'Some lines could not be read.');
 		busy = true;
-		message = '';
-		error = '';
-		const saved = await (await service()).saveText(noteId, text);
+		const saved = await (await service()).saveDraft(noteId, $state.snapshot(rows));
 		busy = false;
-		report(saved);
-		if (saved.ok) await reload();
-	}
-
-	async function rename(nodeId: string, label: string): Promise<void> {
-		message = '';
-		error = '';
-		const saved = await (await service()).rename(noteId, nodeId, label);
-		report(saved);
-		if (saved.ok) await reload();
+		problems = saved.ok ? [] : (saved.error.problems ?? []);
+		if (!saved.ok) return void (error = saved.error.message);
+		message = `Saved: ${countOf(saved.value.cards, 'card')}.`;
+		await reload();
 	}
 </script>
 
@@ -106,14 +98,14 @@
 		<Stack gap="md">
 			<Hero
 				title={doc.name}
-				subline="Edit the text; the drawing follows. Rename a box from the list to keep its cards."
+				subline="Edit the rows; the drawing follows. Renaming a box keeps its cards."
 			/>
-			<DiagramTextEditor
-				kind={doc.kind}
+			<DiagramEditor
+				bind:this={editor}
 				title={doc.name}
-				bind:text
-				nodes={doc.nodes}
-				onrename={(nodeId, label) => void rename(nodeId, label)}
+				bind:draft
+				{problems}
+				newKey={() => crypto.randomUUID()}
 			/>
 			{#if error}<p class="error" role="alert">{error}</p>{/if}
 			{#if message}<p class="saved" role="status" data-figure-saved>{message}</p>{/if}

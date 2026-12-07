@@ -9,8 +9,10 @@ import { openAtPaste } from './import-flow.ts';
  * Phase 6 step 9 (WIP; BUILD_PLAN §7): pictures and diagrams end to end. A zip with an OSI-style
  * stack, a flow and a slide with `box:` lines is imported; the labels are placed in the image
  * editor by taps; one session shows every figure kind (bank, place by tap, type, layers, node,
- * arrow, connect); a diagram's text is edited and its unchanged cards keep their IDs. Also: an
- * EXIF-rotated photo is stored upright, and a full device shows the out-of-space message.
+ * arrow, connect); a diagram is edited in its rows (a rename keeps the box's cards, UX pass Q13)
+ * and through Text view, and unchanged cards keep their IDs. Also: Manual mode builds a diagram
+ * from rows, an EXIF-rotated photo is stored upright, and a full device shows the out-of-space
+ * message.
  */
 
 const NOTES = `@deck Databases
@@ -149,24 +151,38 @@ test.describe('diagrams and pictures', () => {
 			expect(seen, kind).toContain(kind);
 		}
 
-		// The card list opens the diagram editor; a text edit keeps unchanged cards' IDs.
+		// The card list opens the diagram editor (rows); renaming a box there keeps its cards, and an
+		// arrow added in Text view comes back as rows. Unchanged cards keep their IDs.
 		await page.goto(`/course/${courseId}/cards`);
 		const isFlow = (payload: unknown) => (payload as { kind?: string }).kind === 'flow';
 		const flowId = String(notes.find((note) => isFlow(note.payload))?.id);
 		const before = await cardIdsOf(page, flowId);
 		await page.locator(`[data-note-id="${flowId}"] [data-edit-in-editor]`).click();
 		await page.waitForURL(/\/course\/[^/]+\/diagram\/[^/]+$/);
+		const rows = page.locator('[data-diagram-rows="flow"]');
+		await expect(rows.locator('[data-box-name]')).toHaveCount(3);
+		await expect(rows.getByLabel('Box 3', { exact: true })).toHaveValue('Executor');
+		await rows.getByLabel('Box 3', { exact: true }).fill('Runner');
+		await rows.locator('[data-box-role]').first().fill('reads the SQL');
+		await page.getByRole('button', { name: 'Text view', exact: true }).click();
 		const textBox = page.locator('[data-diagram-text]');
-		await expect(textBox).toHaveValue(/Parser -> Optimizer/);
-		await textBox.fill(
-			'Parser -> Optimizer : parse tree\nOptimizer -> Executor : plan\nExecutor -> Storage : reads'
+		await expect(textBox).toHaveValue(
+			'Parser -> Optimizer : parse tree\nOptimizer -> Runner : plan'
 		);
+		await textBox.fill(`${await textBox.inputValue()}\nRunner -> Storage : reads`);
 		await expect(page.locator('[data-diagram-errors]')).toHaveCount(0);
+		await page.getByRole('button', { name: 'Rows', exact: true }).click();
+		await expect(rows.locator('[data-box-name]')).toHaveCount(4);
+		await expect(rows.locator('[data-box-role]').first()).toHaveValue('reads the SQL');
 		await page.locator('[data-figure-save]').click();
 		await expect(page.locator('[data-figure-saved]')).toContainText('Saved:');
 		const after = await cardIdsOf(page, flowId);
 		for (const [variant, id] of Object.entries(before)) expect(after[variant], variant).toBe(id);
 		expect(Object.keys(after).length).toBeGreaterThan(Object.keys(before).length);
+		const stored = (await readTable(page, 'notes')).find((note) => note.id === flowId);
+		const flow = stored?.payload as { nodes: { label: string; role?: string }[] };
+		expect(flow.nodes.map((n) => n.label)).toEqual(['Parser', 'Optimizer', 'Runner', 'Storage']);
+		expect(flow.nodes[0]?.role).toBe('reads the SQL');
 	});
 
 	test('Manual mode makes a diagram and opens its editor', async ({ page }) => {
@@ -177,10 +193,20 @@ test.describe('diagrams and pictures', () => {
 		await page.waitForURL(/\/add\?topic=/);
 		await page.getByLabel('Card type').selectOption({ label: 'Diagram' });
 		await page.getByLabel('Diagram name').fill('TCP/IP');
-		await page.locator('[data-diagram-text]').fill('Application\nTransport\nInternet\nLink');
+		const rows = page.locator('[data-diagram-rows="stack"]');
+		await page.locator('[data-make-diagram]').click();
+		await expect(rows.getByText('Give this layer a name.')).toHaveCount(2);
+		await rows.getByLabel('Layer 1', { exact: true }).fill('Application');
+		await rows.getByLabel('Layer 2', { exact: true }).fill('Internet');
+		await rows.locator('[data-add-box]').click();
+		await rows.getByLabel('Layer 3', { exact: true }).fill('Transport');
+		await rows.getByRole('button', { name: 'Move Transport up' }).click();
+		await expect(rows.getByLabel('Layer 2', { exact: true })).toHaveValue('Transport');
 		await page.locator('[data-make-diagram]').click();
 		await page.waitForURL(/\/course\/[^/]+\/diagram\/[^/]+$/);
-		await expect(page.locator('[data-diagram-text]')).toHaveValue(/Transport/);
+		const saved = page.locator('[data-diagram-rows="stack"]');
+		await expect(saved.locator('[data-box-name]')).toHaveCount(3);
+		await expect(saved.getByLabel('Layer 3', { exact: true })).toHaveValue('Internet');
 	});
 
 	test('stores an EXIF-rotated photo upright (Manual mode image)', async ({ page }) => {

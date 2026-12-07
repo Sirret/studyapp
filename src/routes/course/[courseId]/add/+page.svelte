@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import type { ChunkId, CourseId, TopicId } from '#lib/db/schemas/common.ts';
 	import { logger } from '#lib/services/app.ts';
+	import type { DiagramDraft } from '#lib/services/figure-edit.ts';
 	import type { ManualOutline } from '#lib/services/manual-content-service.ts';
 	import type { ImageSource } from '#lib/services/import-service.ts';
 	import type { NoteContent } from '#lib/services/manual-fields.ts';
@@ -98,14 +99,10 @@
 		return null;
 	}
 
-	async function addDiagram(input: {
-		kind: 'stack' | 'flow';
-		name: string;
-		text: string;
-	}): Promise<string | null> {
+	async function addDiagram(input: { name: string; draft: DiagramDraft }): Promise<string | null> {
 		const at = place();
 		if (!at) return 'Add a topic first.';
-		const made = await (await figures()).diagramService.create(...at, input);
+		const made = await (await figures()).diagramService.createFromDraft(...at, input);
 		if (!made.ok) return made.error.message;
 		await goto(resolve('/course/[courseId]/diagram/[noteId]', { courseId, noteId: made.value }));
 		return null;

@@ -47,6 +47,8 @@ export type ParsedDiagram =
  * - `name`, `layout` (only for nodes still present) and `sourceMediaId` are kept from `previous`; with no previous diagram
  *   every ID is new and `name` is the given one.
  * - A flow's nodes are listed in first-mention order. A stack has no edges.
+ * - A stack's roles come from the text. A flow's text has no descriptions, so a kept flow node
+ *   keeps its previous `role` (set in the rows editor; Decisions log "UX pass 2f diagram rows").
  *
  * Renaming a node in the text is a delete plus an add (its cards start fresh); `renameNode`
  * keeps the ID.
@@ -60,14 +62,15 @@ export function mergeDiagram(
 	newId: () => string
 ): Traced<DiagramStructure> {
 	const trace: TraceEntry[] = [];
-	const oldIds = new Map((previous?.nodes ?? []).map((n) => [nodeKey(n.label), n.id]));
+	const oldNodes = new Map((previous?.nodes ?? []).map((n) => [nodeKey(n.label), n]));
 	const nodes = new Map<string, DiagramNode>();
-	const nodeFor = (label: string, role?: string): DiagramNode => {
+	const nodeFor = (label: string, textRole?: string): DiagramNode => {
 		const key = nodeKey(label);
 		const known = nodes.get(key);
 		if (known) return known;
-		const kept = oldIds.get(key);
-		const node = { id: kept ?? newId(), label: label.trim(), ...(role ? { role } : {}) };
+		const kept = oldNodes.get(key);
+		const role = parsed.kind === 'flow' ? kept?.role : textRole;
+		const node = { id: kept?.id ?? newId(), label: label.trim(), ...(role ? { role } : {}) };
 		trace.push({
 			rule: kept ? 'diagram.node.kept' : 'diagram.node.new',
 			label: node.label,
@@ -92,7 +95,7 @@ export function mergeDiagram(
 }
 
 /** `name`, `layout` and `sourceMediaId` carried over from the previous diagram. */
-function keptFields(
+export function keptFields(
 	previous: DiagramStructure | null,
 	name: string,
 	nodes: Iterable<DiagramNode>
@@ -119,7 +122,7 @@ function keepLayout(
 }
 
 /** Gives each arrow the ID of the first unused previous arrow with the same (from, to). */
-function matchEdges(
+export function matchEdges(
 	previous: readonly DiagramEdge[],
 	arrows: readonly { from: string; to: string; label?: string | undefined }[],
 	newId: () => string,

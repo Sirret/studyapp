@@ -6,6 +6,7 @@
 	(image, diagram) use FigureNoteForm and open their editor once made.
 -->
 <script lang="ts">
+	import type { DiagramDraft } from '#lib/services/figure-edit.ts';
 	import type { ImageSource } from '#lib/services/import-service.ts';
 	import {
 		blankFields,
@@ -33,11 +34,7 @@
 	}: {
 		onsave: (content: NoteContent) => Promise<string | null>;
 		onimage: (source: ImageSource) => Promise<string | null>;
-		ondiagram: (input: {
-			kind: 'stack' | 'flow';
-			name: string;
-			text: string;
-		}) => Promise<string | null>;
+		ondiagram: (input: { name: string; draft: DiagramDraft }) => Promise<string | null>;
 	} = $props();
 
 	const TYPES = [...MANUAL_TYPES, ...MANUAL_FIGURE_TYPES];

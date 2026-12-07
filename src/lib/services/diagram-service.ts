@@ -1,6 +1,12 @@
 import type { ContentStore } from '#lib/db/repos/content-store.ts';
 import type { ChunkId, CourseId, MediaId, NoteId, TopicId } from '#lib/db/schemas/common.ts';
 import type { Note } from '#lib/db/schemas/note.ts';
+import {
+	buildFromDraft,
+	draftFromDiagram,
+	type DiagramDraft,
+	type DraftProblem
+} from '#lib/engine/diagram-draft.ts';
 import { mergeDiagram, renameNode, type DiagramStructure } from '#lib/engine/diagram-edit.ts';
 import type { DiagramLayout } from '#lib/engine/diagram-layout.ts';
 import { generateCards } from '#lib/engine/cardgen.ts';
@@ -22,10 +28,14 @@ type DiagramKind = DiagramStructure['kind'];
 
 export type { DiagramLayout, DiagramPreview, DiagramTextError };
 
-/** Why a diagram save failed: a message, and the text lines that couldn't be read (if any). */
+/**
+ * Why a diagram save failed: a message, the text lines that couldn't be read and the rows that
+ * need fixing (each empty when not the cause).
+ */
 export interface DiagramSaveError {
 	message: string;
 	lines: DiagramTextError[];
+	problems?: DraftProblem[];
 }
 
 /** A diagram note as the editor opens it. */
@@ -39,12 +49,23 @@ export interface DiagramDoc {
 	text: string;
 	/** The current nodes, for the rename list (renaming keeps the ID). */
 	nodes: { id: string; label: string }[];
+	/** The diagram as rows, for the rows editor (UX pass Q13). */
+	draft: DiagramDraft;
 	sourceMediaId?: MediaId;
 }
 
 const unreadable = (lines: DiagramTextError[]): Result<never, DiagramSaveError> => ({
 	ok: false,
 	error: { message: 'Some lines could not be read.', lines }
+});
+
+const unfinished = (problems: DraftProblem[]): Result<never, DiagramSaveError> => ({
+	ok: false,
+	error: {
+		message: problems.length === 1 ? (problems[0]?.message ?? '') : 'Some rows need fixing.',
+		lines: [],
+		problems
+	}
 });
 
 /**
@@ -75,6 +96,7 @@ export class DiagramService {
 			name,
 			text: formatDiagram(note.payload),
 			nodes: nodes.map(({ id, label }) => ({ id, label })),
+			draft: draftFromDiagram(note.payload),
 			...(sourceMediaId ? { sourceMediaId } : {})
 		};
 	}
@@ -98,6 +120,25 @@ export class DiagramService {
 		return this.write(note, result);
 	}
 
+	/**
+	 * Saves the rows editor's draft: rows keep their node IDs (a rename keeps its cards), arrows
+	 * keep theirs by (from, to). A draft with problems saves nothing.
+	 *
+	 * @see UX_FIX_PASS B10; Decisions log "UX pass Q13", "UX pass 2f diagram rows"
+	 */
+	async saveDraft(
+		noteId: NoteId,
+		draft: DiagramDraft
+	): Promise<Result<{ cards: number }, DiagramSaveError>> {
+		const note = await this.store.notes.get(noteId);
+		if (note?.type !== 'diagram') return failed('This diagram no longer exists.');
+		if (draft.kind !== note.payload.kind) return failed('This diagram changed kind; reopen it.');
+		const built = buildFromDraft(note.payload, draft, note.payload.name, this.newId);
+		if (!built.ok) return unfinished(built.error);
+		this.logger.info(LOG_AREA, 'diagram rows merged', { noteId, trace: built.value.trace });
+		return this.write(note, built.value.result);
+	}
+
 	/** Renames one node, keeping its ID and so its cards. */
 	async rename(
 		noteId: NoteId,
@@ -117,15 +158,39 @@ export class DiagramService {
 		chunkId: ChunkId | null,
 		input: { kind: DiagramKind; name: string; text: string }
 	): Promise<Result<NoteId, DiagramSaveError>> {
+		return this.createWith(topicId, chunkId, input.name, (name) => {
+			const { parsed, errors } = parseDiagramText(input.kind, input.text);
+			if (!parsed) return unreadable(errors);
+			return { ok: true, value: mergeDiagram(null, parsed, name, this.newId).result };
+		});
+	}
+
+	/** A new diagram note at the end of the topic, from its name and the rows editor's draft. */
+	async createFromDraft(
+		topicId: TopicId,
+		chunkId: ChunkId | null,
+		input: { name: string; draft: DiagramDraft }
+	): Promise<Result<NoteId, DiagramSaveError>> {
+		return this.createWith(topicId, chunkId, input.name, (name) => {
+			const built = buildFromDraft(null, input.draft, name, this.newId);
+			return built.ok ? { ok: true, value: built.value.result } : unfinished(built.error);
+		});
+	}
+
+	private async createWith(
+		topicId: TopicId,
+		chunkId: ChunkId | null,
+		rawName: string,
+		build: (name: string) => Result<DiagramStructure, DiagramSaveError>
+	): Promise<Result<NoteId, DiagramSaveError>> {
 		const topic = await this.store.topics.get(topicId);
 		if (!topic) return failed('This topic no longer exists.');
-		const name = input.name.trim();
+		const name = rawName.trim();
 		if (name === '') return failed('A diagram needs a name.');
-		const { parsed, errors } = parseDiagramText(input.kind, input.text);
-		if (!parsed) return unreadable(errors);
-		const payload = mergeDiagram(null, parsed, name, this.newId).result;
+		const built = build(name);
+		if (!built.ok) return built;
 		const deviceId = await this.store.getDeviceId();
-		const content = { type: 'diagram' as const, payload: payload as DiagramNote['payload'] };
+		const content = { type: 'diagram' as const, payload: built.value as DiagramNote['payload'] };
 		const note = await draftNewNote(this.store, topic, chunkId, content, deviceId);
 		const { result: specs } = generateCards(content);
 		const cards = specs.map((spec) =>

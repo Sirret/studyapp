@@ -270,6 +270,8 @@ export const IMPORT_BOX_ROUNDING = 0.001;
 /** Largest diagram drawn; bigger ones show "too big to draw, edit as text" (Decisions log "Phase 6 Q4"). */
 export const DIAGRAM_MAX_NODES = 24;
 export const DIAGRAM_MAX_EDGES = 40;
+/** Fewest layers a stack diagram has (import `@diagram stack` and the diagram editor). */
+export const DIAGRAM_MIN_STACK_LAYERS = 2;
 /** Node box size in layout units (1 unit = 1 CSS px at scale 1): width grows with the label. */
 export const DIAGRAM_NODE = { minWidth: 96, maxWidth: 220, charWidth: 9, height: 44 } as const;
 /** Gaps between nodes in one layer (x) and between layers (y), in layout units. */

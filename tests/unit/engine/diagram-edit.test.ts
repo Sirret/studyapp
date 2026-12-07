@@ -517,3 +517,31 @@ describe('mergeDiagram drops saved positions of removed nodes (Phase 6 review)',
 		expect(result.layout).toBeUndefined();
 	});
 });
+
+describe('mergeDiagram keeps flow descriptions the text cannot show (Decisions "UX pass 2f diagram rows")', () => {
+	it('a kept flow node keeps its role; a new or renamed one has none', () => {
+		const previous = storedFlow([['Client', 'Server']]);
+		previous.nodes = previous.nodes.map((n) => ({ ...n, role: `${n.label} role` }));
+		const { result } = mergeDiagram(
+			previous,
+			parsedFlow([
+				['client', 'Server'],
+				['Server', 'Cache']
+			]),
+			'',
+			idSource().newId
+		);
+		expect(result.nodes.map((n) => [n.label, n.role])).toEqual([
+			['client', 'Client role'],
+			['Server', 'Server role'],
+			['Cache', undefined]
+		]);
+	});
+
+	it('a stack still takes its roles from the text only', () => {
+		const previous = storedStack(['A', 'B']);
+		previous.nodes = previous.nodes.map((n) => ({ ...n, role: 'old' }));
+		const { result } = mergeDiagram(previous, parsedStack(['A', 'B']), '', idSource().newId);
+		expect(result.nodes.every((n) => n.role === undefined)).toBe(true);
+	});
+});

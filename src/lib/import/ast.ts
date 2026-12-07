@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { DIAGRAM_MIN_STACK_LAYERS } from '#lib/config/defaults.ts';
 import { PrioritySchema } from '#lib/db/schemas/common.ts';
 import { MIN_STEPS } from '#lib/db/schemas/note.ts';
 
 /** Fewest things a comparison table compares. */
 export const MIN_COMPARE_ITEMS = 2;
 /** Fewest layers a `@diagram stack` has. */
-export const MIN_STACK_LAYERS = 2;
+export const MIN_STACK_LAYERS = DIAGRAM_MIN_STACK_LAYERS;
 
 const LineSchema = z.number().int().positive();
 const TextSchema = z.string().min(1);

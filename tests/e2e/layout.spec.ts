@@ -167,7 +167,17 @@ test.describe('layout', { tag: '@both' }, () => {
 		const add = page.url();
 		await page.getByLabel('Card type').selectOption({ label: 'Diagram' });
 		await page.getByLabel('Diagram name').fill('Layers');
-		await page.locator('[data-diagram-text]').fill('Application\nTransport\nNetwork\nLink');
+		// The rows editor (UX pass Q13): a flow's arrow row (two lists side by side) fits too.
+		await page.getByRole('button', { name: 'Arrows', exact: true }).click();
+		const arrow = page.locator('[data-draft-arrow]').first();
+		await expectWithinWidth(page, arrow);
+		await expectWithinWidth(page, page.locator('[data-add-arrow]'));
+		await page.getByRole('button', { name: 'Layers', exact: true }).click();
+		const rows = page.locator('[data-diagram-rows="stack"]');
+		await rows.getByLabel('Layer 1', { exact: true }).fill('Application');
+		await rows.getByLabel('Layer 2', { exact: true }).fill('Transport');
+		await expectWithinWidth(page, rows.locator('[data-draft-box]').first());
+		await expectWithinWidth(page, rows.locator('[data-remove-box]').first());
 		await expectWithinWidth(page, page.locator('[data-make-diagram]'));
 		await expectNoSidewaysScroll(page);
 		await page.locator('[data-make-diagram]').click();

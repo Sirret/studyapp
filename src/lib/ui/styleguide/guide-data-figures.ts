@@ -3,7 +3,7 @@
  * is a small inline SVG, so screenshots never depend on a stored image; diagram layouts come from
  * the real preview, as the editor's would. Nothing here is stored.
  */
-import { previewDiagram } from '#lib/services/figure-edit.ts';
+import { previewDiagram, type DiagramDraft, type DraftProblem } from '#lib/services/figure-edit.ts';
 import type { OcclusionEdit } from '#lib/services/occlusion-service.ts';
 import type {
 	ConnectSpec,
@@ -140,5 +140,29 @@ export const SAMPLE_EDIT: OcclusionEdit = {
 	title: ''
 };
 
-export const SAMPLE_FLOW_TEXT = FLOW_TEXT;
-export const SAMPLE_FLOW_NODES = flow.nodes.map((n) => ({ id: n.id, label: n.label ?? '' }));
+/** The rows editor's samples (UX pass 2f): a stack, and a flow after a refused save. */
+export const SAMPLE_STACK_DRAFT: DiagramDraft = {
+	kind: 'stack',
+	boxes: [
+		{ key: 'l1', id: 'l1', label: 'Application', role: 'what the user sees' },
+		{ key: 'l2', id: 'l2', label: 'Transport', role: 'ports, delivery' },
+		{ key: 'l3', id: 'l3', label: 'Network', role: '' }
+	],
+	arrows: []
+};
+export const SAMPLE_FLOW_DRAFT: DiagramDraft = {
+	kind: 'flow',
+	boxes: [
+		{ key: 'b1', id: 'b1', label: 'Scan', role: 'reads the table' },
+		{ key: 'b2', id: 'b2', label: 'Filter', role: '' },
+		{ key: 'b3', label: '', role: '' }
+	],
+	arrows: [
+		{ key: 'a1', from: 'b1', to: 'b2', label: 'rows' },
+		{ key: 'a2', from: 'b2', to: '', label: '' }
+	]
+};
+export const SAMPLE_DRAFT_PROBLEMS: DraftProblem[] = [
+	{ key: 'b3', field: 'label', message: 'Give this box a name.' },
+	{ key: 'a2', field: 'to', message: 'Choose where this arrow ends.' }
+];
