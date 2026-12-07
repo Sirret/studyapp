@@ -11,7 +11,7 @@ import type { Topic, TopicBeforeImport } from '#lib/db/schemas/course.ts';
 import type { PlannedTopic } from '#lib/import/build.ts';
 import { sectionFingerprint } from '#lib/import/duplicates.ts';
 import { imageKey } from '#lib/import/zip.ts';
-import { matchTopic, type TopicChoice } from './import-map.ts';
+import { defaultChoice, topicMatches, type TopicChoice } from './import-map.ts';
 import { toNoteFields } from './import-notes.ts';
 import type { PreparedImage } from './import-service.ts';
 
@@ -27,6 +27,25 @@ export interface ImportDraftInput {
 
 function nextOrder(records: { order: number }[]): number {
 	return records.reduce((next, record) => Math.max(next, record.order + 1), 0);
+}
+
+/**
+ * The existing topic a planned one updates, by the student's choice, else `defaultChoice`;
+ * undefined for a new topic. Commit checks the choices first (`resolveChoices`), so a missing or
+ * stray choice here is a bug.
+ */
+function chosenTopic(
+	existing: readonly Topic[],
+	planned: PlannedTopic,
+	choices: ReadonlyMap<string, TopicChoice> | undefined
+): Topic | undefined {
+	const matches = topicMatches(existing, planned);
+	const choice = choices?.get(planned.name) ?? defaultChoice(matches);
+	if (!choice) throw new Error(`No choice for "${planned.name}"`);
+	if (choice.kind === 'new') return undefined;
+	const topic = matches.find((match) => match.id === choice.topicId);
+	if (!topic) throw new Error(`"${planned.name}" can't update that topic`);
+	return topic;
 }
 
 /** A tapped placement applies, priority can rise but never fall, and the Import v2 fields update. */
@@ -115,7 +134,7 @@ export class ImportBatchDrafter {
 		const existing = await this.store.topics.listByCourse(input.courseId);
 		let order = nextOrder(existing);
 		for (const planned of input.topics) {
-			const match = matchTopic(existing, planned);
+			const match = chosenTopic(existing, planned, input.choices);
 			const topicId = match
 				? this.draftTopicChange(match, planned, input.placements)
 				: this.draftNewTopic(input, planned, order++);

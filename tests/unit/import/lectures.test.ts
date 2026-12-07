@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { CourseMap } from '#lib/db/schemas/course.ts';
 import { readKeyWords } from '#lib/import/key-words.ts';
-import { normalizeFrom, sharesLecture } from '#lib/import/lectures.ts';
+import { lectureNumber, normalizeFrom, sharesLecture } from '#lib/import/lectures.ts';
 import {
 	BASE_PROMPT,
 	GOAL_BLOCKS,
@@ -170,5 +170,13 @@ describe('prompt-v2', () => {
 			expect(prompt).toContain(part);
 		expect(prompt).not.toContain(GOAL_BLOCKS.learn);
 		expect(prompt.trimEnd().endsWith(MATERIAL)).toBe(true);
+	});
+});
+
+describe('lecture numbers with leading zeros', () => {
+	// Decisions log "UX pass 2e import": digits are read by value.
+	it('reads "Lecture 01" as 1 and matches "Lecture I"', () => {
+		expect(lectureNumber('Lecture 01')).toBe(1);
+		expect(sharesLecture(['Lecture 01'], ['Lecture I'])).toBe(true);
 	});
 });

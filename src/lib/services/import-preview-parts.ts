@@ -101,12 +101,15 @@ export async function imageIdentity(
 	return { ofFile: (file) => byKey.get(imageKey(file)), ofMedia: (mediaId) => mediaId };
 }
 
-/** What one planned topic adds, for the preview; `existing` is the course topic it joins. */
-export function topicPreview(topic: PlannedTopic, existing: Topic | undefined): TopicPreview {
+/**
+ * What one planned topic adds, for the preview: every course topic it could update (`matches`),
+ * and `existing` when there is exactly one.
+ */
+export function topicPreview(topic: PlannedTopic, matches: Topic[]): TopicPreview {
 	return {
 		name: topic.name,
-		existing,
-		matches: existing ? [existing] : [],
+		existing: matches.length === 1 ? matches[0] : undefined,
+		matches,
 		chunks: topic.chunks.length,
 		notes: topic.notes.length,
 		cards: topic.notes.reduce((sum, note) => sum + note.cards.length, 0)

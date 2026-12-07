@@ -3,6 +3,7 @@ import type { Course, CourseMap, ImportGoal, Topic } from '#lib/db/schemas/cours
 import type { ImportPlan, PlannedTopic } from '#lib/import/build.ts';
 import { sharesLecture } from '#lib/import/lectures.ts';
 import { resumePrompt } from '#lib/import/prompt-v2.ts';
+import type { Result } from '#lib/util/result.ts';
 
 /**
  * Import v2 on the service side: which existing topic an imported one updates, the map's
@@ -22,22 +23,6 @@ export interface ChecklistItem {
 }
 
 /**
- * The existing topic an imported one updates: same key (a key reopens its own topic, even when
- * another topic shares a lecture), then shared lecture, then same name.
- *
- * @see Decisions log "Import v2: topics by key", "UX pass Part E"
- */
-export function matchTopic(existing: readonly Topic[], planned: PlannedTopic): Topic | undefined {
-	return (
-		(planned.key ? existing.find((topic) => topic.key === planned.key) : undefined) ??
-		(planned.from.length > 0
-			? existing.find((topic) => sharesLecture(topic.from ?? [], planned.from))
-			: undefined) ??
-		existing.find((topic) => topic.name === planned.name)
-	);
-}
-
-/**
  * Where an imported topic goes on re-import: into an existing topic, or a new topic of its own.
  *
  * @see Decisions log "UX pass Q7", "UX pass 2e import"
@@ -51,8 +36,16 @@ export type TopicChoice = { kind: 'update'; topicId: TopicId } | { kind: 'new' }
  *
  * @see Decisions log "UX pass Q7", "UX pass Q8", "Import v2: topics by key"
  */
-export function topicMatches(_existing: readonly Topic[], _planned: PlannedTopic): Topic[] {
-	throw new Error('not implemented');
+export function topicMatches(existing: readonly Topic[], planned: PlannedTopic): Topic[] {
+	const inOrder = [...existing].sort((a, b) => a.order - b.order);
+	const byKey = planned.key ? inOrder.find((topic) => topic.key === planned.key) : undefined;
+	if (byKey) return [byKey];
+	const byLecture =
+		planned.from.length > 0
+			? inOrder.filter((topic) => sharesLecture(topic.from ?? [], planned.from))
+			: [];
+	if (byLecture.length > 0) return byLecture;
+	return inOrder.filter((topic) => topic.name === planned.name).slice(0, 1);
 }
 
 /**
@@ -61,8 +54,34 @@ export function topicMatches(_existing: readonly Topic[], _planned: PlannedTopic
  *
  * @see Decisions log "UX pass Q7"
  */
-export function defaultChoice(_matches: readonly Topic[]): TopicChoice | undefined {
-	throw new Error('not implemented');
+export function defaultChoice(matches: readonly Topic[]): TopicChoice | undefined {
+	const [only] = matches;
+	if (!only) return { kind: 'new' };
+	return matches.length === 1 ? { kind: 'update', topicId: only.id } : undefined;
+}
+
+/**
+ * Where each imported topic goes: the student's choice, else `defaultChoice`. Refuses (with the
+ * sentence to show) when a topic with several matches has no choice, or a choice names a topic
+ * outside its matches, so commit writes nothing.
+ *
+ * @see Decisions log "UX pass Q7", "UX pass 2e import"
+ */
+export function resolveChoices(
+	existing: readonly Topic[],
+	planned: readonly PlannedTopic[],
+	choices: ReadonlyMap<string, TopicChoice>
+): Result<Map<string, TopicChoice>, string> {
+	const resolved = new Map<string, TopicChoice>();
+	for (const topic of planned) {
+		const matches = topicMatches(existing, topic);
+		const choice = choices.get(topic.name) ?? defaultChoice(matches);
+		if (!choice) return { ok: false, error: `Choose where “${topic.name}” goes.` };
+		if (choice.kind === 'update' && !matches.some((match) => match.id === choice.topicId))
+			return { ok: false, error: `“${topic.name}” can't update that topic; choose again.` };
+		resolved.set(topic.name, choice);
+	}
+	return { ok: true, value: resolved };
 }
 
 /** The map's topics, ticked when this paste or the course already has them. */

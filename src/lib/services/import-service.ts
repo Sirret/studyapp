@@ -35,9 +35,10 @@ import {
 } from './import-preview-parts.ts';
 import {
 	mapChecklist,
-	matchTopic,
 	nextCourseMap,
+	resolveChoices,
 	resumeFor,
+	topicMatches,
 	type ChecklistItem,
 	type TopicChoice
 } from './import-map.ts';
@@ -216,7 +217,7 @@ export class ImportService {
 			plan,
 			images: images.filter(isUsed),
 			errors: [...parsed.errors, ...built.errors].sort((a, b) => a.line - b.line),
-			topics: plan.topics.map((topic) => topicPreview(topic, matchTopic(existing, topic))),
+			topics: plan.topics.map((topic) => topicPreview(topic, topicMatches(existing, topic))),
 			noteCounts: countNoteTypes(plan),
 			boxCounts: countBoxes(plan),
 			cardCount: plan.topics.flatMap((topic) => topic.notes).flatMap((note) => note.cards).length,
@@ -248,6 +249,19 @@ export class ImportService {
 		return perTopic.flat();
 	}
 
+	/** The course to write into and every topic's choice, or why the commit is refused. */
+	private async commitTarget(
+		courseId: CourseId,
+		preview: ImportPreview,
+		choices: ReadonlyMap<string, TopicChoice>
+	): Promise<Result<{ course: Course; resolved: Map<string, TopicChoice> }, string>> {
+		const course = await this.store.courses.get(courseId);
+		if (!course) return { ok: false, error: 'That course no longer exists.' };
+		const existing = await this.store.topics.listByCourse(courseId);
+		const resolved = resolveChoices(existing, preview.plan.topics, choices);
+		return resolved.ok ? { ok: true, value: { course, resolved: resolved.value } } : resolved;
+	}
+
 	/**
 	 * Writes a previewed import, all or nothing. A placement missing from `placements` leaves an
 	 * existing topic as it is and starts a new one as unread. `choices` (by imported topic name)
@@ -264,8 +278,9 @@ export class ImportService {
 		goal?: ImportGoal,
 		choices: ReadonlyMap<string, TopicChoice> = new Map()
 	): Promise<Result<ImportSummary, string>> {
-		const course = await this.store.courses.get(courseId);
-		if (!course) return { ok: false, error: 'That course no longer exists.' };
+		const ready = await this.commitTarget(courseId, preview, choices);
+		if (!ready.ok) return ready;
+		const { course, resolved } = ready.value;
 		try {
 			const deviceId = await this.store.getDeviceId();
 			const importId = this.newId() as ImportId;
@@ -275,7 +290,7 @@ export class ImportService {
 				topics: preview.plan.topics,
 				images: preview.images,
 				placements,
-				choices
+				choices: resolved
 			});
 			const map = nextCourseMap(course, preview.plan, goal);
 			const lastImport: LastImport = {
