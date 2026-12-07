@@ -96,10 +96,10 @@ describe('gradeIdeaUnit', () => {
 		expect(result.missing).toEqual([2]);
 	});
 
-	it('counts as recognition when the student ticked a word the app did not pre-tick', () => {
+	it('counts as full when the student ticked only one word the app did not pre-tick', () => {
 		const { result } = gradeIdeaUnit({ typed, keyWords: KEYS, ticked: [0, 1, 2] });
 		expect(result.correct).toBe(true);
-		expect(result.weight).toBe('recognition');
+		expect(result.weight).toBe('full');
 		expect(result.preTicked).toEqual([0, 1]);
 	});
 

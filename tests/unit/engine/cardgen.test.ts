@@ -46,9 +46,7 @@ describe('generateCards', () => {
 			type: 'fact',
 			payload: { term: 'a', definition: 'w, x, y, z', keyWords: ['w', 'x', 'y', 'z'], list: true }
 		} satisfies NoteContent;
-		expect(cardsFor(note)).toEqual([
-			{ variant: 'fwd', path: ['listPick', 'listNot', 'listN', 'listAll'] }
-		]);
+		expect(cardsFor(note)).toEqual([{ variant: 'fwd', path: ['listPick', 'listNot', 'listN'] }]);
 	});
 
 	it('asks a short starred list whole only (listAll)', () => {

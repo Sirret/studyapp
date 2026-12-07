@@ -158,7 +158,7 @@ export function planSession(input: PlanInput): Traced<SessionSnapshot> {
 
 /**
  * Starts cleanup once every card is done (round queue and backlog empty): every card that failed
- * this session goes into the backlog once, lowest retrievability first (ties by card ID), needing
+ * this session and wasn't skipped goes into the backlog once, lowest retrievability first (ties by card ID), needing
  * one more counting correct, with phase `cleanup`. Sets `cleanup`, so it happens once. Returns the
  * state unchanged if cards remain or cleanup already ran.
  *
@@ -173,7 +173,7 @@ export function startCleanup(
 	}
 	const recallOf = (id: CardId) => retrievability[id] ?? 0;
 	const failed = (Object.keys(state.cards) as CardId[])
-		.filter((id) => state.cards[id]?.failed)
+		.filter((id) => state.cards[id]?.failed && state.cards[id]?.skipped !== true)
 		.sort((a, b) => recallOf(a) - recallOf(b) || compareText(a, b));
 	const cards = { ...state.cards };
 	for (const id of failed) {

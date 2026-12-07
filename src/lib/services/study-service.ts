@@ -13,7 +13,7 @@ import { microHint, type MicroHint } from '#lib/engine/hint.ts';
 import { rngFor } from '#lib/engine/rng.ts';
 import { toPlanCard } from '#lib/engine/session.ts';
 import type { SessionView } from './session-service.ts';
-import { addAccepted } from './study-claim.ts';
+import { addAccepted, claimCounts } from './study-claim.ts';
 import { isReady, lastReviewId, sessionSummary } from './study-summary.ts';
 import { answerOf, creditedIn, isReview, selfRatedOf, type Shown } from './study-answer.ts';
 import { loadCourse, practiceCards, type CourseMaterial } from './study-course.ts';
@@ -163,52 +163,41 @@ export class StudyService {
 		return addAccepted(this.deps, this.acceptTarget(id), input);
 	}
 
-	/**
-	 * Skip the card on screen: it leaves this session unanswered (`SessionService.skip`).
-	 *
-	 * @see Decisions log "Skip: leaves the session, no grade, no FSRS change"
-	 */
+	/** Skip the card on screen (`SessionService.skip`). @see Decisions log "Skip: …" */
 	async skip(id: SessionId): Promise<StudyView> {
-		void id;
-		throw new Error('not implemented');
+		return this.present(await this.deps.sessions.skip(id));
 	}
 
 	/** Undo the last skip (`SessionService.undoSkip`). */
 	async undoSkip(id: SessionId): Promise<StudyView> {
-		void id;
-		throw new Error('not implemented');
+		return this.present(await this.deps.sessions.undoSkip(id));
 	}
 
-	/**
-	 * "Continue" after a wrong answer (`SessionService.moveOn`): the card comes back once in
-	 * cleanup, never in a loop.
-	 *
-	 * @see Decisions log "Wrong answer: Continue moves on"
-	 */
+	/** "Continue" after a wrong answer (`SessionService.moveOn`). @see Decisions log "Wrong answer: …" */
 	async moveOn(id: SessionId): Promise<StudyView> {
-		void id;
-		throw new Error('not implemented');
+		return this.present(await this.deps.sessions.moveOn(id));
 	}
 
 	/**
-	 * "I was right" on the typed answer just checked wrong. Shape `type`: `acceptTyped` (the text
-	 * joins the accept list; counts only if it passes the collision guard). Shapes `list` and
-	 * `ideaUnit`: a `markedRight` event naming the review; nothing joins an accept list. When it
-	 * counts, the card is done for this session (`SessionService.claimRight`) and the card is
-	 * replayed. `view` is the session after the claim (unchanged when it didn't count).
-	 *
+	 * "I was right" on the typed answer just checked wrong: `type` via the accept list
+	 * (`acceptTyped`, counts if it passes the guard); `list`/`ideaUnit` via `markedRight`. When it
+	 * counts, the card is done for this session (`SessionService.claimRight`).
 	 * @see Decisions log "I was right on every typed format"
 	 */
 	async iWasRight(
 		id: SessionId,
 		input: { typed?: string; reviewEventId?: EventId }
 	): Promise<{ counted: boolean; view: StudyView }> {
-		void id;
-		void input;
-		throw new Error('not implemented');
+		const counted = await claimCounts(this.deps, this.answered.get(id), input, (typed) =>
+			this.acceptTyped(id, typed)
+		);
+		const session = counted
+			? await this.deps.sessions.claimRight(id)
+			: await this.deps.sessions.resume(id);
+		if (!session) throw new Error(`No session ${id}`);
+		return { counted, view: await this.present(session) };
 	}
 
-	/** Opens the next round; see `SessionService.continueRound`. */
 	/**
 	 * An image's bytes, for a figure (`spec.figure.mediaId`) or "Show original" (`sourceMediaId`);
 	 * `null` when it is gone. The screen makes the object URL (`createMediaUrl`) and revokes it.
@@ -219,6 +208,7 @@ export class StudyService {
 		return (await this.deps.repos.media.get(id))?.blob ?? null;
 	}
 
+	/** Opens the next round; see `SessionService.continueRound`. */
 	async continueRound(id: SessionId, options: { afterBreak: boolean }): Promise<StudyView> {
 		return this.present(await this.deps.sessions.continueRound(id, options));
 	}

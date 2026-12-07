@@ -134,7 +134,7 @@ function answerFirst(
 		return [withCard(state, cardId, { ...next, done: true }, { queue: rest }), 'done'];
 	}
 	if (!answer.correct) return [withCard(state, cardId, next, { clearing: cardId }), 'clearing'];
-	if (isCriterionMet(next)) {
+	if (isCriterionMet(next) || answer.final === true) {
 		return [withCard(state, cardId, { ...next, done: true }, { queue: rest }), 'done'];
 	}
 	const queue = reinsert(state.queue, lagAfterCorrect(next.count));
@@ -145,7 +145,7 @@ function answerFirst(
  * Applies an answer to the current card and returns the next snapshot.
  *
  * - First attempt, `none` weight: the card is done and leaves the queue.
- * - First attempt, correct: count + 1; done when the criterion is met, else reinserted at
+ * - First attempt, correct: count + 1; done when the criterion is met or the answer is `final`, else reinserted at
  *   `lagAfterCorrect(count)` within the round's queue.
  * - First attempt, wrong: count reset, `failed`, and the card stays at the head as `clearing`.
  * - Clearing, correct: reinserted at `ERROR_LAG`. Clearing, wrong: stays at the head.

@@ -9,23 +9,23 @@ import type {
 	SessionId,
 	Weight
 } from '#lib/db/schemas/common.ts';
-import type { ReviewEvent } from '#lib/db/schemas/event.ts';
+import type { NewStudyEvent, ReviewEvent } from '#lib/db/schemas/event.ts';
 import type { RoundBy, Session, SessionSnapshot } from '#lib/db/schemas/session.ts';
 import { weightOf } from '#lib/engine/exercise-kinds.ts';
-import { retrievabilityAt } from '#lib/engine/fsrs.ts';
 import { queueWeight } from '#lib/engine/practice.ts';
 import { applyAnswer, currentItem, type CurrentItem } from '#lib/engine/queue.ts';
+import { claimRight, moveOn, skipCard } from '#lib/engine/queue-moves.ts';
 import { checkRoundEnd, roundSummary, startRound, type RoundSummary } from '#lib/engine/round.ts';
 import {
 	isSessionComplete,
 	planSession,
 	sessionPhase,
-	startCleanup,
 	type PlanCard
 } from '#lib/engine/session.ts';
+import type { Traced } from '#lib/engine/trace.ts';
 import type { Logger } from '#lib/log/logger.ts';
 import type { ReplayConfigSource, ReplayService } from './replay-service.ts';
-import { answerEvent } from './session-events.ts';
+import { answerEvent, stateKey, withCleanup } from './session-events.ts';
 
 /** What `SessionService` needs; all injected so tests can pass fakes. */
 export interface SessionServiceDeps {
@@ -100,6 +100,8 @@ export interface SessionView {
 export class SessionService {
 	/** The last pending change per session; each new change waits for it. */
 	private readonly pending = new Map<SessionId, Promise<unknown>>();
+	/** The session before and after its last skip, for `undoSkip` (memory only, one level). */
+	private readonly undo = new Map<SessionId, { before: Session; after: Session }>();
 
 	constructor(private readonly deps: SessionServiceDeps) {}
 
@@ -157,49 +159,71 @@ export class SessionService {
 	}
 
 	/**
-	 * Skip: the current card leaves the session unanswered (`skipCard`), logged as a `skip` event
-	 * together with the new snapshot; no review, no replay. Keeps the session as it was before, for
-	 * `undoSkip`.
-	 *
-	 * @see Decisions log "Skip: leaves the session, no grade, no FSRS change"
+	 * Skip (`skipCard`): a `skip` event saved with the snapshot; no review, no replay. Keeps the
+	 * session from before for `undoSkip`. @see Decisions log "Skip: leaves the session, …"
 	 */
 	skip(id: SessionId): Promise<SessionView> {
-		void id;
-		throw new Error('not implemented');
+		return this.serially(id, async () => {
+			const before = await this.load(id);
+			const after = await this.move(before, skipCard, (cardId) => ({
+				type: 'skip',
+				cardId,
+				sessionId: id,
+				mode: before.mode
+			}));
+			this.undo.set(id, { before, after });
+			return this.view(after);
+		});
 	}
 
 	/**
-	 * Undo the last skip: restores the session as it was before it, only if nothing changed since
-	 * (same queue, backlog, round answers and end); otherwise returns the session as it is. The
-	 * `skip` event stays (append-only).
-	 *
-	 * @see Decisions log "Skip: leaves the session, no grade, no FSRS change"
+	 * Undo the last skip: restores the session from before it only if nothing changed since
+	 * (`stateKey`); the `skip` event stays (append-only). @see Decisions log "Skip: …"
 	 */
 	undoSkip(id: SessionId): Promise<SessionView> {
-		void id;
-		throw new Error('not implemented');
+		return this.serially(id, async () => {
+			const session = await this.load(id);
+			const last = this.undo.get(id);
+			this.undo.delete(id);
+			if (!last || stateKey(session) !== stateKey(last.after)) return this.view(session);
+			await this.deps.sessions.save(last.before);
+			this.deps.logger.info('session', 'skip undone', { id });
+			return this.view(last.before);
+		});
 	}
 
-	/**
-	 * "Continue" after a wrong answer: the card being cleared leaves the round (`moveOn`); cleanup
-	 * brings it back once. No event.
-	 *
-	 * @see Decisions log "Wrong answer: Continue moves on"
-	 */
+	/** "Continue" after a wrong answer (`moveOn`); no event. @see Decisions log "Wrong answer: …" */
 	moveOn(id: SessionId): Promise<SessionView> {
-		void id;
-		throw new Error('not implemented');
+		return this.serially(id, async () => this.view(await this.move(await this.load(id), moveOn)));
 	}
 
 	/**
-	 * "I was right" that counts: the card being cleared is done for this session (`claimRight`).
-	 * The event that re-judges the review is the caller's (`acceptAdded` or `markedRight`).
-	 *
+	 * "I was right" that counts (`claimRight`); the re-judging event is the caller's.
 	 * @see Decisions log "I was right on every typed format"
 	 */
 	claimRight(id: SessionId): Promise<SessionView> {
-		void id;
-		throw new Error('not implemented');
+		return this.serially(id, async () =>
+			this.view(await this.move(await this.load(id), claimRight))
+		);
+	}
+
+	/**
+	 * Applies a queue move to the current card, ends the round if it emptied, saves (with `event`
+	 * in the same transaction when given) and settles (cleanup, end).
+	 */
+	private async move(
+		session: Session,
+		change: (state: SessionSnapshot, cardId: CardId) => Traced<SessionSnapshot>,
+		event?: (cardId: CardId) => NewStudyEvent
+	): Promise<Session> {
+		const item = session.endedAt === undefined ? currentItem(session.snapshot) : null;
+		if (!item) throw new Error(`Session ${session.id} has no current card`);
+		const moved = change(session.snapshot, item.cardId);
+		const next = this.updated(session, checkRoundEnd(moved.result, this.deps.clock()).result);
+		if (event) await this.deps.events.appendWithSession(event(item.cardId), next);
+		else await this.deps.sessions.save(next);
+		this.deps.logger.debug('session', 'move', moved.trace);
+		return this.settle(next);
 	}
 
 	private serially(id: SessionId, change: () => Promise<SessionView>): Promise<SessionView> {
@@ -222,7 +246,8 @@ export class SessionService {
 			cardId: item.cardId,
 			correct: input.correct,
 			weight: queueWeight(session.mode, input.weight ?? weightOf(input.kind)),
-			...(input.hinted ? { hinted: true } : {})
+			...(input.hinted ? { hinted: true } : {}),
+			...(input.final ? { final: true } : {})
 		});
 		const snapshot = checkRoundEnd(answered.result, this.deps.clock()).result;
 		const next = this.updated(session, snapshot);
@@ -244,23 +269,10 @@ export class SessionService {
 		const { snapshot } = session;
 		const cardsLeft = snapshot.queue.length > 0 || snapshot.backlog.length > 0;
 		if (cardsLeft || snapshot.cleanup || session.endedAt !== undefined) return session;
-		const next = this.updated(session, await this.withCleanup(snapshot));
+		const next = this.updated(session, await withCleanup(this.deps, snapshot));
 		await this.deps.sessions.save(next);
 		if (next.endedAt !== undefined) this.deps.logger.info('session', 'ended', { id: next.id });
 		return next;
-	}
-
-	/** Starts cleanup, weakest (lowest retrievability) first. */
-	private async withCleanup(snapshot: SessionSnapshot): Promise<SessionSnapshot> {
-		const now = this.deps.clock();
-		const config = await this.deps.replayConfig();
-		const ids = Object.keys(snapshot.cards) as CardId[];
-		const cards = await Promise.all(ids.map((cardId) => this.deps.cards.get(cardId)));
-		const retrievability: Record<CardId, number> = {};
-		ids.forEach((cardId, i) => {
-			retrievability[cardId] = retrievabilityAt(cards[i]?.fsrs ?? null, now, config.fsrs);
-		});
-		return startCleanup(snapshot, retrievability).result;
 	}
 
 	private updated(session: Session, snapshot: SessionSnapshot): Session {

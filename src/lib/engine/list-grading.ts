@@ -25,14 +25,14 @@ export function listRequired(itemCount: number): number {
 
 /**
  * The path of a list fact's card: `listAll` alone when the list has at most `LIST_ALL_ONLY_MAX`
- * items; otherwise `listPick`, `listNot`, `listN`, `listAll` (recognition first, then recall, like
- * other paths). Never a reverse card (cardgen).
+ * items; otherwise `listPick`, `listNot`, `listN` (recognition first, then recall, like other
+ * paths): a longer list is never required whole. Never a reverse card (cardgen).
  *
- * @see Decisions log "Phase 8.6 Q9"; SESSION_NOTES D4, J
+ * @see Decisions log "Phase 8.6 Q9", "Long lists: name N of M; full list optional"; SESSION_NOTES D4, J
  */
 export function listPath(itemCount: number): ExerciseKind[] {
 	if (itemCount <= LIST_ALL_ONLY_MAX) return ['listAll'];
-	return ['listPick', 'listNot', 'listN', 'listAll'];
+	return ['listPick', 'listNot', 'listN'];
 }
 
 /**
@@ -58,9 +58,21 @@ export function markListEntries(
 	items: readonly string[],
 	typed: readonly string[]
 ): ListEntryMark[] {
-	void items;
-	void typed;
-	throw new Error('not implemented');
+	const normalized = items.map(normalizeAnswer);
+	const named = new Set<number>();
+	const marks: ListEntryMark[] = [];
+	typed.forEach((raw, index) => {
+		const entry = normalizeAnswer(raw);
+		if (entry === '') return;
+		const item = itemOf(entry, normalized);
+		if (item === null) marks.push({ index, mark: 'wrong', item: null });
+		else if (named.has(item)) marks.push({ index, mark: 'duplicate', item });
+		else {
+			named.add(item);
+			marks.push({ index, mark: normalized[item] === entry ? 'right' : 'typo', item });
+		}
+	});
+	return marks;
 }
 
 const ascending = (values: Iterable<number>) => [...values].sort((a, b) => a - b);
@@ -98,16 +110,9 @@ export function gradeListTyped(input: {
 	typed: readonly string[];
 	required: number;
 }): Traced<ListGrade> {
-	const items = input.items.map(normalizeAnswer);
-	const valid = new Set<number>();
-	const wrong: number[] = [];
-	input.typed.forEach((raw, index) => {
-		const entry = normalizeAnswer(raw);
-		if (entry === '') return;
-		const item = itemOf(entry, items);
-		if (item === null) wrong.push(index);
-		else valid.add(item);
-	});
+	const marks = markListEntries(input.items, input.typed);
+	const valid = new Set(marks.flatMap((m) => (m.item !== null ? [m.item] : [])));
+	const wrong = marks.filter((m) => m.mark === 'wrong').map((m) => m.index);
 	const result: ListGrade = {
 		correct: valid.size >= input.required,
 		valid: ascending(valid),

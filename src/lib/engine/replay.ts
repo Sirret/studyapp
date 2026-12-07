@@ -102,15 +102,17 @@ function cardOfEvent(event: StudyEvent): CardId | undefined {
 }
 
 /**
- * Reviews re-judged by "I was right": an `acceptAdded` naming a review makes it count as correct,
- * whatever order the two arrive in.
+ * Reviews re-judged by "I was right": an `acceptAdded` or `markedRight` naming a review makes it
+ * count as correct, whatever order the two arrive in.
  *
- * @see BUILD_PLAN §6.10 (accept list) and Decisions log (Phase 5: "I was right")
+ * @see BUILD_PLAN §6.10 (accept list) and Decisions log (Phase 5: "I was right"; "I was right on
+ *   every typed format")
  */
 function rejudged(events: readonly StudyEvent[]): StudyEvent[] {
 	const ids = new Set<string>();
 	for (const event of events) {
 		if (event.type === 'acceptAdded' && event.reviewEventId) ids.add(event.reviewEventId);
+		if (event.type === 'markedRight') ids.add(event.reviewEventId);
 	}
 	if (ids.size === 0) return [...events];
 	return events.map((event) =>

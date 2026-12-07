@@ -52,9 +52,11 @@ describe('listPath', () => {
 		for (let m = 1; m <= LIST_ALL_ONLY_MAX; m += 1) expect(listPath(m)).toEqual(['listAll']);
 	});
 
-	it('is recognition first, then recall, from LIST_ALL_ONLY_MAX + 1 items', () => {
-		expect(listPath(LIST_ALL_ONLY_MAX + 1)).toEqual(['listPick', 'listNot', 'listN', 'listAll']);
-		expect(listPath(12)).toEqual(['listPick', 'listNot', 'listN', 'listAll']);
+	it('is recognition first, then recall, from LIST_ALL_ONLY_MAX + 1 items, never listAll', () => {
+		expect(listPath(LIST_ALL_ONLY_MAX + 1)).toEqual(['listPick', 'listNot', 'listN']);
+		expect(listPath(12)).toEqual(['listPick', 'listNot', 'listN']);
+		for (let m = LIST_ALL_ONLY_MAX + 1; m <= 10; m += 1)
+			expect(listPath(m)).not.toContain('listAll');
 	});
 
 	it('never contains a self-rated kind (no reverse or flip card for a list)', () => {

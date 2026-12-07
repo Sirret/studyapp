@@ -85,6 +85,7 @@ export function answerOf(
 		...(verdict.weight ? { weight: verdict.weight } : {}),
 		...(verdictKind ? { verdictKind } : {}),
 		...(shown.hinted ? { hinted: true } : {}),
+		...(verdict.final ? { final: true } : {}),
 		...(verdict.chosen === undefined ? {} : { chosen: verdict.chosen }),
 		...(verdict.chosenFromCardId ? { chosenFromCardId: verdict.chosenFromCardId } : {})
 	};

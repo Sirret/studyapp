@@ -1,10 +1,34 @@
 import type { CardRepo } from '#lib/db/repos/content-repos.ts';
-import type { ExerciseKind } from '#lib/db/schemas/common.ts';
+import type { CardId, ExerciseKind } from '#lib/db/schemas/common.ts';
 import type { NewStudyEvent } from '#lib/db/schemas/event.ts';
-import type { Session } from '#lib/db/schemas/session.ts';
+import type { Session, SessionSnapshot } from '#lib/db/schemas/session.ts';
 import { weightOf } from '#lib/engine/exercise-kinds.ts';
+import { retrievabilityAt } from '#lib/engine/fsrs.ts';
 import type { CurrentItem } from '#lib/engine/queue.ts';
-import type { AnswerInput } from './session-service.ts';
+import { startCleanup } from '#lib/engine/session.ts';
+import type { AnswerInput, SessionServiceDeps } from './session-service.ts';
+
+/** What must be unchanged for an undo: the queue, backlog, round answers and end. */
+export function stateKey(session: Session): string {
+	const { queue, backlog, round } = session.snapshot;
+	return JSON.stringify([queue, backlog, round.answers, round.index, session.endedAt ?? null]);
+}
+
+/** Starts cleanup (`startCleanup`), weakest (lowest retrievability now) first. */
+export async function withCleanup(
+	deps: Pick<SessionServiceDeps, 'clock' | 'replayConfig' | 'cards'>,
+	snapshot: SessionSnapshot
+): Promise<SessionSnapshot> {
+	const now = deps.clock();
+	const config = await deps.replayConfig();
+	const ids = Object.keys(snapshot.cards) as CardId[];
+	const cards = await Promise.all(ids.map((cardId) => deps.cards.get(cardId)));
+	const retrievability: Record<CardId, number> = {};
+	ids.forEach((cardId, i) => {
+		retrievability[cardId] = retrievabilityAt(cards[i]?.fsrs ?? null, now, config.fsrs);
+	});
+	return startCleanup(snapshot, retrievability).result;
+}
 
 const SELF_RATED_KINDS = ['flip', 'explainIt', 'blurt', 'redraw', 'exampleStudy'] as const;
 type SelfRatedKind = (typeof SELF_RATED_KINDS)[number];

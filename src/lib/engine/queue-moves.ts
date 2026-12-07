@@ -1,6 +1,38 @@
 import type { CardId } from '#lib/db/schemas/common.ts';
-import type { SessionSnapshot } from '#lib/db/schemas/session.ts';
+import type { SessionCard, SessionSnapshot } from '#lib/db/schemas/session.ts';
 import type { Traced } from './trace.ts';
+
+type Move = 'skip' | 'moveOn' | 'claimRight';
+
+/** The head card's state; throws unless `cardId` is the head (and, when asked, being cleared). */
+function headCard(state: SessionSnapshot, cardId: CardId, clearingOnly: boolean): SessionCard {
+	if (state.round.ended) throw new Error('The round has ended');
+	if (state.queue[0] !== cardId) throw new Error(`Card ${cardId} is not the current card`);
+	if (clearingOnly && state.clearing !== cardId) {
+		throw new Error(`Card ${cardId} is not being cleared`);
+	}
+	const card = state.cards[cardId];
+	if (!card) throw new Error(`Session has no state for card ${cardId}`);
+	return card;
+}
+
+/** The card leaves the queue and backlog with `changes`; `clearing` is cleared if it was it. */
+function leave(
+	state: SessionSnapshot,
+	cardId: CardId,
+	changes: Partial<SessionCard>,
+	move: Move
+): Traced<SessionSnapshot> {
+	const card = state.cards[cardId] as SessionCard;
+	const result: SessionSnapshot = {
+		...state,
+		queue: state.queue.filter((id) => id !== cardId),
+		backlog: state.backlog.filter((id) => id !== cardId),
+		clearing: state.clearing === cardId ? null : state.clearing,
+		cards: { ...state.cards, [cardId]: { ...card, ...changes, done: true } }
+	};
+	return { result, trace: [{ rule: 'queue.move', move, cardId }] };
+}
 
 /**
  * Skip: the current card (`queue[0]`, also while it is `clearing` after a wrong answer) leaves the
@@ -13,9 +45,8 @@ import type { Traced } from './trace.ts';
  * @see Decisions log "Skip: leaves the session, no grade, no FSRS change"
  */
 export function skipCard(state: SessionSnapshot, cardId: CardId): Traced<SessionSnapshot> {
-	void state;
-	void cardId;
-	throw new Error('not implemented');
+	headCard(state, cardId, false);
+	return leave(state, cardId, { skipped: true }, 'skip');
 }
 
 /**
@@ -28,9 +59,8 @@ export function skipCard(state: SessionSnapshot, cardId: CardId): Traced<Session
  * @see Decisions log "Wrong answer: Continue moves on"
  */
 export function moveOn(state: SessionSnapshot, cardId: CardId): Traced<SessionSnapshot> {
-	void state;
-	void cardId;
-	throw new Error('not implemented');
+	headCard(state, cardId, true);
+	return leave(state, cardId, {}, 'moveOn');
 }
 
 /**
@@ -42,7 +72,6 @@ export function moveOn(state: SessionSnapshot, cardId: CardId): Traced<SessionSn
  * @see Decisions log "I was right on every typed format"
  */
 export function claimRight(state: SessionSnapshot, cardId: CardId): Traced<SessionSnapshot> {
-	void state;
-	void cardId;
-	throw new Error('not implemented');
+	headCard(state, cardId, true);
+	return leave(state, cardId, { failed: false }, 'claimRight');
 }
