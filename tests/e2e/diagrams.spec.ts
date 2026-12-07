@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { OUT_OF_SPACE_MESSAGE } from '../../src/lib/services/storage-guard.ts';
 import { readTable } from './idb.ts';
 import { playOpenSession } from './play-session.ts';
+import { openAtPaste } from './import-flow.ts';
 
 /**
  * Phase 6 step 9 (WIP; BUILD_PLAN §7): pictures and diagrams end to end. A zip with an OSI-style
@@ -64,10 +65,7 @@ function withOrientation(jpeg: Buffer, orientation: number): Buffer {
 }
 
 async function newCourse(page: Page): Promise<void> {
-	await page.goto('/import');
-	await page.getByLabel('New course').fill('Databases');
-	await page.getByRole('button', { name: 'Create course' }).click();
-	await expect(page.getByRole('combobox', { name: 'Course' })).toHaveValue(/.+/);
+	await openAtPaste(page, 'Databases');
 }
 
 async function importZip(page: Page): Promise<void> {

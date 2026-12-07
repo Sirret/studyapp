@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { openAtPaste } from './import-flow.ts';
 
 /**
  * A two-topic Import v2 course for the Phase 8.6 specs: Security (summary; Crypto with key terms
@@ -48,10 +49,7 @@ HTTPS :: secure web traffic on port four four three
 
 /** Imports the course and opens its course page. */
 export async function openLearnCourse(page: Page): Promise<void> {
-	await page.goto('/import');
-	await page.getByLabel('New course').fill('Security and Networks');
-	await page.getByRole('button', { name: 'Create course' }).click();
-	await expect(page.getByRole('combobox', { name: 'Course' })).toHaveValue(/.+/);
+	await openAtPaste(page, 'Security and Networks');
 	await page.getByLabel("Paste the chatbot's text").fill(LEARN_TEXT);
 	await page.getByRole('button', { name: 'Check' }).click();
 	await page.getByRole('button', { name: 'Add to course' }).click();

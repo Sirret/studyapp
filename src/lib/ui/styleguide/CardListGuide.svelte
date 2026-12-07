@@ -1,19 +1,18 @@
 <!-- The card list and import fixes in the style guide (Phase 8.5). Dev builds only. -->
 <script lang="ts">
-	import { SvelteMap } from 'svelte/reactivity';
 	import CardRow from '../card-list/CardRow.svelte';
 	import NoteEditor from '../card-list/NoteEditor.svelte';
 	import TopicGroup from '../card-list/TopicGroup.svelte';
 	import UndoImport from '../card-list/UndoImport.svelte';
 	import ImportPreviewPanel from '../import-screen/ImportPreviewPanel.svelte';
 	import ImportStep from '../import-screen/ImportStep.svelte';
+	import Button from '../primitives/Button.svelte';
 	import GuideRow from './GuideRow.svelte';
 	import GuideSection from './GuideSection.svelte';
 	import { SAMPLE_CARD_ROWS, SAMPLE_IMPORT_PREVIEW } from './guide-data.ts';
 
 	const noop = () => undefined;
 	const saveFails = async () => 'A sequence needs at least 2 steps.';
-	const placements = new SvelteMap<string, 'read' | 'unread'>();
 	const [first] = SAMPLE_CARD_ROWS;
 	const withFixes = {
 		...SAMPLE_IMPORT_PREVIEW,
@@ -50,15 +49,12 @@
 		<UndoImport last={{ at: 0, notes: 12, studiedCards: 3 }} onundo={noop} />
 	</GuideRow>
 	<GuideRow label="Import step">
-		<ImportStep step={1} title="Choose a course"><span>Course picker goes here.</span></ImportStep>
+		<ImportStep title="Which course are these notes for?">
+			<span>Course picker goes here.</span>
+			{#snippet actions()}<Button full>Next</Button>{/snippet}
+		</ImportStep>
 	</GuideRow>
 	<GuideRow label="Preview with duplicates, missing images, a changed diagram and a fix-it prompt">
-		<ImportPreviewPanel
-			preview={withFixes}
-			{placements}
-			onPlacement={noop}
-			onJumpToLine={noop}
-			{fixPrompt}
-		/>
+		<ImportPreviewPanel preview={withFixes} onJumpToLine={noop} {fixPrompt} />
 	</GuideRow>
 </GuideSection>

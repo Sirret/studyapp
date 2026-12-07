@@ -2,6 +2,15 @@ import { strToU8, zipSync } from 'fflate';
 import { expect, test, type Page } from '@playwright/test';
 import { IMAGE_MAX_PX } from '../../src/lib/config/defaults.ts';
 import { buildPrompt } from '../../src/lib/import/prompt-v2.ts';
+import {
+	addButton,
+	checkButton,
+	nextButton,
+	openAtPaste,
+	pasteAndCheck,
+	pasteArea,
+	toPasteStep
+} from './import-flow.ts';
 
 const SAMPLE = `@deck Networking
 @keyterms
@@ -77,14 +86,7 @@ async function makePng(page: Page, width: number, height: number): Promise<Buffe
 	return Buffer.from(base64, 'base64');
 }
 
-async function openWithCourse(page: Page): Promise<void> {
-	await page.goto('/import');
-	await page.getByLabel('New course').fill('Networks');
-	await page.getByRole('button', { name: 'Create course' }).click();
-	await expect(page.getByRole('combobox', { name: 'Course' })).toHaveValue(/.+/);
-}
-
-const pasteArea = (page: Page) => page.getByLabel("Paste the chatbot's text");
+const openWithCourse = (page: Page) => openAtPaste(page);
 const attach = (page: Page) => page.getByLabel('Attach images or a .zip');
 
 test.describe('import screen', () => {
@@ -100,11 +102,8 @@ test.describe('import screen', () => {
 				.getByRole('link', { name: 'Import notes' })
 				.click();
 			await expect(page.getByRole('heading', { name: 'Import', exact: true })).toBeVisible();
-			await page.getByLabel('New course').fill('Networks');
-			await page.getByRole('button', { name: 'Create course' }).click();
-			await pasteArea(page).fill(SAMPLE);
-			await page.getByRole('button', { name: 'Check' }).click();
-			await expect(page.getByRole('region', { name: 'Preview' })).toBeVisible();
+			await toPasteStep(page);
+			await pasteAndCheck(page, SAMPLE);
 			const overflow = await page.evaluate(
 				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
 			);
@@ -114,8 +113,7 @@ test.describe('import screen', () => {
 
 	test('previews counts, errors, [CHECK] items and coverage', async ({ page }) => {
 		await openWithCourse(page);
-		await pasteArea(page).fill(SAMPLE);
-		await page.getByRole('button', { name: 'Check' }).click();
+		await pasteAndCheck(page, SAMPLE);
 		// Problems are one plain line each, with the details folded away (Decisions log: import preview).
 		await page.getByText("1 part couldn't be read").click();
 		await expect(page.getByRole('button', { name: /^Line 8: Expected/ })).toBeVisible();
@@ -129,8 +127,7 @@ test.describe('import screen', () => {
 
 	test('tapping an error selects that line in the text', async ({ page }) => {
 		await openWithCourse(page);
-		await pasteArea(page).fill(SAMPLE);
-		await page.getByRole('button', { name: 'Check' }).click();
+		await pasteAndCheck(page, SAMPLE);
 		await page.getByText("1 part couldn't be read").click();
 		await page.getByRole('button', { name: /^Line 8:/ }).click();
 		const selected = await pasteArea(page).evaluate((element) => {
@@ -142,17 +139,15 @@ test.describe('import screen', () => {
 
 	test('commits the valid part with the tapped placements', async ({ page }) => {
 		await openWithCourse(page);
-		await pasteArea(page).fill(SAMPLE);
-		await page.getByRole('button', { name: 'Check' }).click();
+		await pasteAndCheck(page, SAMPLE);
 		const placement = page.getByRole('group', { name: 'Placement for Networking' });
 		await placement.getByRole('button', { name: 'Read it' }).click();
 		await expect(placement.getByRole('button', { name: 'Read it' })).toHaveAttribute(
 			'aria-pressed',
 			'true'
 		);
-		await page.getByRole('button', { name: 'Add to course' }).click();
+		await addButton(page).click();
 		await expect(page.getByRole('status')).toHaveText('Added 3 notes and 4 cards across 2 topics.');
-		await expect(pasteArea(page)).toHaveValue('');
 
 		const topics = await readTable(page, 'topics');
 		expect(topics.map(({ name, placement: value }) => [name, value]).sort()).toEqual([
@@ -166,19 +161,20 @@ test.describe('import screen', () => {
 		page
 	}) => {
 		await openWithCourse(page);
-		await pasteArea(page).fill(SAMPLE);
-		await page.getByRole('button', { name: 'Check' }).click();
-		await page.getByRole('button', { name: 'Add to course' }).click();
+		// A reply that ended with @end (UX_FIX_PASS B6; without it, Done offers the next reply).
+		await pasteAndCheck(page, `${SAMPLE}\n@end`);
+		await addButton(page).click();
 		await expect(page.getByRole('status')).toBeVisible();
 
 		await page.getByRole('button', { name: 'Import more' }).click();
 		await expect(page.getByRole('status')).toHaveCount(0);
 		await expect(pasteArea(page)).toBeFocused();
+		await expect(pasteArea(page)).toHaveValue('');
 		await expect(page.getByRole('link', { name: 'Start studying' })).toHaveCount(0);
 
-		await pasteArea(page).fill('@deck Networking\n@scenario\nvideo call :: UDP');
-		await page.getByRole('button', { name: 'Check' }).click();
-		await page.getByRole('button', { name: 'Add to course' }).click();
+		await pasteArea(page).fill('@deck Networking\n@scenario\nvideo call :: UDP\n@end');
+		await checkButton(page).click();
+		await addButton(page).click();
 		await page.getByRole('link', { name: 'Start studying' }).click();
 		await expect(page).toHaveURL(/\/course\/[0-9a-f-]+$/);
 	});
@@ -186,21 +182,21 @@ test.describe('import screen', () => {
 	test('the course survives a reload, and a later import adds to its topic', async ({ page }) => {
 		await openWithCourse(page);
 		await pasteArea(page).fill('@deck Networking');
-		await page.getByRole('button', { name: 'Check' }).click();
-		await page.getByRole('button', { name: 'Add to course' }).click();
+		await checkButton(page).click();
+		await addButton(page).click();
 		await expect(page.getByRole('status')).toBeVisible();
 
 		await page.reload();
 		// The picker starts on "New course"; the course is still there to pick (Decisions
 		// "UX fix: import course picker").
-		const picker = page.getByRole('combobox', { name: 'Course' });
-		await expect(picker).toHaveValue('');
-		await picker.selectOption({ label: 'Networks' });
-		await expect(picker).toHaveValue(/.+/);
+		await expect(page.getByRole('radio', { name: 'New course' })).toBeChecked();
+		await toPasteStep(page, 'Networks', true);
 		await pasteArea(page).fill('@deck Networking\n@scenario\nvideo call :: UDP');
-		await page.getByRole('button', { name: 'Check' }).click();
-		await expect(page.getByText('Adds to this topic · 1 card')).toBeVisible();
-		await page.getByRole('button', { name: 'Add to course' }).click();
+		await checkButton(page).click();
+		// One match: "Update Networking" is preselected (Decisions "UX pass Q7").
+		await expect(page.getByText('Adds to Networking · 1 card')).toBeVisible();
+		await expect(page.getByRole('radio', { name: 'Update Networking' })).toBeChecked();
+		await addButton(page).click();
 		await expect(page.getByRole('status')).toContainText('Added 1 note and');
 		expect(await readTable(page, 'topics')).toHaveLength(1);
 	});
@@ -209,6 +205,8 @@ test.describe('import screen', () => {
 		test.skip(browserName !== 'chromium', 'Only Chromium grants clipboard access to a test');
 		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 		await page.goto('/import');
+		await page.getByLabel('Course name').fill('Networks');
+		await nextButton(page).click();
 		await page.getByRole('button', { name: 'Copy the chatbot prompt' }).click();
 		await expect(page.getByRole('status')).toContainText('Prompt copied');
 		const copied = await page.evaluate(() => navigator.clipboard.readText());
@@ -233,8 +231,8 @@ test.describe('import images', () => {
 		await pasteArea(page).fill(
 			'@deck A\n@occlusion slide.png\n@diagram stack S\nsource: copy.png\nA\nB'
 		);
-		await page.getByRole('button', { name: 'Check' }).click();
-		await page.getByRole('button', { name: 'Add to course' }).click();
+		await checkButton(page).click();
+		await addButton(page).click();
 		await expect(page.getByRole('status')).toContainText('Added 2 notes');
 		expect(await readMedia(page)).toEqual([
 			{ width: IMAGE_MAX_PX, height: IMAGE_MAX_PX / 2, type: 'image/webp' }
@@ -254,13 +252,13 @@ test.describe('import images', () => {
 		);
 		await expect(page.getByText('Attached: pasted-1.png')).toBeVisible();
 		await pasteArea(page).fill('@deck A\n@occlusion pasted-1.png');
-		await page.getByRole('button', { name: 'Check' }).click();
-		await page.getByRole('button', { name: 'Add to course' }).click();
+		await checkButton(page).click();
+		await addButton(page).click();
 		await expect(page.getByRole('status')).toContainText('Added 1 note and');
 	});
 
 	test('offers the camera for a photo', async ({ page }) => {
-		await page.goto('/import');
+		await openWithCourse(page);
 		const camera = page.getByLabel('Take a photo');
 		await expect(camera).toHaveAttribute('capture', 'environment');
 		await expect(camera).toHaveAttribute('accept', 'image/*');
@@ -269,7 +267,7 @@ test.describe('import images', () => {
 	test('reports @occlusion when its image is missing', async ({ page }) => {
 		await openWithCourse(page);
 		await pasteArea(page).fill('@deck A\n@occlusion gone.png');
-		await page.getByRole('button', { name: 'Check' }).click();
+		await checkButton(page).click();
 		await page.getByText("1 part couldn't be read").click();
 		await expect(
 			page.getByRole('button', { name: 'Line 2: Image "gone.png" is not attached.' })
@@ -300,8 +298,8 @@ test.describe('import images', () => {
 		});
 		await expect(pasteArea(page)).toHaveValue('@deck A\n@occlusion images/slide.png');
 		await expect(page.getByText('Attached: slide.png')).toBeVisible();
-		await page.getByRole('button', { name: 'Check' }).click();
-		await page.getByRole('button', { name: 'Add to course' }).click();
+		await checkButton(page).click();
+		await addButton(page).click();
 		await expect(page.getByRole('status')).toContainText('Added 1 note and');
 		expect(await readTable(page, 'media')).toHaveLength(1);
 	});
@@ -325,12 +323,10 @@ test.describe('import offline', () => {
 		});
 		await page.reload();
 		await context.setOffline(true);
-		await page.goto('/import');
-		await page.getByLabel('New course').fill('Networks');
-		await page.getByRole('button', { name: 'Create course' }).click();
+		await openAtPaste(page);
 		await pasteArea(page).fill('@deck A\n@scenario\na :: b');
-		await page.getByRole('button', { name: 'Check' }).click();
-		await page.getByRole('button', { name: 'Add to course' }).click();
+		await checkButton(page).click();
+		await addButton(page).click();
 		await expect(page.getByRole('status')).toContainText('Added 1 note and');
 		await context.setOffline(false);
 	});
@@ -340,17 +336,18 @@ test.describe('import course picker (Decisions "UX fix: import course picker")',
 	test('defaults to New course, lists the most recent first, and picks the course it came from', async ({
 		page
 	}) => {
-		await page.goto('/import');
-		const picker = page.getByRole('combobox', { name: 'Course' });
+		// A new course is created when its first paste is checked (Decisions "UX pass 2e-4").
 		for (const name of ['Older', 'Newer']) {
-			await page.getByLabel('New course').fill(name);
-			await page.getByRole('button', { name: 'Create course' }).click();
-			// Saved: the picker selects it. Leaving before that could drop the save (seen under load).
-			await expect(picker.locator('option:checked')).toHaveText(name);
+			await openAtPaste(page, name);
+			await pasteAndCheck(page, '@deck A');
 		}
 		await page.goto('/import');
-		await expect(picker).toHaveValue('');
-		await expect(picker.locator('option')).toHaveText(['New course', 'Newer', 'Older']);
+		await expect(page.getByRole('radio', { name: 'New course' })).toBeChecked();
+		await expect(page.locator('fieldset label:has(input[type="radio"])')).toHaveText([
+			'New course',
+			'Newer',
+			'Older'
+		]);
 
 		await page.goto('/courses');
 		await page
@@ -360,6 +357,6 @@ test.describe('import course picker (Decisions "UX fix: import course picker")',
 		await page.waitForURL(/\/course\/[0-9a-f-]+$/);
 		await page.getByRole('link', { name: 'Import notes' }).first().click();
 		await page.waitForURL(/\/import\?course=/);
-		await expect(picker.locator('option:checked')).toHaveText('Older');
+		await expect(page.getByRole('radio', { name: 'Older' })).toBeChecked();
 	});
 });

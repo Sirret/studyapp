@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoSidewaysScroll, expectOneYukiAtMost, expectWithinWidth } from './fit.ts';
 import { openLearnCourse } from './learn-course.ts';
+import { openAtPaste } from './import-flow.ts';
 
 /**
  * Layout on both viewports (Decisions log: e2e viewport split). Functional tests run on mobile
@@ -17,10 +18,7 @@ UDP :: connectionless delivery [CHECK]
 
 /** A course with two cards, opened on its course page. */
 async function courseWithCards(page: Page): Promise<void> {
-	await page.goto('/import');
-	await page.getByLabel('New course').fill('Networks');
-	await page.getByRole('button', { name: 'Create course' }).click();
-	await expect(page.getByRole('combobox', { name: 'Course' })).toHaveValue(/.+/);
+	await openAtPaste(page, 'Networks');
 	await page.getByLabel("Paste the chatbot's text").fill(REPLY);
 	await page.getByRole('button', { name: 'Check' }).click();
 	await page.getByRole('button', { name: 'Add to course' }).click();
@@ -73,9 +71,7 @@ test.describe('layout', { tag: '@both' }, () => {
 	});
 
 	test('Import fits, with its preview', async ({ page }) => {
-		await page.goto('/import');
-		await page.getByLabel('New course').fill('Networks');
-		await page.getByRole('button', { name: 'Create course' }).click();
+		await openAtPaste(page, 'Networks');
 		await page.getByLabel("Paste the chatbot's text").fill(REPLY);
 		await page.getByRole('button', { name: 'Check' }).click();
 		await expect(page.getByRole('region', { name: 'Preview' })).toBeVisible();

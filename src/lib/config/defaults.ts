@@ -191,6 +191,8 @@ export const COVERAGE_DATA_MIN = 80;
 export const LOG_RING_SIZE = 2000;
 /** The goal the import screen starts with, until the student picks another (PROMPTS.md intake). */
 export const DEFAULT_IMPORT_GOAL = 'learn';
+/** The import's Course step shows a search box when there are more courses than this (UX_FIX_PASS B6). */
+export const IMPORT_COURSE_SEARCH_OVER = 6;
 /** Lecture numbers in `from:` compare by value up to this, Arabic or Roman (Decisions "UX pass Q8"). */
 export const LECTURE_NUMBER_MAX = 50;
 

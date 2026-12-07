@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { playOpenSession } from './play-session.ts';
+import { openAtPaste } from './import-flow.ts';
 
 /**
  * Phase 7 (BUILD_PLAN §6.6–§6.8): a course imported as "haven't read" is learnt part by part on
@@ -20,10 +21,7 @@ UDP :: connectionless, best-effort delivery
 `;
 
 async function importCourse(page: Page): Promise<void> {
-	await page.goto('/import');
-	await page.getByLabel('New course').fill('Networks');
-	await page.getByRole('button', { name: 'Create course' }).click();
-	await expect(page.getByRole('combobox', { name: 'Course' })).toHaveValue(/.+/);
+	await openAtPaste(page, 'Networks');
 	await page.getByLabel("Paste the chatbot's text").fill(TEXT);
 	await page.getByRole('button', { name: 'Check' }).click();
 	await page.getByRole('button', { name: 'Add to course' }).click();

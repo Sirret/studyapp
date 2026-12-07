@@ -1,7 +1,7 @@
 import type { CardId, CardStatus, MediaId, NoteId } from '#lib/db/schemas/common.ts';
 import type { CardListRow } from '#lib/services/card-list-types.ts';
-import type { CourseMap } from '#lib/db/schemas/course.ts';
-import type { ImportPreview } from '#lib/services/import-service.ts';
+import type { CourseMap, Topic } from '#lib/db/schemas/course.ts';
+import type { ImportPreview, TopicPreview } from '#lib/services/import-service.ts';
 
 /** Every card status, for the style guide. @see DATA_MODEL §4.4 */
 export const CARD_STATUSES: readonly CardStatus[] = [
@@ -141,4 +141,33 @@ export const SAMPLE_CARD_ROWS: CardListRow[] = [
 		tags: [],
 		cards: [sampleCard('provisional')]
 	}
+];
+
+/** An existing topic for the re-import samples (only the fields the choice shows). */
+const guideTopic = (id: string, name: string): Topic =>
+	({ id, name, placement: 'unread', order: 0 }) as unknown as Topic;
+
+/**
+ * Re-import topics for the style guide (Decisions "UX pass Q7"): one overlaps one old topic
+ * (preselected), one overlaps two (nothing picked yet), one is new.
+ */
+export const SAMPLE_IMPORT_TOPICS: TopicPreview[] = [
+	{
+		name: 'Lecture 3: Joins',
+		matches: [guideTopic('guide-t-3', 'Lecture III: Joins')],
+		chunks: 2,
+		notes: 6,
+		cards: 9
+	},
+	{
+		name: 'Lectures 4 and 5: Normal forms',
+		matches: [
+			guideTopic('guide-t-4', 'Lecture 4: Dependencies'),
+			guideTopic('guide-t-5', 'Lecture 5: Normalisation')
+		],
+		chunks: 3,
+		notes: 8,
+		cards: 12
+	},
+	{ name: 'Lecture 6: Transactions', matches: [], chunks: 2, notes: 5, cards: 7 }
 ];

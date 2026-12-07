@@ -11,7 +11,6 @@
 	import ImportPreviewPanel from '../import-screen/ImportPreviewPanel.svelte';
 	import PromptIntake from '../import-screen/PromptIntake.svelte';
 	import type { Intake } from '#lib/services/import-wiring.ts';
-	import { SvelteMap } from 'svelte/reactivity';
 	import Banner from '../components/Banner.svelte';
 	import ConfirmDialog from '../components/ConfirmDialog.svelte';
 	import Disclosure from '../components/Disclosure.svelte';
@@ -48,7 +47,6 @@
 	let confirmOpen = $state(false);
 	let cheatOpen = $state(false);
 	let intake = $state<Intake>({ goal: 'learn', ownNotes: false, syllabus: '' });
-	const placements = new SvelteMap<string, 'read' | 'unread'>();
 </script>
 
 <GuideSection id="components" title="Components" layer="Layer 6">
@@ -135,24 +133,14 @@
 	</GuideRow>
 	<GuideRow label="Import preview (sample: one skipped part, one unsure card, cut-off warning)">
 		<div class="wide">
-			<ImportPreviewPanel
-				preview={SAMPLE_IMPORT_PREVIEW}
-				{placements}
-				onPlacement={(name, placement) => placements.set(name, placement)}
-				onJumpToLine={noop}
-			/>
+			<ImportPreviewPanel preview={SAMPLE_IMPORT_PREVIEW} onJumpToLine={noop} />
 		</div>
 	</GuideRow>
 	<GuideRow
 		label="Import preview, resume (sample: stopped at a topic break, checklist, missing part, resume prompt)"
 	>
 		<div class="wide">
-			<ImportPreviewPanel
-				preview={SAMPLE_IMPORT_RESUME}
-				{placements}
-				onPlacement={(name, placement) => placements.set(name, placement)}
-				onJumpToLine={noop}
-			/>
+			<ImportPreviewPanel preview={SAMPLE_IMPORT_RESUME} onJumpToLine={noop} />
 		</div>
 	</GuideRow>
 	<GuideRow label="Course map (big picture, habit questions, topic links; cheat sheet in a Sheet)">

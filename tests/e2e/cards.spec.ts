@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openAtPaste, toPasteStep } from './import-flow.ts';
 
 /** Phase 8.5: "See all cards", fixing a card in place, re-import duplicates, undo, fix-it prompt. */
 
@@ -23,10 +24,7 @@ async function importReply(page: Page, text = REPLY): Promise<void> {
 }
 
 async function newCourse(page: Page): Promise<void> {
-	await page.goto('/import');
-	await page.getByLabel('New course').fill('Networks');
-	await page.getByRole('button', { name: 'Create course' }).click();
-	await expect(page.getByRole('combobox', { name: 'Course' })).toHaveValue(/.+/);
+	await openAtPaste(page, 'Networks');
 }
 
 const row = (page: Page, prompt: string) => page.getByRole('article', { name: prompt });
@@ -35,14 +33,15 @@ const noteIdOf = (page: Page, prompt: string) =>
 
 test.describe('see all cards', () => {
 	test('the import screen shows numbered steps', async ({ page }) => {
-		await newCourse(page);
-		for (const name of [
-			'Choose a course',
-			'Copy the prompt into your chatbot',
-			'Paste its reply'
-		]) {
-			await expect(page.getByRole('heading', { name })).toBeVisible();
-		}
+		await page.goto('/import');
+		const steps = page.getByRole('navigation', { name: 'Import steps' });
+		await expect(steps.getByText('Step 1 of 5')).toBeVisible();
+		await expect(
+			page.getByRole('heading', { name: 'Which course are these notes for?' })
+		).toBeVisible();
+		await toPasteStep(page);
+		await expect(steps.getByText('Step 3 of 5')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Paste its reply' })).toBeVisible();
 	});
 
 	test('after an import, the unsure cards open in "Check these"', async ({ page }) => {

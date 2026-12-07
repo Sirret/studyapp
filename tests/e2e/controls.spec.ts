@@ -81,9 +81,9 @@ test('Stepper: an earlier step goes back; the current step is marked', async () 
 	await expect(steps.getByText('Step 4 of 5')).toBeVisible();
 	await expect(steps.locator('[aria-current="step"]')).toHaveText('Check');
 	await expect(steps.getByRole('button', { name: 'Done' })).toHaveCount(0);
-	await steps.getByRole('button', { name: 'Prompt' }).click();
+	await steps.getByRole('button', { name: 'Get the prompt' }).click();
 	await expect(steps.getByText('Step 2 of 5')).toBeVisible();
-	await expect(steps.locator('[aria-current="step"]')).toHaveText('Prompt');
+	await expect(steps.locator('[aria-current="step"]')).toHaveText('Get the prompt');
 });
 
 test('WalkthroughCard: Next steps through, Skip ends it, never a dialog', async ({ page }) => {

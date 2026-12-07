@@ -1,36 +1,31 @@
 <!--
 	Import preview (DESIGN §6 Import): what will be added, first and in plain words. Problems never
-	block: skipped parts and unsure cards are one line each, with the details folded away. Topics
-	get a read / haven't-read switch (default haven't read), with "all" shortcuts.
+	block: skipped parts and unsure cards are one line each, with the details folded away. The
+	topics (where they go, read or not) are `ImportTopics`, below it on the Check step.
 	Decisions log: import preview, agreed by the UI-flow and student-effort reviews.
 -->
 <script lang="ts">
-	import type { Placement } from '#lib/db/schemas/common.ts';
 	import type { NoteType } from '#lib/db/schemas/note.ts';
-	import type { ImportPreview, TopicPreview } from '#lib/services/import-service.ts';
+	import type { ImportPreview } from '#lib/services/import-service.ts';
 	import { copyText } from '#lib/util/clipboard.ts';
 	import { countOf } from '#lib/util/plural.ts';
 	import Disclosure from '../components/Disclosure.svelte';
-	import SectionHeading from '../components/SectionHeading.svelte';
 	import StickyNote from '../components/StickyNote.svelte';
-	import Row from '../layout/Row.svelte';
 	import Stack from '../layout/Stack.svelte';
 	import Button from '../primitives/Button.svelte';
 	import Card from '../primitives/Card.svelte';
-	import Segmented from '../primitives/Segmented.svelte';
 	import ImportChecklist from './ImportChecklist.svelte';
 	import ImportImageNotes from './ImportImageNotes.svelte';
+	import ResumePrompt from './ResumePrompt.svelte';
 
 	interface Props {
 		preview: ImportPreview;
-		placements: ReadonlyMap<string, Placement>;
-		onPlacement: (topicName: string, placement: Placement) => void;
 		onJumpToLine: (line: number) => void;
 		/** A prompt asking the chatbot to rewrite the skipped parts; `null` when nothing was skipped. */
 		fixPrompt?: string | null;
 	}
 
-	let { preview, placements, onPlacement, onJumpToLine, fixPrompt = null }: Props = $props();
+	let { preview, onJumpToLine, fixPrompt = null }: Props = $props();
 
 	/** The singular of each note type; `countOf` adds the plural. */
 	const NOTE_LABELS: Record<NoteType, string> = {
@@ -44,11 +39,6 @@
 		diagram: 'diagram',
 		occlusion: 'image card'
 	};
-	const PLACEMENTS = [
-		{ value: 'unread', label: "Haven't read" },
-		{ value: 'read', label: 'Read it' }
-	] as const;
-
 	const plural = countOf;
 	const kinds = $derived(
 		(Object.keys(NOTE_LABELS) as NoteType[])
@@ -68,23 +58,6 @@
 			preview.generatedChunkCount > 0
 	);
 
-	function placementOf(topic: TopicPreview): Placement {
-		return placements.get(topic.name) ?? topic.existing?.placement ?? 'unread';
-	}
-
-	function setAll(placement: Placement): void {
-		for (const topic of preview.topics) onPlacement(topic.name, placement);
-	}
-
-	/** Copies the resume prompt; the text is also shown below, so it can be copied by hand. */
-	async function copyResume(): Promise<void> {
-		if (!preview.resumePrompt) return;
-		resumeNote = (await copyText(preview.resumePrompt))
-			? 'Copied. Paste it into a new chat with your chatbot.'
-			: 'Copying was blocked. Open "Show the resume prompt" below and copy it by hand.';
-	}
-
-	let resumeNote = $state('');
 	let fixNote = $state('');
 
 	/** Copies the fix-it prompt for the skipped parts (BUILD_PLAN §10 row 8.5). */
@@ -125,14 +98,7 @@
 
 		<ImportChecklist checklist={preview.checklist} missing={preview.missing} />
 
-		{#if preview.resumePrompt}
-			<Stack gap="sm">
-				<Button variant="secondary" full onclick={copyResume}>Copy the resume prompt</Button>
-				{#if resumeNote}<p class="muted" role="status">{resumeNote}</p>{/if}
-				<Disclosure summary="Show the resume prompt" preformatted>{preview.resumePrompt}</Disclosure
-				>
-			</Stack>
-		{/if}
+		{#if preview.resumePrompt}<ResumePrompt prompt={preview.resumePrompt} />{/if}
 
 		{#if preview.warnings.length > 0}
 			<Disclosure
@@ -207,41 +173,6 @@
 			>
 				{#each preview.checked as item (item.line)}<span>{item.text}</span>{/each}
 			</Disclosure>
-		{/if}
-
-		{#if preview.topics.length > 0}
-			<Stack gap="sm">
-				<SectionHeading title="Have you read these yet?" />
-				<p class="muted">
-					Haven't read: Yuki teaches it step by step first. Read it: straight to quizzes.
-				</p>
-				<Row gap="sm">
-					<Button variant="secondary" onclick={() => setAll('read')}>I've read all of these</Button>
-					<Button variant="ghost" onclick={() => setAll('unread')}>Mark all unread</Button>
-				</Row>
-				{#each preview.topics as topic (topic.name)}
-					<Card>
-						<Stack gap="sm">
-							<Stack gap="xs">
-								<strong>{topic.name}</strong>
-								<span class="muted">
-									{topic.existing ? 'Adds to this topic · ' : ''}{plural(
-										topic.cards,
-										'card',
-										'cards'
-									)}
-								</span>
-							</Stack>
-							<Segmented
-								label="Placement for {topic.name}"
-								options={PLACEMENTS}
-								value={placementOf(topic)}
-								onchange={(placement) => onPlacement(topic.name, placement)}
-							/>
-						</Stack>
-					</Card>
-				{/each}
-			</Stack>
 		{/if}
 
 		{#if hasDetails}

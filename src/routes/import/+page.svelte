@@ -1,15 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { SvelteMap } from 'svelte/reactivity';
 	import type { CourseId, Placement } from '#lib/db/schemas/common.ts';
 	import type { Course } from '#lib/db/schemas/course.ts';
-	import type {
-		ImageSource,
-		ImportPreview,
-		LabelsToPlace,
-		PreparedImage
-	} from '#lib/services/import-service.ts';
+	import type { ImportPreview, PreparedImage, TopicChoice } from '#lib/services/import-service.ts';
 	import {
 		buildFixPrompt,
 		coursesRecentFirst,
@@ -21,50 +16,61 @@
 	import { countOf } from '#lib/util/plural.ts';
 	import { ArrowLeft } from '@lucide/svelte';
 	import Banner from '#lib/ui/components/Banner.svelte';
+	import Stepper from '#lib/ui/components/Stepper.svelte';
+	import ImportCourseStep from '#lib/ui/import-screen/ImportCourseStep.svelte';
 	import ImportDone from '#lib/ui/import-screen/ImportDone.svelte';
-	import ImportStep from '#lib/ui/import-screen/ImportStep.svelte';
+	import ImportPasteStep from '#lib/ui/import-screen/ImportPasteStep.svelte';
 	import ImportPreviewPanel from '#lib/ui/import-screen/ImportPreviewPanel.svelte';
+	import ImportStep from '#lib/ui/import-screen/ImportStep.svelte';
+	import ImportTopics from '#lib/ui/import-screen/ImportTopics.svelte';
 	import PromptIntake from '#lib/ui/import-screen/PromptIntake.svelte';
+	import {
+		backTarget,
+		canContinue,
+		doneKind,
+		IMPORT_STEPS,
+		STEP,
+		topicsToChoose,
+		type DoneInfo,
+		type ImportStepIndex
+	} from '#lib/ui/import-screen/import-steps.ts';
+	import { selectLine } from '#lib/ui/import-screen/select-line.ts';
 	import Row from '#lib/ui/layout/Row.svelte';
 	import Screen from '#lib/ui/layout/Screen.svelte';
 	import Stack from '#lib/ui/layout/Stack.svelte';
 	import TopBar from '#lib/ui/layout/TopBar.svelte';
 	import Button from '#lib/ui/primitives/Button.svelte';
-	import FileButton from '#lib/ui/primitives/FileButton.svelte';
 	import Icon from '#lib/ui/primitives/Icon.svelte';
-	import Input from '#lib/ui/primitives/Input.svelte';
-	import Select from '#lib/ui/primitives/Select.svelte';
-	import TextArea from '#lib/ui/primitives/TextArea.svelte';
 
 	// `raw`: IndexedDB can't store Svelte's reactive proxies, and these hold Blobs that reach it.
 	let courses = $state.raw<Course[]>([]);
-	/**
-	 * The picked course; '' = "New course" (the default). Coming from a course page
-	 * (`/import?course=<id>`) picks that course (Decisions "UX fix: import course picker").
-	 */
+	/** The picked course; '' = "New course" (the default); `?course=<id>` picks that course. */
 	let picked = $state('');
-	const courseId = $derived(picked === '' ? undefined : (picked as CourseId));
 	let newCourseName = $state('');
 	let text = $state('');
 	let images = $state.raw<PreparedImage[]>([]);
-	let imageErrors = $state.raw<string[]>([]);
-	/** "Preparing images 2 of 5" while images are encoded (off the page where the browser allows). */
-	let imageProgress = $state<{ done: number; total: number } | null>(null);
 	let preview = $state.raw<ImportPreview | undefined>();
 	/** The intake (PROMPTS §2); the commit saves its goal on the course map. */
 	let intake = $state<Intake>({ goal: DEFAULT_IMPORT_GOAL, ownNotes: false, syllabus: '' });
 	const placements = new SvelteMap<string, Placement>();
+	/** Where each topic goes on re-import, by imported topic name (Decisions "UX pass Q7"). */
+	const choices = new SvelteMap<string, TopicChoice>();
 	let notice = $state('');
-	/** The course the last import went into, for "Start studying"; cleared by any new work. */
-	let added = $state<CourseId | null>(null);
-	/** The last import flagged some cards (unsure or starred-word gaps): link to "Check these". */
-	let addedFlagged = $state(false);
-	let toPlace = $state.raw<LabelsToPlace[]>([]);
-	/** A text paste checks the import as soon as the text is in (preview on paste). */
-	let checkAfterPaste = false;
+	/** What the last import did, for the Done step; cleared by any new work. */
+	let added = $state<DoneInfo | null>(null);
 	let isBusy = $state(false);
-	let pasteCount = 0;
 	let textArea: HTMLTextAreaElement | undefined = $state();
+	let step = $state<ImportStepIndex>(STEP.course);
+	/** Set once the student moves between steps, so the new step's heading takes focus. */
+	let moved = $state(false);
+
+	const stepState = $derived({
+		courseReady: picked !== '' || newCourseName.trim() !== '',
+		hasText: text.trim() !== '',
+		hasPreview: preview !== undefined,
+		added: added !== null
+	});
+	const toChoose = $derived(preview ? topicsToChoose(preview.topics, choices) : []);
 
 	onMount(async () => {
 		courses = await coursesRecentFirst();
@@ -72,14 +78,16 @@
 		picked = courses.some((course) => course.id === from) ? (from ?? '') : '';
 	});
 
-	async function createCourse(event: SubmitEvent): Promise<void> {
-		event.preventDefault();
-		const name = newCourseName.trim();
-		if (name === '') return;
-		const course = await importService.createCourse(name);
-		courses = [course, ...courses];
-		picked = course.id;
-		newCourseName = '';
+	function go(index: ImportStepIndex): void {
+		if (index !== STEP.done) added = null;
+		notice = '';
+		moved = true;
+		step = index;
+	}
+
+	function changed(): void {
+		preview = undefined;
+		added = null;
 	}
 
 	function promptCopied(copied: boolean): void {
@@ -88,122 +96,87 @@
 			: 'Copying was blocked. Open "Show the prompt" below and copy it by hand.';
 	}
 
-	function textChanged(): void {
-		preview = undefined;
-		notice = '';
-		added = null;
-		if (checkAfterPaste) {
-			checkAfterPaste = false;
-			if (courseId && text.trim() !== '') void checkImport();
-		}
-	}
-
-	/** Prepares images and adds them, replacing any earlier image with the same name. */
-	async function addImages(sources: ImageSource[]): Promise<void> {
-		isBusy = true;
-		imageProgress = sources.length > 0 ? { done: 0, total: sources.length } : null;
-		const prepared = await importService.prepareImages(sources, (done, total) => {
-			imageProgress = { done, total };
-		});
-		imageProgress = null;
-		const names = new Set(prepared.images.map((image) => image.fileName));
-		images = [...images.filter((image) => !names.has(image.fileName)), ...prepared.images];
-		imageErrors = prepared.errors;
-		preview = undefined;
-		isBusy = false;
-	}
-
-	async function openZip(file: File): Promise<ImageSource[]> {
-		const zip = importService.openZip(new Uint8Array(await file.arrayBuffer()));
-		if (!zip.ok) {
-			notice = `${file.name}: ${zip.error}`;
-			return [];
-		}
-		text = zip.value.text;
-		notice = `Loaded the text from ${file.name} into the box below.`;
-		return zip.value.images;
-	}
-
-	async function attachFiles(event: Event): Promise<void> {
-		const input = event.currentTarget as HTMLInputElement;
-		const sources: ImageSource[] = [];
-		for (const file of input.files ?? []) {
-			if (file.name.toLowerCase().endsWith('.zip')) sources.push(...(await openZip(file)));
-			else sources.push({ name: file.name, blob: file });
-		}
-		input.value = '';
-		await addImages(sources);
-	}
-
-	/** A pasted screenshot has no useful name, so give it one a block can refer to. */
-	function pasteImages(event: ClipboardEvent): void {
-		if (event.clipboardData?.getData('text/plain')) checkAfterPaste = true;
-		const files = [...(event.clipboardData?.files ?? [])].filter((file) =>
-			file.type.startsWith('image/')
-		);
-		if (files.length === 0) return;
-		// Spreadsheets and web pages paste text and a picture together: keep the text then.
-		if (!event.clipboardData?.getData('text/plain')) event.preventDefault();
-		void addImages(
-			files.map((file) => {
-				pasteCount += 1;
-				const extension = file.type.split('/')[1] ?? 'png';
-				return { name: `pasted-${pasteCount}.${extension}`, blob: file };
-			})
-		);
+	/** The picked course, creating the new one first (only now, so no empty course is left behind). */
+	async function ensureCourse(): Promise<CourseId | undefined> {
+		if (picked !== '') return picked as CourseId;
+		const name = newCourseName.trim();
+		if (name === '') return undefined;
+		const course = await importService.createCourse(name);
+		courses = [course, ...courses];
+		picked = course.id;
+		newCourseName = '';
+		return course.id;
 	}
 
 	async function checkImport(): Promise<void> {
-		if (!courseId) return;
+		if (!canContinue(STEP.paste, stepState) || isBusy) return;
 		isBusy = true;
-		notice = '';
-		preview = await importService.preview(courseId, text, images);
+		const courseId = await ensureCourse();
+		if (courseId) {
+			preview = await importService.preview(courseId, text, images);
+			choices.clear();
+			go(STEP.check);
+		}
 		isBusy = false;
 	}
 
 	async function commitImport(): Promise<void> {
-		if (!courseId || !preview) return;
+		if (!preview || picked === '') return;
+		const courseId = picked as CourseId;
 		isBusy = true;
-		const result = await importService.commit(courseId, preview, placements, promptGoal(intake));
+		const goal = promptGoal(intake);
+		const result = await importService.commit(courseId, preview, placements, goal, choices);
 		isBusy = false;
 		if (!result.ok) {
 			notice = result.error;
 			return;
 		}
-		const { notes, cards, topics } = result.value;
-		notice = `Added ${countOf(notes, 'note')} and ${countOf(cards, 'card')} across ${countOf(topics, 'topic')}.`;
-		added = courseId;
-		addedFlagged = preview.checked.length > 0 || preview.starredGaps.length > 0;
-		toPlace = result.value.toPlace ?? [];
+		const { notes, cards, topics, toPlace } = result.value;
+		const done: DoneInfo = {
+			courseId,
+			flagged: preview.checked.length > 0 || preview.starredGaps.length > 0,
+			toPlace: toPlace ?? [],
+			ended: doneKind(preview.status) === 'ended',
+			resumePrompt: preview.resumePrompt ?? null
+		};
 		text = '';
 		images = [];
-		imageErrors = [];
 		preview = undefined;
 		placements.clear();
+		choices.clear();
+		go(STEP.done);
+		added = done;
+		notice = `Added ${countOf(notes, 'note')} and ${countOf(cards, 'card')} across ${countOf(topics, 'topic')}.`;
 	}
 
 	/** Back to an empty paste box for the next chatbot reply, same course. */
-	function importMore(): void {
-		added = null;
-		toPlace = [];
-		notice = '';
+	async function importMore(): Promise<void> {
+		go(STEP.paste);
+		await tick();
 		textArea?.focus();
 	}
 
-	function jumpToLine(line: number): void {
-		if (!textArea) return;
-		const lines = text.split(/\r\n|\r|\n/);
-		const start = lines.slice(0, line - 1).reduce((sum, item) => sum + item.length + 1, 0);
-		textArea.focus();
-		textArea.setSelectionRange(start, start + (lines[line - 1]?.length ?? 0));
-		const lineHeight = Number.parseFloat(getComputedStyle(textArea).lineHeight);
-		if (Number.isFinite(lineHeight)) textArea.scrollTop = (line - 1) * lineHeight;
+	/** Opens the paste step with that line of the text selected. */
+	async function jumpToLine(line: number): Promise<void> {
+		go(STEP.paste);
+		await tick();
+		if (textArea) selectLine(textArea, line);
 	}
+
+	const back = (): void => go(backTarget((step - 1) as ImportStepIndex, stepState));
 </script>
 
 <svelte:head>
 	<title>Import</title>
 </svelte:head>
+
+{#snippet banner()}
+	{#if notice}<Banner tone="success">{notice}</Banner>{/if}
+{/snippet}
+
+{#snippet backButton()}
+	<Button variant="ghost" onclick={back} data-import-back>Back</Button>
+{/snippet}
 
 <Screen>
 	{#snippet top()}
@@ -216,96 +189,93 @@
 		</TopBar>
 	{/snippet}
 
-	<ImportStep step={1} title="Choose a course">
-		<Stack gap="md">
-			{#if courses.length > 0}
-				<Select
-					label="Course"
-					bind:value={picked}
-					options={[
-						{ value: '', label: 'New course' },
-						...courses.map((course) => ({ value: course.id as string, label: course.name }))
-					]}
-					onchange={textChanged}
-				/>
-			{/if}
-			<form onsubmit={createCourse}>
-				<Stack gap="sm">
-					<Input label="New course" bind:value={newCourseName} maxlength={120} />
-					<Button type="submit" variant="secondary" disabled={newCourseName.trim() === ''}>
-						Create course
-					</Button>
-				</Stack>
-			</form>
-		</Stack>
-	</ImportStep>
-
-	<ImportStep step={2} title="Copy the prompt into your chatbot">
-		<PromptIntake onCopied={promptCopied} bind:intake />
-	</ImportStep>
-
-	<ImportStep step={3} title="Paste its reply">
-		<Stack gap="md">
-			<TextArea
-				label="Paste the chatbot's text"
-				bind:ref={textArea}
-				bind:value={text}
-				oninput={textChanged}
-				onpaste={pasteImages}
-				rows={12}
-			/>
-			<Row gap="sm">
-				<FileButton
-					label="Attach images or a .zip"
-					accept="image/*,.zip"
-					multiple
-					onchange={attachFiles}
-				/>
-				<FileButton
-					label="Take a photo"
-					accept="image/*"
-					capture="environment"
-					onchange={attachFiles}
-				/>
-			</Row>
-			{#if imageProgress}
-				<p role="status">Preparing images {imageProgress.done} of {imageProgress.total}…</p>
-			{/if}
-			{#if images.length > 0}
-				<p>Attached: {images.map((image) => image.fileName).join(', ')}</p>
-			{/if}
-			{#each imageErrors as error (error)}
-				<p role="alert">{error}</p>
-			{/each}
-			<Button full disabled={!courseId || text.trim() === '' || isBusy} onclick={checkImport}>
-				Check
-			</Button>
-		</Stack>
-	</ImportStep>
-
-	{#if preview}
-		<ImportPreviewPanel
-			{preview}
-			{placements}
-			onPlacement={(topicName, placement) => placements.set(topicName, placement)}
-			onJumpToLine={jumpToLine}
-			fixPrompt={buildFixPrompt(preview.errors, text)}
+	<Stack gap="lg">
+		<Stepper
+			steps={IMPORT_STEPS}
+			current={step}
+			label="Import steps"
+			onback={(index) => go(backTarget(index as ImportStepIndex, stepState))}
 		/>
-		<Button
-			full
-			size="session"
-			meta={countOf(preview.cardCount, 'card')}
-			disabled={preview.topics.length === 0 || isBusy}
-			onclick={commitImport}
-		>
-			Add to course
-		</Button>
-	{/if}
 
-	{#if notice}
-		<Banner tone="success">{notice}</Banner>
-	{/if}
-	{#if added}
-		<ImportDone courseId={added} flagged={addedFlagged} {toPlace} onImportMore={importMore} />
-	{/if}
+		{#if step === STEP.course}
+			<ImportStep title="Which course are these notes for?" focus={moved}>
+				<ImportCourseStep {courses} bind:picked bind:newCourseName onchange={changed} />
+				{#snippet actions()}
+					<Button full disabled={!stepState.courseReady} onclick={() => go(STEP.prompt)}>
+						Next
+					</Button>
+				{/snippet}
+			</ImportStep>
+		{:else if step === STEP.prompt}
+			<ImportStep title="Copy the prompt into your chatbot" focus={moved}>
+				<PromptIntake onCopied={promptCopied} bind:intake />
+				{@render banner()}
+				{#snippet actions()}
+					<Row gap="sm" justify="end">
+						{@render backButton()}
+						<Button onclick={() => go(STEP.paste)}>Next</Button>
+					</Row>
+				{/snippet}
+			</ImportStep>
+		{:else if step === STEP.paste}
+			<ImportStep title="Paste its reply" focus={moved}>
+				<ImportPasteStep
+					bind:text
+					bind:images
+					bind:busy={isBusy}
+					bind:ref={textArea}
+					onchanged={changed}
+					onpastedText={checkImport}
+					onnotice={(message) => (notice = message)}
+				/>
+				{@render banner()}
+				{#snippet actions()}
+					<Row gap="sm" justify="end">
+						{@render backButton()}
+						<Button disabled={!canContinue(STEP.paste, stepState) || isBusy} onclick={checkImport}>
+							Check
+						</Button>
+					</Row>
+				{/snippet}
+			</ImportStep>
+		{:else if step === STEP.check && preview}
+			<ImportStep
+				title="Check what will be added"
+				focus={moved}
+				note={toChoose[0] ? `Choose where “${toChoose[0]}” goes, then add.` : ''}
+			>
+				<ImportPreviewPanel
+					{preview}
+					onJumpToLine={jumpToLine}
+					fixPrompt={buildFixPrompt(preview.errors, text)}
+				/>
+				{#if preview.topics.length > 0}
+					<ImportTopics
+						topics={preview.topics}
+						{placements}
+						{choices}
+						onPlacement={(name, placement) => placements.set(name, placement)}
+						onChoice={(name, choice) => choices.set(name, choice)}
+					/>
+				{/if}
+				{@render banner()}
+				{#snippet actions()}
+					<Row gap="sm" justify="end">
+						{@render backButton()}
+						<Button
+							disabled={!preview?.topics.length || toChoose.length > 0 || isBusy}
+							onclick={commitImport}
+						>
+							Add to course
+						</Button>
+					</Row>
+				{/snippet}
+			</ImportStep>
+		{:else if step === STEP.done && added}
+			<ImportStep title="Done" focus={moved}>
+				{@render banner()}
+				<ImportDone {...added} onImportMore={importMore} />
+			</ImportStep>
+		{/if}
+	</Stack>
 </Screen>

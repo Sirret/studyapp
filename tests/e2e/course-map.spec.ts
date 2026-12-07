@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { addOurCourse } from './our-courses.ts';
+import { openAtPaste } from './import-flow.ts';
 
 const SAMPLE_NAME = 'Sample: Network security';
 const REPLY = readFileSync(
@@ -42,9 +43,7 @@ test.describe('sample course and course map', () => {
 	});
 
 	test('a partly pasted reply shows the checklist and the resume prompt', async ({ page }) => {
-		await page.goto('/import');
-		await page.getByLabel('New course').fill('Networks');
-		await page.getByRole('button', { name: 'Create course' }).click();
+		await openAtPaste(page, 'Networks');
 		await pasteArea(page).fill(REPLY.slice(0, Math.floor(REPLY.length / 2)));
 		await page.getByRole('button', { name: 'Check' }).click();
 		await expect(page.getByRole('heading', { name: /\d+ of \d+ topics imported/ })).toBeVisible();

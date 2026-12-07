@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openAtPaste } from './import-flow.ts';
 
 /**
  * Phase 8 (BUILD_PLAN §6.9): two courses with exam dates share Today's minutes; the Plan screen
@@ -27,10 +28,7 @@ function localDate(daysAhead: number): string {
 
 /** Imports a course and sets its exam `days` ahead from its Exam prep screen. */
 async function courseWithExam(page: Page, name: string, days: number): Promise<void> {
-	await page.goto('/import');
-	await page.getByLabel('New course').fill(name);
-	await page.getByRole('button', { name: 'Create course' }).click();
-	await expect(page.getByRole('combobox', { name: 'Course' })).toHaveValue(/.+/);
+	await openAtPaste(page, name);
 	await page.getByLabel("Paste the chatbot's text").fill(text(name));
 	await page.getByRole('button', { name: 'Check' }).click();
 	await page.getByRole('button', { name: 'Add to course' }).click();

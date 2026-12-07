@@ -1,6 +1,7 @@
 <!--
 	Style-guide section for the UX pass's Shelf, import, walkthrough, question and editor pieces
-	(DESIGN §7): BookCard with its Menu, SearchField, Stepper, WalkthroughCard, StickyFooter and
+	(DESIGN §7): BookCard with its Menu, SearchField, Stepper, RadioList, the import's topic choices
+	and Done step, WalkthroughCard, StickyFooter and
 	ZoomFrame. The examples work (menus open, steps go back) but nothing is stored. Dev builds only.
 -->
 <script lang="ts">
@@ -12,11 +13,19 @@
 	import Stepper from '../components/Stepper.svelte';
 	import WalkthroughCard from '../components/WalkthroughCard.svelte';
 	import ZoomFrame from '../components/ZoomFrame.svelte';
+	import ImportDone from '../import-screen/ImportDone.svelte';
+	import ImportTopics from '../import-screen/ImportTopics.svelte';
+	import { IMPORT_STEPS } from '../import-screen/import-steps.ts';
 	import PageGrid from '../layout/PageGrid.svelte';
 	import Button from '../primitives/Button.svelte';
+	import RadioList from '../primitives/RadioList.svelte';
+	import { SvelteMap } from 'svelte/reactivity';
+	import type { CourseId, Placement } from '#lib/db/schemas/common.ts';
+	import type { TopicChoice } from '#lib/services/import-service.ts';
 	import GuideRow from './GuideRow.svelte';
 	import GuideSection from './GuideSection.svelte';
 	import { GUIDE_PICTURE_URL } from './guide-data-figures.ts';
+	import { SAMPLE_IMPORT_TOPICS } from './guide-data.ts';
 
 	const BOOKS = [
 		{ title: 'Networking', color: 'night', exam: 'Exam in 12 days', done: '4 of 9 topics learned' },
@@ -28,7 +37,15 @@
 			done: 'Everything learned'
 		}
 	] as const;
-	const IMPORT_STEPS = ['Course', 'Prompt', 'Paste', 'Check', 'Done'] as const;
+	const COURSES = [
+		{ value: '', label: 'New course' },
+		{ value: 'net', label: 'Networking' },
+		{ value: 'db', label: 'Databases', hint: 'Exam in 12 days' }
+	];
+	const placements = new SvelteMap<string, Placement>();
+	const choices = new SvelteMap<string, TopicChoice>();
+	const GUIDE_COURSE = 'guide-course' as CourseId;
+	const GUIDE_RESUME = 'Continue my study pack for this course from "Lecture 7: Recovery".';
 	const WALKTHROUGH = [
 		'Bring in your notes, or try one of our courses first.',
 		'Pick what to study: a course, a topic or one section.',
@@ -39,6 +56,7 @@
 	let chosen = $state('nothing yet');
 	let query = $state('');
 	let importStep = $state(3);
+	let course = $state('');
 	let walkStep = $state(1);
 	let walkDone = $state(false);
 
@@ -96,6 +114,36 @@
 			<Button variant="ghost" onclick={() => (importStep = Math.min(importStep + 1, 4))}
 				>Next step</Button
 			>
+		</div>
+	</GuideRow>
+	<GuideRow label="RadioList: one choice; the chosen row has an accent border and a dot">
+		<div class="full">
+			<RadioList legend="Where do these notes go?" options={COURSES} bind:value={course} />
+		</div>
+	</GuideRow>
+	<GuideRow label="Import topics: one match preselected, two matches wait for a pick, a new topic">
+		<div class="full">
+			<ImportTopics
+				topics={SAMPLE_IMPORT_TOPICS}
+				{placements}
+				{choices}
+				onPlacement={(name, placement) => placements.set(name, placement)}
+				onChoice={(name, choice) => choices.set(name, choice)}
+			/>
+		</div>
+	</GuideRow>
+	<GuideRow label="Import Done: ended with @end, then stopped early (resume prompt)">
+		<div class="full">
+			<ImportDone courseId={GUIDE_COURSE} flagged ended onImportMore={() => undefined} />
+		</div>
+		<div class="full">
+			<ImportDone
+				courseId={GUIDE_COURSE}
+				flagged={false}
+				ended={false}
+				resumePrompt={GUIDE_RESUME}
+				onImportMore={() => undefined}
+			/>
 		</div>
 	</GuideRow>
 	<GuideRow label="WalkthroughCard: one step at a time, never modal">
