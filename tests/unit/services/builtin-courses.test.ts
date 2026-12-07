@@ -88,6 +88,13 @@ describe('the built-in catalog', () => {
 		expect(await first?.loadText()).toBe(readFileSync(SAMPLE_FIXTURE, 'utf8'));
 	});
 
+	it('puts Basic Science and English Grammar under Little brother, the rest under Big brother', () => {
+		const little = BUILTIN_COURSES.filter((entry) => entry.group === 'little').map((e) => e.id);
+		const big = BUILTIN_COURSES.filter((entry) => entry.group === 'big').map((e) => e.id);
+		expect(little).toEqual(['science', 'english']);
+		expect(big).toEqual(['sample', 'infosec', 'datacoms', 'database2', 'web2', 'sad', 'dataeng']);
+	});
+
 	it('ships every image it lists, each with a served URL', () => {
 		for (const name of BUILTIN_COURSES.flatMap((entry) => entry.images)) {
 			expect(existsSync(new URL(name, IMAGES)), name).toBe(true);
@@ -121,7 +128,8 @@ describe('adding a built-in course through the real import pipeline', () => {
 		['web2', 7],
 		['sad', 6],
 		['dataeng', 6],
-		['science', 6]
+		['science', 6],
+		['english', 6]
 	] as const)('%s: no import errors, %i topics', async (id, topics) => {
 		const { deps, store, kv } = setup();
 		const outcome = await addBuiltinCourse(deps, course(id));
@@ -166,6 +174,15 @@ describe('adding a built-in course through the real import pipeline', () => {
 		expect((await store.media.list()).length).toBe(4);
 	});
 
+	it('English Grammar: 6 topics with 29 sections in all', async () => {
+		const { deps, store } = setup();
+		const { courseId } = await addBuiltinCourse(deps, course('english'));
+		const topics = await store.topics.listByCourse(courseId);
+		expect(topics).toHaveLength(6);
+		const sections = await Promise.all(topics.map((topic) => store.chunks.listByTopic(topic.id)));
+		expect(sections.flat()).toHaveLength(29);
+	});
+
 	it('Basic Science: 2 image notes with every box placed', async () => {
 		const { deps, store } = setup();
 		const { courseId } = await addBuiltinCourse(deps, course('science'));
@@ -202,6 +219,8 @@ describe('adding a built-in course through the real import pipeline', () => {
 		const { deps, store } = setup();
 		const [first] = await addBuiltinCourses(deps, BUILTIN_COURSES, ['infosec']);
 		const views = await builtinCourseViews(deps, BUILTIN_COURSES);
+		expect(views.find((view) => view.id === 'english')?.group).toBe('little');
+		expect(views.find((view) => view.id === 'infosec')?.group).toBe('big');
 		expect(views.map((view) => [view.id, view.added])).toEqual([
 			['sample', false],
 			['infosec', true],
@@ -210,7 +229,8 @@ describe('adding a built-in course through the real import pipeline', () => {
 			['web2', false],
 			['sad', false],
 			['dataeng', false],
-			['science', false]
+			['science', false],
+			['english', false]
 		]);
 		expect(await addBuiltinCourse(deps, course('infosec'))).toEqual({
 			kind: 'already-added',

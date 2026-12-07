@@ -10,21 +10,31 @@
 
 	const COURSES: BuiltinCourseView[] = [
 		{
+			id: 'english',
+			title: 'English Grammar',
+			description: 'Nouns, plurals, pronouns and articles for younger students · 6 topics',
+			group: 'little',
+			added: false
+		},
+		{
 			id: 'infosec',
 			title: 'Information Security',
 			description: 'Information Security and Ethical Hacking · 7 topics',
+			group: 'big',
 			added: true
 		},
 		{
 			id: 'datacoms',
 			title: 'Data Communications',
 			description: 'Data Communication and Computer Networks · 5 topics',
+			group: 'big',
 			added: false
 		},
 		{
 			id: 'database2',
 			title: 'Database Systems II',
 			description: 'Indexes, B+ trees, queries, normalization, transactions · 7 topics',
+			group: 'big',
 			added: false
 		}
 	];
