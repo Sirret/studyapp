@@ -11,7 +11,7 @@ import type { Topic, TopicBeforeImport } from '#lib/db/schemas/course.ts';
 import type { PlannedTopic } from '#lib/import/build.ts';
 import { sectionFingerprint } from '#lib/import/duplicates.ts';
 import { imageKey } from '#lib/import/zip.ts';
-import { matchTopic } from './import-map.ts';
+import { matchTopic, type TopicChoice } from './import-map.ts';
 import { toNoteFields } from './import-notes.ts';
 import type { PreparedImage } from './import-service.ts';
 
@@ -21,6 +21,8 @@ export interface ImportDraftInput {
 	topics: PlannedTopic[];
 	images: PreparedImage[];
 	placements: ReadonlyMap<string, Placement>;
+	/** The student's pick per imported topic name; a topic without one takes `defaultChoice`. */
+	choices?: ReadonlyMap<string, TopicChoice>;
 }
 
 function nextOrder(records: { order: number }[]): number {

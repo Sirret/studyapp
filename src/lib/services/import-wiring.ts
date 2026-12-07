@@ -4,8 +4,14 @@ import { KvRepo } from '#lib/db/repos/kv-repo.ts';
 import { SessionRepo } from '#lib/db/repos/session-repo.ts';
 import type { Course } from '#lib/db/schemas/course.ts';
 import type { CourseId } from '#lib/db/schemas/common.ts';
-export { buildPrompt, GIVING_LABELS, IMAGES_TIP, PDF_TIP } from '#lib/import/prompt-v2.ts';
-export type { Giving, Intake } from '#lib/import/prompt-v2.ts';
+export {
+	buildPrompt,
+	IMAGES_TIP,
+	PDF_TIP,
+	promptGoal,
+	VISIBLE_GOALS
+} from '#lib/import/prompt-v2.ts';
+export type { Intake, VisibleGoal } from '#lib/import/prompt-v2.ts';
 export type { BuiltinCourseView } from './builtin-courses.ts';
 export { buildFixPrompt } from '#lib/import/fix-prompt.ts';
 import { db, logger } from './app.ts';

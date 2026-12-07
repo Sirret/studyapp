@@ -14,7 +14,7 @@ Replaces the single import prompt. Built from the import test (security lectures
 
 ## 1. Flow
 
-1. **Intake.** The app asks 3-4 tap questions; nothing to type except an optional exam date and focus.
+1. **Intake.** The app asks 2-3 tap questions; nothing to type except an optional exam date and focus.
 2. **The app assembles one prompt** from BASE + GOAL block and shows a single "Copy prompt" button. Students attach their slides (PDF recommended) and send.
 3. **One continuous reply.**
    - The chatbot writes the course map first: it merges overlapping lectures into topics, explains how they connect, lists the sections of each topic, and names anything unreadable.
@@ -27,10 +27,9 @@ Replaces the single import prompt. Built from the import test (security lectures
 
 | # | Question | Options | Feeds |
 |---|---|---|---|
-| 1 | What are you giving it? | One lecture · Several lectures · A whole course · Notes or a summary I already made | Size and stage (one reply vs map + topics) |
-| 2 | What do you want? | **Learn it** (read + questions) · **Just study** (cards only) · **Cram** (essentials only) | GOAL block |
-| 3 | Exam date? | Date (optional) | Planner only. Written exams are prepared for through spaced, mixed cards; nothing is written out or self-graded in the app |
-| 4 | Anything that shows what's examined? (optional) | Paste a syllabus, past paper or "exam focus: …" | Priority |
+| 1 | What do you want? | **Learn it** (read + questions; default) · **Cram** (essentials only), plus a tick "These are my own notes or summary" | GOAL block: the tick picks **Just study** (cards only) and adds "I'm giving you: notes or a summary I already made." (UX pass 2e; the old "What are you giving it?" question is gone) |
+| 2 | Exam date? | Date (optional) | Planner only. Written exams are prepared for through spaced, mixed cards; nothing is written out or self-graded in the app |
+| 3 | Anything that shows what's examined? (optional) | Paste a syllabus, past paper or "exam focus: …" | Priority |
 
 **Tip on the intake screen:** "Upload slides as PDF if you can. Diagrams in PowerPoint files (SmartArt) are often invisible to chatbots." In testing, 40-75% of the words in these lectures were inside SmartArt, so a plain text extraction loses them.
 

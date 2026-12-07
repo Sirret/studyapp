@@ -106,6 +106,7 @@ export function topicPreview(topic: PlannedTopic, existing: Topic | undefined): 
 	return {
 		name: topic.name,
 		existing,
+		matches: existing ? [existing] : [],
 		chunks: topic.chunks.length,
 		notes: topic.notes.length,
 		cards: topic.notes.reduce((sum, note) => sum + note.cards.length, 0)

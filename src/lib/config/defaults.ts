@@ -191,6 +191,8 @@ export const COVERAGE_DATA_MIN = 80;
 export const LOG_RING_SIZE = 2000;
 /** The goal the import screen starts with, until the student picks another (PROMPTS.md intake). */
 export const DEFAULT_IMPORT_GOAL = 'learn';
+/** Lecture numbers in `from:` compare by value up to this, Arabic or Roman (Decisions "UX pass Q8"). */
+export const LECTURE_NUMBER_MAX = 50;
 
 // Phase 8.6 — Learn & Practice (SESSION_NOTES §C, §D, §J; Decisions log "Phase 8.6 Qn").
 /** Questions after a section in Learn; 1 when the section has at most this many cards (Q7). */

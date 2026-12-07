@@ -231,8 +231,8 @@ describe('ImportService', () => {
 				[]
 			);
 			expect(preview.topics).toEqual([
-				{ name: 'A', chunks: 1, notes: 3, cards: 5 },
-				{ name: 'B', chunks: 0, notes: 1, cards: 1 }
+				{ name: 'A', matches: [], chunks: 1, notes: 3, cards: 5 },
+				{ name: 'B', matches: [], chunks: 0, notes: 1, cards: 1 }
 			]);
 			expect(preview.noteCounts).toEqual({ fact: 2, cloze: 1, scenario: 1 });
 			expect(preview.cardCount).toBe(6);

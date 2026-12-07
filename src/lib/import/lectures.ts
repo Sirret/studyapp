@@ -24,6 +24,17 @@ export function normalizeFrom(raw: string): string[] {
 		.filter((name) => name !== '');
 }
 
+/**
+ * A lecture's number by value: "Lecture 1", "Lecture I", "lecture i", "I" and "1" are all 1.
+ * Arabic or Roman numerals from 1 to `LECTURE_NUMBER_MAX`; anything else (a name, "Lecture 0",
+ * "Lecture 51", a malformed numeral like "IIII") is null and compares as text.
+ *
+ * @see Decisions log "UX pass Q8"
+ */
+export function lectureNumber(_name: string): number | null {
+	throw new Error('not implemented');
+}
+
 /** Whether two topics share a lecture (normalised names, compared without case). */
 export function sharesLecture(a: readonly string[], b: readonly string[]): boolean {
 	const names = new Set(a.map((name) => normalizeOne(name).toLowerCase()));

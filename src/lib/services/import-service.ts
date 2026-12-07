@@ -38,7 +38,8 @@ import {
 	matchTopic,
 	nextCourseMap,
 	resumeFor,
-	type ChecklistItem
+	type ChecklistItem,
+	type TopicChoice
 } from './import-map.ts';
 
 /** An attached image before processing. */
@@ -60,7 +61,7 @@ export interface PreparedImage {
 	blob: Blob;
 }
 
-export type { BoxCounts, ChangedDiagram, EncodedImage, LabelsToPlace };
+export type { BoxCounts, ChangedDiagram, EncodedImage, LabelsToPlace, TopicChoice };
 
 /** Decodes and re-encodes images. The browser version lives in `web-image-encoder.ts`. */
 export interface ImageEncoder {
@@ -70,7 +71,10 @@ export interface ImageEncoder {
 /** What one topic of an import would add. */
 export interface TopicPreview {
 	name: string;
+	/** The preselected topic it updates (exactly one match); absent for a new topic or a pick. */
 	existing?: Topic;
+	/** Every existing topic it could update (`topicMatches`); two or more → the student picks. */
+	matches: Topic[];
 	chunks: number;
 	notes: number;
 	cards: number;
@@ -246,15 +250,19 @@ export class ImportService {
 
 	/**
 	 * Writes a previewed import, all or nothing. A placement missing from `placements` leaves an
-	 * existing topic as it is and starts a new one as unread.
+	 * existing topic as it is and starts a new one as unread. `choices` (by imported topic name)
+	 * says where each topic goes; a topic without one takes `defaultChoice`, and a topic with
+	 * several matches and no choice, or a choice naming a topic outside its matches, refuses the
+	 * whole commit.
 	 *
-	 * @see BUILD_PLAN §4.1
+	 * @see BUILD_PLAN §4.1; Decisions log "UX pass Q7", "UX pass 2e import"
 	 */
 	async commit(
 		courseId: CourseId,
 		preview: ImportPreview,
 		placements: ReadonlyMap<string, Placement>,
-		goal?: ImportGoal
+		goal?: ImportGoal,
+		choices: ReadonlyMap<string, TopicChoice> = new Map()
 	): Promise<Result<ImportSummary, string>> {
 		const course = await this.store.courses.get(courseId);
 		if (!course) return { ok: false, error: 'That course no longer exists.' };
@@ -266,7 +274,8 @@ export class ImportService {
 				courseId,
 				topics: preview.plan.topics,
 				images: preview.images,
-				placements
+				placements,
+				choices
 			});
 			const map = nextCourseMap(course, preview.plan, goal);
 			const lastImport: LastImport = {

@@ -10,6 +10,7 @@
 	import CourseMapPanel from '../course-map/CourseMapPanel.svelte';
 	import ImportPreviewPanel from '../import-screen/ImportPreviewPanel.svelte';
 	import PromptIntake from '../import-screen/PromptIntake.svelte';
+	import type { Intake } from '#lib/services/import-wiring.ts';
 	import { SvelteMap } from 'svelte/reactivity';
 	import Banner from '../components/Banner.svelte';
 	import ConfirmDialog from '../components/ConfirmDialog.svelte';
@@ -46,6 +47,7 @@
 	const noop = () => undefined;
 	let confirmOpen = $state(false);
 	let cheatOpen = $state(false);
+	let intake = $state<Intake>({ goal: 'learn', ownNotes: false, syllabus: '' });
 	const placements = new SvelteMap<string, 'read' | 'unread'>();
 </script>
 
@@ -161,9 +163,9 @@
 			{/if}
 		</div>
 	</GuideRow>
-	<GuideRow label="Prompt intake (four questions, copy the prompt)">
+	<GuideRow label="Prompt intake (goal, own-notes tick, syllabus, copy the prompt)">
 		<div class="wide">
-			<PromptIntake onCopied={noop} />
+			<PromptIntake onCopied={noop} bind:intake />
 		</div>
 	</GuideRow>
 	<GuideRow label="Confirm dialog (popup)">

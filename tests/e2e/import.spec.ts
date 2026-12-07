@@ -213,7 +213,9 @@ test.describe('import screen', () => {
 		await expect(page.getByRole('status')).toContainText('Prompt copied');
 		const copied = await page.evaluate(() => navigator.clipboard.readText());
 		// The Windows clipboard stores line breaks as CRLF, which is not a change of wording.
-		expect(copied.replace(/\r\n/g, '\n')).toBe(buildPrompt({ giving: 'lecture', goal: 'learn' }));
+		expect(copied.replace(/\r\n/g, '\n')).toBe(
+			buildPrompt({ goal: 'learn', ownNotes: false, syllabus: '' })
+		);
 	});
 });
 

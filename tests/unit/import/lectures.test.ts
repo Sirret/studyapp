@@ -7,7 +7,10 @@ import {
 	BASE_PROMPT,
 	GOAL_BLOCKS,
 	IMAGES_TIP,
+	OWN_NOTES_LINE,
+	VISIBLE_GOALS,
 	buildPrompt,
+	promptGoal,
 	resumePrompt
 } from '#lib/import/prompt-v2.ts';
 
@@ -123,27 +126,37 @@ describe('prompt-v2', () => {
 	});
 
 	it('builds BASE, then only the chosen GOAL block, ending with the material line', () => {
-		const prompt = buildPrompt({ giving: 'course', goal: 'study' });
+		const prompt = buildPrompt({ goal: 'cram', ownNotes: false });
 		expect(prompt.startsWith(BASE_PROMPT)).toBe(true);
-		expect(prompt).toContain(GOAL_BLOCKS.study);
+		expect(prompt).toContain(GOAL_BLOCKS.cram);
 		expect(prompt).not.toContain(GOAL_BLOCKS.learn);
-		expect(prompt).not.toContain(GOAL_BLOCKS.cram);
+		expect(prompt).not.toContain(GOAL_BLOCKS.study);
 		expect(prompt.trimEnd().endsWith(MATERIAL)).toBe(true);
 	});
 
 	it('includes a syllabus only when one is given', () => {
-		expect(
-			buildPrompt({ giving: 'lecture', goal: 'learn', syllabus: 'exam focus: TCP' })
-		).toContain('exam focus: TCP');
-		expect(buildPrompt({ giving: 'lecture', goal: 'learn', syllabus: '  ' })).toBe(
-			buildPrompt({ giving: 'lecture', goal: 'learn' })
+		expect(buildPrompt({ goal: 'learn', ownNotes: false, syllabus: 'exam focus: TCP' })).toContain(
+			'exam focus: TCP'
+		);
+		expect(buildPrompt({ goal: 'learn', ownNotes: false, syllabus: '  ' })).toBe(
+			buildPrompt({ goal: 'learn', ownNotes: false })
 		);
 	});
 
-	it('differs by what is being given', () => {
-		expect(buildPrompt({ giving: 'lecture', goal: 'learn' })).not.toBe(
-			buildPrompt({ giving: 'course', goal: 'learn' })
-		);
+	it('uses the Just study block and says so for the student’s own notes', () => {
+		for (const goal of ['learn', 'cram'] as const) {
+			const prompt = buildPrompt({ goal, ownNotes: true });
+			expect(prompt).toContain(GOAL_BLOCKS.study);
+			expect(prompt).not.toContain(GOAL_BLOCKS[goal]);
+			expect(prompt).toContain(OWN_NOTES_LINE);
+		}
+		expect(buildPrompt({ goal: 'learn', ownNotes: false })).not.toContain("I'm giving you");
+	});
+
+	it('shows only Learn it and Cram; own notes turn the goal into study', () => {
+		expect(VISIBLE_GOALS.map((goal) => goal.value)).toEqual(['learn', 'cram']);
+		expect(promptGoal({ goal: 'cram', ownNotes: false })).toBe('cram');
+		expect(promptGoal({ goal: 'cram', ownNotes: true })).toBe('study');
 	});
 
 	it('builds a resume prompt with the map, done topics, where to start, BASE and GOAL', () => {

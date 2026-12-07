@@ -1,50 +1,32 @@
-<!-- PromptIntake (PROMPTS §2): the four intake questions, then the one prompt to copy. The prompt is built
+<!-- PromptIntake (PROMPTS §2): the goal (Learn it / Cram), the own-notes tick and the optional syllabus, then the one prompt to copy. The prompt is built
      from the answers (buildPrompt), so the chatbot gets the GOAL block that matches them. -->
 <script lang="ts">
 	import {
 		buildPrompt,
-		GIVING_LABELS,
 		IMAGES_TIP,
 		PDF_TIP,
-		type Giving,
+		VISIBLE_GOALS,
 		type Intake
 	} from '#lib/services/import-wiring.ts';
-	import { DEFAULT_IMPORT_GOAL } from '#lib/config/defaults.ts';
 	import { copyText } from '#lib/util/clipboard.ts';
-	import type { ImportGoal } from '#lib/db/schemas/course.ts';
 	import Disclosure from '#lib/ui/components/Disclosure.svelte';
 	import Stack from '#lib/ui/layout/Stack.svelte';
 	import Button from '#lib/ui/primitives/Button.svelte';
-	import Select from '#lib/ui/primitives/Select.svelte';
+	import Checkbox from '#lib/ui/primitives/Checkbox.svelte';
+	import Segmented from '#lib/ui/primitives/Segmented.svelte';
 	import TextArea from '#lib/ui/primitives/TextArea.svelte';
 
 	let {
 		onCopied,
-		goal = $bindable<ImportGoal | undefined>(DEFAULT_IMPORT_GOAL)
+		intake = $bindable()
 	}: {
 		/** Called after the copy attempt: true when the clipboard took the prompt. */
 		onCopied: (copied: boolean) => void;
-		/** The goal the student picked; the import saves it on the course map. */
-		goal?: ImportGoal | undefined;
+		/** The answers; the page keeps them, so going back to this step loses nothing. */
+		intake: Intake;
 	} = $props();
 
-	const GIVINGS = Object.entries(GIVING_LABELS) as [Giving, string][];
-	const GOALS: { value: ImportGoal; label: string }[] = [
-		{ value: 'learn', label: 'Learn it (read + questions)' },
-		{ value: 'study', label: 'Just study (cards only)' },
-		{ value: 'cram', label: 'Cram (essentials only)' }
-	];
-
-	let giving = $state<Giving | undefined>('lecture');
-	let syllabus = $state('');
-
-	const prompt = $derived(
-		buildPrompt({
-			giving: giving ?? 'lecture',
-			goal: goal ?? DEFAULT_IMPORT_GOAL,
-			syllabus
-		} satisfies Intake)
-	);
+	const prompt = $derived(buildPrompt(intake));
 
 	async function copy(): Promise<void> {
 		onCopied(await copyText(prompt));
@@ -52,15 +34,16 @@
 </script>
 
 <Stack gap="md">
-	<Select
-		label="What are you giving the chatbot?"
-		bind:value={giving}
-		options={GIVINGS.map(([value, label]) => ({ value, label }))}
+	<Segmented
+		label="What do you want?"
+		options={VISIBLE_GOALS}
+		value={intake.goal}
+		onchange={(goal) => (intake.goal = goal)}
 	/>
-	<Select label="What do you want?" bind:value={goal} options={GOALS} />
+	<Checkbox bind:checked={intake.ownNotes}>These are my own notes or summary</Checkbox>
 	<TextArea
 		label="Anything that shows what's examined? (optional)"
-		bind:value={syllabus}
+		bind:value={intake.syllabus}
 		rows={3}
 	/>
 	<p>{PDF_TIP}</p>

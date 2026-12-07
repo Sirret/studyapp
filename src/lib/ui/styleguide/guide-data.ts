@@ -20,8 +20,8 @@ export const SAMPLE_IMPORT_PREVIEW = {
 	images: [],
 	errors: [{ line: 12, message: 'Expected "A -> B" or "A -> B : label". This line is skipped.' }],
 	topics: [
-		{ name: 'Lecture 1: Introduction', chunks: 3, notes: 12, cards: 18 },
-		{ name: 'Lecture 2: Relational Algebra', chunks: 4, notes: 15, cards: 24 }
+		{ name: 'Lecture 1: Introduction', matches: [], chunks: 3, notes: 12, cards: 18 },
+		{ name: 'Lecture 2: Relational Algebra', matches: [], chunks: 4, notes: 15, cards: 24 }
 	],
 	noteCounts: { keyterm: 6, fact: 8, cloze: 9, compare: 2, scenario: 5 },
 	boxCounts: { placed: 0, toPlace: 0 },

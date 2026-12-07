@@ -1,3 +1,4 @@
+import type { TopicId } from '#lib/db/schemas/common.ts';
 import type { Course, CourseMap, ImportGoal, Topic } from '#lib/db/schemas/course.ts';
 import type { ImportPlan, PlannedTopic } from '#lib/import/build.ts';
 import { sharesLecture } from '#lib/import/lectures.ts';
@@ -34,6 +35,34 @@ export function matchTopic(existing: readonly Topic[], planned: PlannedTopic): T
 			: undefined) ??
 		existing.find((topic) => topic.name === planned.name)
 	);
+}
+
+/**
+ * Where an imported topic goes on re-import: into an existing topic, or a new topic of its own.
+ *
+ * @see Decisions log "UX pass Q7", "UX pass 2e import"
+ */
+export type TopicChoice = { kind: 'update'; topicId: TopicId } | { kind: 'new' };
+
+/**
+ * Every existing topic an imported one could update, in course order: the topic with the same key
+ * alone (a key reopens its own topic); else every topic sharing a lecture (`sharesLecture`, by
+ * value); else the topic with the same name; else none.
+ *
+ * @see Decisions log "UX pass Q7", "UX pass Q8", "Import v2: topics by key"
+ */
+export function topicMatches(_existing: readonly Topic[], _planned: PlannedTopic): Topic[] {
+	throw new Error('not implemented');
+}
+
+/**
+ * The preselected choice: no match → a new topic; one match → update it; several → none
+ * (the student must pick, and commit refuses until they do).
+ *
+ * @see Decisions log "UX pass Q7"
+ */
+export function defaultChoice(_matches: readonly Topic[]): TopicChoice | undefined {
+	throw new Error('not implemented');
 }
 
 /** The map's topics, ticked when this paste or the course already has them. */

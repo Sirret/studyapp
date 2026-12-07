@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { SvelteMap } from 'svelte/reactivity';
 	import type { CourseId, Placement } from '#lib/db/schemas/common.ts';
-	import type { Course, ImportGoal } from '#lib/db/schemas/course.ts';
+	import type { Course } from '#lib/db/schemas/course.ts';
 	import type {
 		ImageSource,
 		ImportPreview,
@@ -13,7 +13,9 @@
 	import {
 		buildFixPrompt,
 		coursesRecentFirst,
-		importService
+		importService,
+		promptGoal,
+		type Intake
 	} from '#lib/services/import-wiring.ts';
 	import { DEFAULT_IMPORT_GOAL } from '#lib/config/defaults.ts';
 	import { countOf } from '#lib/util/plural.ts';
@@ -49,8 +51,8 @@
 	/** "Preparing images 2 of 5" while images are encoded (off the page where the browser allows). */
 	let imageProgress = $state<{ done: number; total: number } | null>(null);
 	let preview = $state.raw<ImportPreview | undefined>();
-	/** The intake's goal (PROMPTS §2); the commit saves it on the course map. */
-	let goal = $state<ImportGoal | undefined>(DEFAULT_IMPORT_GOAL);
+	/** The intake (PROMPTS §2); the commit saves its goal on the course map. */
+	let intake = $state<Intake>({ goal: DEFAULT_IMPORT_GOAL, ownNotes: false, syllabus: '' });
 	const placements = new SvelteMap<string, Placement>();
 	let notice = $state('');
 	/** The course the last import went into, for "Start studying"; cleared by any new work. */
@@ -162,12 +164,7 @@
 	async function commitImport(): Promise<void> {
 		if (!courseId || !preview) return;
 		isBusy = true;
-		const result = await importService.commit(
-			courseId,
-			preview,
-			placements,
-			goal ?? DEFAULT_IMPORT_GOAL
-		);
+		const result = await importService.commit(courseId, preview, placements, promptGoal(intake));
 		isBusy = false;
 		if (!result.ok) {
 			notice = result.error;
@@ -244,7 +241,7 @@
 	</ImportStep>
 
 	<ImportStep step={2} title="Copy the prompt into your chatbot">
-		<PromptIntake onCopied={promptCopied} bind:goal />
+		<PromptIntake onCopied={promptCopied} bind:intake />
 	</ImportStep>
 
 	<ImportStep step={3} title="Paste its reply">

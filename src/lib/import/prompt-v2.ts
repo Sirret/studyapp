@@ -1,14 +1,30 @@
 import type { CourseMap, ImportGoal } from '#lib/db/schemas/course.ts';
 
-/** Intake question 1: what the student gives the chatbot. @see docs/PROMPTS.md §2 */
-export type Giving = 'lecture' | 'lectures' | 'course' | 'notes';
+/** The two goals the intake shows; "Just study" (`study`) comes only from the own-notes tick. */
+export type VisibleGoal = Exclude<ImportGoal, 'study'>;
 
-/** The intake answers that shape the prompt (the exam date feeds only the planner). */
+/**
+ * The intake answers that shape the prompt (the exam date feeds only the planner).
+ *
+ * @see docs/PROMPTS.md §2 and Decisions log "UX pass 2e import"
+ */
 export interface Intake {
-	giving: Giving;
-	goal: ImportGoal;
+	goal: VisibleGoal;
+	/** "These are my own notes or summary": the prompt uses the Just study block. */
+	ownNotes: boolean;
 	/** Optional syllabus, past paper or "exam focus: …", used for priority. */
 	syllabus?: string;
+}
+
+/** The goals' labels on the intake screen, in order. @see docs/UX_FIX_PASS.md Part D */
+export const VISIBLE_GOALS: readonly { value: VisibleGoal; label: string }[] = [
+	{ value: 'learn', label: 'Learn it' },
+	{ value: 'cram', label: 'Cram' }
+];
+
+/** The goal the prompt and the course map use: own notes → `study`, else the picked goal. */
+export function promptGoal(intake: Pick<Intake, 'goal' | 'ownNotes'>): ImportGoal {
+	return intake.ownNotes ? 'study' : intake.goal;
 }
 
 /** Shown on the intake screen. @see docs/PROMPTS.md §2 */
@@ -190,20 +206,15 @@ export const GOAL_BLOCKS: Readonly<Record<ImportGoal, string>> = {
 - Put all topics in as few replies as possible.`
 };
 
-/** The intake labels (PROMPTS §2), also used in the prompt's "I'm giving you" line. */
-export const GIVING_LABELS: Readonly<Record<Giving, string>> = {
-	lecture: 'One lecture',
-	lectures: 'Several lectures',
-	course: 'A whole course',
-	notes: 'Notes or a summary I already made'
-};
+/** The prompt's line for own notes (PROMPTS §2). */
+export const OWN_NOTES_LINE = "I'm giving you: notes or a summary I already made.";
 
 const MATERIAL = 'Here is my material:';
 const PARAGRAPH = '\n\n';
 
 /**
- * The one prompt to copy: BASE (PROMPTS §3, word for word) + the GOAL block (§4) + what is being
- * given and any syllabus + "Here is my material:".
+ * The one prompt to copy: BASE (PROMPTS §3, word for word) + the GOAL block (§4) + the own-notes
+ * line when ticked + any syllabus + "Here is my material:".
  *
  * @see docs/PROMPTS.md §2–§5 and Decisions log (Import v2: prompt)
  */
@@ -211,8 +222,8 @@ export function buildPrompt(intake: Intake): string {
 	const syllabus = intake.syllabus?.trim();
 	return [
 		BASE_PROMPT,
-		GOAL_BLOCKS[intake.goal],
-		`I'm giving you: ${GIVING_LABELS[intake.giving].toLowerCase()}.`,
+		GOAL_BLOCKS[promptGoal(intake)],
+		...(intake.ownNotes ? [OWN_NOTES_LINE] : []),
 		...(syllabus ? [`What's examined (use it for priority):\n${syllabus}`] : []),
 		MATERIAL
 	].join(PARAGRAPH);
