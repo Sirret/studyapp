@@ -4,6 +4,7 @@
 	import { logger } from '#lib/services/app.ts';
 	import type { ShelfFolders } from '#lib/services/folder-service.ts';
 	import EmptyState from '#lib/ui/components/EmptyState.svelte';
+	import SectionHeading from '#lib/ui/components/SectionHeading.svelte';
 	import StickyNote from '#lib/ui/components/StickyNote.svelte';
 	import PawLoader from '#lib/ui/delight/PawLoader.svelte';
 	import TryOurCourses from '#lib/ui/home/TryOurCourses.svelte';
@@ -61,15 +62,13 @@
 			{#snippet trailing()}<SettingsLink />{/snippet}
 		</TopBar>
 	{/snippet}
-	<div class="head">
-		<h2>Your shelf</h2>
-		<Row gap="sm">
-			<TryOurCourses variant="secondary" onadded={() => void refresh()} />
-			<Button variant="secondary" paw={false} href={resolve('/import')}>Import notes</Button>
-			<Button variant="ghost" href={resolve('/planner')}>Plan</Button>
-			<Button variant="ghost" href={`${resolve('/planner')}#availability`}>Availability</Button>
-		</Row>
-	</div>
+	<SectionHeading title="Your shelf" />
+	<Row gap="sm">
+		<TryOurCourses variant="secondary" onadded={() => void refresh()} />
+		<Button variant="secondary" paw={false} href={resolve('/import')}>Import notes</Button>
+		<Button variant="ghost" href={resolve('/planner')}>Plan</Button>
+		<Button variant="ghost" href={`${resolve('/planner')}#availability`}>Availability</Button>
+	</Row>
 	{#if failed}
 		<StickyNote title="Your courses didn't load">
 			Reload the page to try again. Nothing was lost.
@@ -88,21 +87,3 @@
 	{/if}
 	<BottomNav active="shelf" hrefs={navHrefs} />
 </Screen>
-
-<style>
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--gap-sm) var(--gap-md);
-	}
-
-	h2 {
-		margin: 0;
-		font-family: var(--font-body);
-		font-size: var(--type-title-size);
-		font-weight: var(--type-heading-weight);
-		line-height: var(--leading-ui);
-	}
-</style>

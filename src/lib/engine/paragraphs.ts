@@ -7,7 +7,10 @@ interface Word {
 	at: number;
 }
 
-/** Words after which a full stop never ends a sentence (lower case). */
+/**
+ * Words after which a full stop never ends a sentence (lower case). Language data, not a tunable,
+ * so it stays here rather than in `config/defaults.ts`.
+ */
 const ABBREVIATIONS = new Set([
 	'e.g.',
 	'i.e.',

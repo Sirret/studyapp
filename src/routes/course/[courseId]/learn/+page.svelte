@@ -11,6 +11,7 @@
 	import StickyNote from '#lib/ui/components/StickyNote.svelte';
 	import PawLoader from '#lib/ui/delight/PawLoader.svelte';
 	import Sheet from '#lib/ui/components/Sheet.svelte';
+	import ContinueLine from '#lib/ui/learn/ContinueLine.svelte';
 	import { continueLine, nextTopic, sectionProgress } from '#lib/ui/learn/learn-nav.ts';
 	import Screen from '#lib/ui/layout/Screen.svelte';
 	import Stack from '#lib/ui/layout/Stack.svelte';
@@ -18,7 +19,7 @@
 	import Button from '#lib/ui/primitives/Button.svelte';
 	import Icon from '#lib/ui/primitives/Icon.svelte';
 	import TopicList from '../TopicList.svelte';
-	import LearnStep from './LearnStep.svelte';
+	import LearnStep from '#lib/ui/learn/LearnStep.svelte';
 	import type { PageProps } from './$types';
 
 	/**
@@ -184,9 +185,7 @@
 	{:else}
 		<Stack gap="md">
 			{#if data.via}
-				<p class="continue" data-learn-continue>
-					{continueLine(data.via, flow.topic.name, flow.screens, data.step)}
-				</p>
+				<ContinueLine text={continueLine(data.via, flow.topic.name, flow.screens, data.step)} />
 			{/if}
 			{#if progress && progress.of > 0}
 				<div data-learn-progress>
@@ -211,12 +210,3 @@
 		</Stack>
 	{/if}
 </Screen>
-
-<style>
-	.continue {
-		margin: 0;
-		color: var(--text-soft);
-		font-size: var(--type-small-size);
-		line-height: var(--type-small-leading);
-	}
-</style>

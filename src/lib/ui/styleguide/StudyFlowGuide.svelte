@@ -4,6 +4,7 @@
 	the disabled mode door. Dev builds only.
 -->
 <script lang="ts">
+	import ContinueLine from '../learn/ContinueLine.svelte';
 	import Exercise from '#lib/exercises/Exercise.svelte';
 	import type { ExerciseResponse, MicroHint } from '#lib/services/study-types.ts';
 	import FlashcardDeck from '../components/FlashcardDeck.svelte';
@@ -130,6 +131,9 @@
 		<div class="wide">
 			<Reader title="Flow control" text="TCP slows the sender down." generated />
 		</div>
+	</GuideRow>
+	<GuideRow label="Learn: the continue line the door opens with">
+		<ContinueLine text="Continue: Flow control, section 2" />
 	</GuideRow>
 	<GuideRow label="Flashcard deck (tap to flip; Still learning / Know it)">
 		<div class="wide">

@@ -23,7 +23,7 @@
 	import TopBar from '#lib/ui/layout/TopBar.svelte';
 	import Button from '#lib/ui/primitives/Button.svelte';
 	import Icon from '#lib/ui/primitives/Icon.svelte';
-	import ExamForm from './ExamForm.svelte';
+	import ExamForm from '#lib/ui/exam/ExamForm.svelte';
 	import PlanCards from './PlanCards.svelte';
 	import type { PageProps } from './$types';
 
