@@ -1,6 +1,6 @@
 <!--
 	Layer 6 in the style guide, part three: the Phase 8.6 study-flow components — idea-unit and list
-	exercises, the hint link, Meet the terms, the reader, the flashcard deck, the scope picker and
+	exercises (with Practice's challenge and a checked list's marks), the hint link, Meet the terms, the reader, the flashcard deck, the scope picker and
 	the disabled mode door. Dev builds only.
 -->
 <script lang="ts">
@@ -25,6 +25,7 @@
 		SAMPLE_CHOOSE,
 		SAMPLE_DECK,
 		SAMPLE_IDEA_UNIT,
+		SAMPLE_LIST_CHECKED,
 		SAMPLE_LIST_PICK,
 		SAMPLE_LIST_TYPED,
 		SAMPLE_READER,
@@ -38,6 +39,8 @@
 	let asked: MicroHint | null = $state(null);
 	let ideaResponse: ExerciseResponse | null = $state(null);
 	let typedResponse: ExerciseResponse | null = $state(null);
+	let challengeResponse: ExerciseResponse | null = $state(null);
+	let checkedResponse: ExerciseResponse | null = $state(SAMPLE_LIST_CHECKED.response);
 	let pickResponse: ExerciseResponse | null = $state(null);
 	let chooseResponse: ExerciseResponse | null = $state(null);
 	let picks = $state(initialPicks(SAMPLE_SCOPE));
@@ -60,6 +63,29 @@
 				spec={SAMPLE_LIST_TYPED}
 				verdict={null}
 				bind:response={typedResponse}
+				onsubmit={noop}
+			/>
+		</div>
+	</GuideRow>
+	<GuideRow label="List card in Practice: Add another and Challenge: name all M">
+		<div class="wide">
+			<Exercise
+				spec={SAMPLE_LIST_TYPED}
+				verdict={null}
+				challenge
+				bind:response={challengeResponse}
+				onsubmit={noop}
+			/>
+		</div>
+	</GuideRow>
+	<GuideRow
+		label="List card, checked: ✓ counted, ~ typo, 2x duplicate, ✗ not on the list; The answer"
+	>
+		<div class="wide">
+			<Exercise
+				spec={SAMPLE_LIST_TYPED}
+				verdict={SAMPLE_LIST_CHECKED.verdict}
+				bind:response={checkedResponse}
 				onsubmit={noop}
 			/>
 		</div>

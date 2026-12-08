@@ -1,8 +1,11 @@
 import type { Note } from '#lib/db/schemas/note.ts';
 import type { CourseId, SessionId } from '#lib/db/schemas/common.ts';
 import { cardAnswer } from '#lib/engine/answers.ts';
+import { ACQ_STEP_REQUIRED } from '#lib/config/defaults.ts';
 import {
 	figureKindPlan,
+	LIST_DEMO_TEXT,
+	listDemoPlan,
 	sampleKindPlan,
 	SAMPLE_COURSE_TEXT,
 	type SampleCard
@@ -66,5 +69,35 @@ export async function startFigureSession(courseId: CourseId): Promise<SessionId>
 		return { id: card.id, variant: card.variant, noteType: note.type, noteKey: '' };
 	});
 	const view = await studyService.startCourse(courseId, figureKindPlan(cards));
+	return view.sessionId;
+}
+
+/**
+ * Dev and e2e only: imports the list + definition demo and starts it like a Learn step (mode
+ * `acquisition`, count rounds, one right answer per card), so a card that comes back can only be
+ * one the session itself brought back (a recognition answer, a wrong one).
+ *
+ * @see Decisions log "Long lists: name N of M; full list optional", "Definition boxes", "Skip"
+ */
+export async function startListDemoSession(): Promise<SessionId> {
+	const course = await importService.createCourse(
+		`Lists ${new Date().toISOString().slice(11, 19)}`
+	);
+	const preview = await importService.preview(course.id, LIST_DEMO_TEXT, []);
+	const committed = await importService.commit(course.id, preview, new Map());
+	if (!committed.ok) throw new Error(committed.error);
+	const material = await loadCourse(studyRepos, course.id);
+	const cards: SampleCard[] = material.cards.map((card) => {
+		const note = material.notes.get(card.noteId);
+		if (!note) throw new Error(`Card ${card.id} has no note`);
+		return { id: card.id, variant: card.variant, noteType: note.type, noteKey: noteKey(note) };
+	});
+	const { cardIds, forceKinds } = listDemoPlan(cards);
+	const view = await studyService.startPlanned(course.id, {
+		mode: 'acquisition',
+		plannedMinutes: 0,
+		roundBy: 'count',
+		cards: cardIds.map((id) => ({ id, kind: forceKinds[id], required: ACQ_STEP_REQUIRED }))
+	});
 	return view.sessionId;
 }

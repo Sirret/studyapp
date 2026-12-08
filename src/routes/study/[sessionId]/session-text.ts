@@ -21,3 +21,13 @@ export function learnHref(courseId: string, at: { topic: string; step: number })
 	const page = resolve('/course/[courseId]/learn', { courseId });
 	return `${page}?topic=${encodeURIComponent(at.topic)}&step=${at.step}`;
 }
+
+/**
+ * The e2e hook (dev and test builds only): the exercise on screen and a counter that moves with
+ * every new view, read by the e2e specs as `__snowpackExercise` and `__snowpackStep`.
+ */
+export function exposeForTests(exercise: unknown, step: number): void {
+	const hook = window as unknown as Record<string, unknown>;
+	hook.__snowpackExercise = exercise;
+	hook.__snowpackStep = step;
+}

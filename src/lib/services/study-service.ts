@@ -9,11 +9,12 @@ import type {
 import { DEFAULT_SETTINGS } from '#lib/db/schemas/kv.ts';
 import { checkResponse, type ExerciseResponse } from '#lib/engine/exercise-check.ts';
 import type { ExerciseSpec } from '#lib/engine/exercise-spec.ts';
-import { checkAccept } from '#lib/engine/grading.ts';
 import { microHint, type MicroHint } from '#lib/engine/hint.ts';
 import { rngFor } from '#lib/engine/rng.ts';
 import { toPlanCard } from '#lib/engine/session.ts';
 import type { SessionView } from './session-service.ts';
+import { addAccepted, claimCounts } from './study-claim.ts';
+import { isReady, lastReviewId, sessionSummary } from './study-summary.ts';
 import { answerOf, creditedIn, isReview, selfRatedOf, type Shown } from './study-answer.ts';
 import { loadCourse, practiceCards, type CourseMaterial } from './study-course.ts';
 import { cardExercise } from './study-item.ts';
@@ -132,27 +133,21 @@ export class StudyService {
 		if (!shown) throw new Error(`Session ${id} has no exercise on screen`);
 		const { result: verdict, trace } = checkResponse(shown.spec, response);
 		this.deps.logger.debug('study', 'check', trace);
-		const wasReady = await this.isReady(shown.spec.cardId);
+		const wasReady = await isReady(this.deps.repos.cards, shown.spec.cardId);
 		const view = await this.deps.sessions.answer(id, {
 			...answerOf(shown, verdict, this.deps.clock()),
 			credited: creditedIn(this.modes.get(id)),
 			...selfRatedOf(shown.spec, response)
 		});
 		this.answered.set(id, shown.spec);
-		const reviewEventId = await this.lastReviewId(id, shown.spec.cardId);
-		const becameReady = !wasReady && (await this.isReady(shown.spec.cardId));
+		const reviewEventId = await lastReviewId(this.deps.events, id, shown.spec.cardId);
+		const becameReady = !wasReady && (await isReady(this.deps.repos.cards, shown.spec.cardId));
 		return {
 			verdict,
 			view: await this.present(view),
 			becameReady,
 			...(reviewEventId ? { reviewEventId } : {})
 		};
-	}
-
-	/** Whether the card counts as learned (exam-ready or secure), for the stamp sound. */
-	private async isReady(cardId: CardId): Promise<boolean> {
-		const status = (await this.deps.repos.cards.get(cardId))?.status;
-		return status === 'exam-ready' || status === 'secure';
 	}
 
 	/**
@@ -165,27 +160,44 @@ export class StudyService {
 		id: SessionId,
 		input: { typed: string; reviewEventId?: EventId }
 	): Promise<{ passesGuard: boolean }> {
-		const { spec, material, card, note } = this.acceptTarget(id);
-		const { normalized, passesGuard } = checkAccept(card.id, input.typed, spec.others).result;
-		const accept = {
-			...note.accept,
-			[card.variant]: [...(note.accept[card.variant] ?? []), normalized]
-		};
-		material.notes.set(note.id, await this.deps.repos.notes.update(note.id, { accept }));
-		const rejudge =
-			passesGuard && input.reviewEventId ? { reviewEventId: input.reviewEventId } : {};
-		await this.deps.events.append({
-			type: 'acceptAdded',
-			noteId: note.id,
-			variant: card.variant,
-			value: normalized,
-			...rejudge
-		});
-		await this.deps.replay.rebuildCards([card.id]);
-		return { passesGuard };
+		return addAccepted(this.deps, this.acceptTarget(id), input);
 	}
 
-	/** Opens the next round; see `SessionService.continueRound`. */
+	/** Skip the card on screen (`SessionService.skip`). @see Decisions log "Skip: …" */
+	async skip(id: SessionId): Promise<StudyView> {
+		return this.present(await this.deps.sessions.skip(id));
+	}
+
+	/** Undo the last skip (`SessionService.undoSkip`). */
+	async undoSkip(id: SessionId): Promise<StudyView> {
+		return this.present(await this.deps.sessions.undoSkip(id));
+	}
+
+	/** "Continue" after a wrong answer (`SessionService.moveOn`). @see Decisions log "Wrong answer: …" */
+	async moveOn(id: SessionId): Promise<StudyView> {
+		return this.present(await this.deps.sessions.moveOn(id));
+	}
+
+	/**
+	 * "I was right" on the typed answer just checked wrong: `type` via the accept list
+	 * (`acceptTyped`, counts if it passes the guard); `list`/`ideaUnit` via `markedRight`. When it
+	 * counts, the card is done for this session (`SessionService.claimRight`).
+	 * @see Decisions log "I was right on every typed format"
+	 */
+	async iWasRight(
+		id: SessionId,
+		input: { typed?: string | undefined; reviewEventId?: EventId | undefined }
+	): Promise<{ counted: boolean; view: StudyView }> {
+		const counted = await claimCounts(this.deps, this.answered.get(id), input, (typed) =>
+			this.acceptTyped(id, typed)
+		);
+		const session = counted
+			? await this.deps.sessions.claimRight(id)
+			: await this.deps.sessions.resume(id);
+		if (!session) throw new Error(`No session ${id}`);
+		return { counted, view: await this.present(session) };
+	}
+
 	/**
 	 * An image's bytes, for a figure (`spec.figure.mediaId`) or "Show original" (`sourceMediaId`);
 	 * `null` when it is gone. The screen makes the object URL (`createMediaUrl`) and revokes it.
@@ -196,6 +208,7 @@ export class StudyService {
 		return (await this.deps.repos.media.get(id))?.blob ?? null;
 	}
 
+	/** Opens the next round; see `SessionService.continueRound`. */
 	async continueRound(id: SessionId, options: { afterBreak: boolean }): Promise<StudyView> {
 		return this.present(await this.deps.sessions.continueRound(id, options));
 	}
@@ -213,13 +226,6 @@ export class StudyService {
 		const note = card && material?.notes.get(card.noteId);
 		if (spec?.shape !== 'type' || !material || !card || !note) throw new Error('Nothing to accept');
 		return { spec, material, card, note };
-	}
-
-	private async lastReviewId(id: SessionId, cardId: CardId): Promise<EventId | undefined> {
-		const events = (await this.deps.events.listBySession(id)).filter(
-			(event) => isReview(event) && event.cardId === cardId
-		);
-		return events.sort((a, b) => b.seq - a.seq)[0]?.id;
 	}
 
 	private async materialFor(view: SessionView): Promise<CourseMaterial> {
@@ -248,15 +254,11 @@ export class StudyService {
 			item,
 			round: view.round,
 			progress: { done: states.filter((card) => card.done).length, total: states.length },
-			summary: session.endedAt === undefined ? null : await this.summaryOf(view)
+			summary:
+				session.endedAt === undefined
+					? null
+					: await sessionSummary(this.deps.repos.cards, view.session.snapshot)
 		};
-	}
-
-	/** Cards practised in the session and how many now count as learned. */
-	private async summaryOf(view: SessionView): Promise<{ practised: number; ready: number }> {
-		const ids = Object.keys(view.session.snapshot.cards) as CardId[];
-		const ready = await Promise.all(ids.map((cardId) => this.isReady(cardId)));
-		return { practised: ids.length, ready: ready.filter(Boolean).length };
 	}
 
 	private async buildItem(view: SessionView, material: CourseMaterial): Promise<StudyItem | null> {

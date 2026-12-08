@@ -95,13 +95,16 @@ export function meetNotes(notes: readonly Note[]): MeetNote[] {
 	});
 }
 
-/** Sections that count as read in Learn: any of their cards has an acquisition review. @see WIP step 6 */
+/** Sections that count as read in Learn: any of their cards has an acquisition review or skip. @see WIP step 6; Decisions log "Skip: leaves the session, no grade, no FSRS change" */
 export function readSections(
 	cards: readonly LearnCard[],
 	events: readonly StudyEvent[]
 ): Set<ChunkId> {
+	// A skip in Learn counts like an answer, so a skipped card never blocks the section.
 	const answered = new Set(
-		events.filter(isReview).flatMap((e) => (e.mode === 'acquisition' ? [e.cardId] : []))
+		events.flatMap((e) =>
+			(e.type === 'review' || e.type === 'skip') && e.mode === 'acquisition' ? [e.cardId] : []
+		)
 	);
 	return new Set(
 		cards.flatMap((card) => (card.chunkId && answered.has(card.id) ? [card.chunkId] : []))

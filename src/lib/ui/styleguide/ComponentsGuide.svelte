@@ -24,6 +24,7 @@
 	import DayBar from '../components/DayBar.svelte';
 	import RoundSummary from '../components/RoundSummary.svelte';
 	import SessionSummary from '../components/SessionSummary.svelte';
+	import Toast from '../components/Toast.svelte';
 	import Slot from '../components/Slot.svelte';
 	import SpeechBubble from '../components/SpeechBubble.svelte';
 	import StatusBadge from '../components/StatusBadge.svelte';
@@ -44,6 +45,8 @@
 		breakMinutes: 5
 	};
 	const noop = () => undefined;
+	/** The guide's toast stays up (an hour) so it can be looked at and snapshotted. */
+	const GUIDE_TOAST_MS = 60 * 60 * 1000;
 	let confirmOpen = $state(false);
 	let cheatOpen = $state(false);
 	let intake = $state<Intake>({ goal: 'learn', ownNotes: false, syllabus: '' });
@@ -98,7 +101,9 @@
 		<Slot label="TCP" value="Reliable" state="correct" />
 		<Slot label="UDP" value="Ordered" state="wrong" />
 	</GuideRow>
-	<GuideRow label="Exercise card with feedback (correct, wrong with contrast)">
+	<GuideRow
+		label="Exercise card with feedback (correct; wrong with contrast and its actions; a list below N)"
+	>
 		<div class="wide">
 			<ExerciseCard
 				instruction="Pick the answer"
@@ -122,7 +127,17 @@
 				reveal={['TCP']}
 				contrast={{ chosen: 'UDP', answers: 'connectionless datagrams' }}
 			>
-				{#snippet actions()}<Button full>Try again</Button>{/snippet}
+				{#snippet actions()}
+					<Button full>Continue</Button>
+					<Button full variant="secondary">Try again now</Button>
+					<Button full variant="ghost">I was right</Button>
+					<Button full variant="ghost">Skip</Button>
+				{/snippet}
+			</FeedbackPanel>
+		</div>
+		<div class="wide">
+			<FeedbackPanel correct={false} reveal={[]} heading="3 of 4 needed">
+				{#snippet actions()}<Button full>Continue</Button>{/snippet}
 			</FeedbackPanel>
 		</div>
 		<div class="wide">
@@ -201,7 +216,7 @@
 			</Banner>
 		</div>
 	</GuideRow>
-	<GuideRow label="Empty state, round summary, session summary">
+	<GuideRow label="Empty state, round summary, session summary (with Skipped), Skipped toast">
 		<div class="wide">
 			<EmptyState message="No courses yet.">
 				{#snippet action()}<Button>Import your first lecture</Button>{/snippet}
@@ -209,9 +224,18 @@
 		</div>
 		<div class="wide"><RoundSummary {summary} oncontinue={noop} onstop={noop} /></div>
 		<div class="wide">
-			<SessionSummary practised={14} ready={6} next="Retest tomorrow evening.">
+			<SessionSummary practised={14} ready={6} skipped={2} next="Retest tomorrow evening.">
 				{#snippet actions()}<Button full>Back to Today</Button>{/snippet}
 			</SessionSummary>
+		</div>
+		<div class="wide">
+			<Toast
+				message="Skipped. It comes back next session."
+				action="Undo"
+				onaction={noop}
+				ondismiss={noop}
+				duration={GUIDE_TOAST_MS}
+			/>
 		</div>
 	</GuideRow>
 </GuideSection>

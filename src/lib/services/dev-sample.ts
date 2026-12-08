@@ -136,3 +136,28 @@ export function figureKindPlan(cards: readonly SampleCard[]): {
 	const diagrams = cards.filter((card) => card.noteType === 'diagram');
 	return { cardIds: [...boxes, ...diagrams].map((card) => card.id), forceKinds };
 }
+
+/**
+ * The list + definition harness (Decisions log "Long lists: name N of M; full list optional",
+ * "Definition boxes"): a 7-item list (asked as "name any 4") and a definition with four key words.
+ */
+export const LIST_DEMO_TEXT = `@deck Databases
+@fact
+Seven problems of file systems that databases solve :: *data redundancy*, *data inconsistency*, *difficult access*, *data isolation*, *integrity problems*, *atomicity problems*, *security problems*
+Firewall :: a device that *monitors* and *controls* network *traffic* using security *rules*
+`;
+
+/** The harness plan for `LIST_DEMO_TEXT`: the list card as `listN`, the definition as `ideaUnit`. */
+export function listDemoPlan(cards: readonly SampleCard[]): {
+	cardIds: CardId[];
+	forceKinds: Record<CardId, ExerciseKind>;
+} {
+	const find = (key: string): CardId => {
+		const card = cards.find((c) => c.noteKey === key && c.variant === 'fwd');
+		if (!card) throw new Error(`List demo has no "${key}" card`);
+		return card.id;
+	};
+	const list = find('Seven problems of file systems that databases solve');
+	const definition = find('Firewall');
+	return { cardIds: [list, definition], forceKinds: { [list]: 'listN', [definition]: 'ideaUnit' } };
+}

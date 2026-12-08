@@ -37,6 +37,7 @@
 		response = $bindable(null),
 		hint = null,
 		media = noMedia,
+		challenge = false,
 		onsubmit
 	}: {
 		spec: ExerciseSpec;
@@ -44,6 +45,8 @@
 		response?: ExerciseResponse | null;
 		hint?: MicroHint | null;
 		media?: MediaLoader;
+		/** A Practice session: a typed `listN` offers "Challenge: name all M". */
+		challenge?: boolean;
 		onsubmit: () => void;
 	} = $props();
 
@@ -74,7 +77,7 @@
 	{:else if spec.shape === 'ideaUnit'}
 		<IdeaUnitExercise {spec} {verdict} bind:response {onsubmit} />
 	{:else if spec.shape === 'list'}
-		<ListExercise {spec} {verdict} bind:response {onsubmit} />
+		<ListExercise {spec} {verdict} {challenge} bind:response {onsubmit} />
 	{:else if spec.shape === 'place'}
 		<PlaceExercise {spec} {verdict} {media} bind:response {onsubmit} />
 	{:else if spec.shape === 'connect'}

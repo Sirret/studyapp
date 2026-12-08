@@ -214,8 +214,17 @@ describe('checkResponse: ideaUnit', () => {
 		expect(verdict.weight).not.toBe('recognition');
 	});
 
-	it('carries weight recognition when the student ticked a key word the app did not pre-tick', () => {
+	it('stays full when the student self-ticked only one key word', () => {
 		const verdict = checkResponse(spec, { shape: 'ideaUnit', typed, ticked: [0, 1, 2] }).result;
+		expect(verdict.weight).not.toBe('recognition');
+	});
+
+	it('carries weight recognition when the student self-ticked two or more key words', () => {
+		const verdict = checkResponse(spec, {
+			shape: 'ideaUnit',
+			typed: 'a rule set',
+			ticked: [0, 1, 2]
+		}).result;
 		expect(verdict.weight).toBe('recognition');
 	});
 

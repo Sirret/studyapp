@@ -2,7 +2,8 @@
 	Feedback panel (DESIGN §4, §7): a paper card, pine outline when right, oxblood dashed when wrong;: slides up under the card after every answer, right or wrong
 	(feedback always shows the answer). Correct: ✓ and the answer; when a typo was let through,
 	a line asking to check the spelling. Wrong: ✕, the right answer and, when the pick was another
-	card's answer, the contrastive line. Actions come from the caller.
+	card's answer, the contrastive line. Actions come from the caller. `heading` replaces the title
+	(a list's "3 of 4 needed"); an empty `reveal` hides the answer block (the list card shows its own).
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -13,6 +14,7 @@
 		contrast,
 		typo,
 		note,
+		heading,
 		actions
 	}: {
 		correct: boolean | null;
@@ -21,10 +23,14 @@
 		/** Counted as right despite a typo: the spelling it matched, shown with a note. */
 		typo?: string;
 		note?: string;
+		/** Replaces "Correct" / "Not quite", e.g. "3 of 4 needed" on a list. */
+		heading?: string;
 		actions: Snippet;
 	} = $props();
 
-	const title = $derived(correct === null ? 'Here it is' : correct ? 'Correct' : 'Not quite');
+	const title = $derived(
+		heading ?? (correct === null ? 'Here it is' : correct ? 'Correct' : 'Not quite')
+	);
 </script>
 
 <section
@@ -50,10 +56,12 @@
 			Counted as right, with a small typo. It's spelled <em>{typo}</em>.
 		</p>
 	{/if}
-	<div class="reveal">
-		<span class="label">{correct === false ? 'The answer' : 'Answer'}</span>
-		{#each reveal as line, i (i)}<span class="line">{line}</span>{/each}
-	</div>
+	{#if reveal.length > 0}
+		<div class="reveal">
+			<span class="label">{correct === false ? 'The answer' : 'Answer'}</span>
+			{#each reveal as line, i (i)}<span class="line">{line}</span>{/each}
+		</div>
+	{/if}
 	{#if note}<p class="note">{note}</p>{/if}
 	<div class="actions">{@render actions()}</div>
 </section>

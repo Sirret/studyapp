@@ -1,6 +1,6 @@
 <!--
 	End-of-session summary (DESIGN §6 Study session): Yuki celebrating, cards practised, how many are
-	now exam-ready or secure, and what comes next. No scores against anyone. `figure` lets the caller
+	now exam-ready or secure, how many were skipped (only when some were), and what comes next. No scores against anyone. `figure` lets the caller
 	animate the numbers (count-up) and `footer` add the paw walk.
 -->
 <script lang="ts">
@@ -10,6 +10,7 @@
 	let {
 		practised,
 		ready,
+		skipped = 0,
 		next,
 		companion = true,
 		figure,
@@ -18,6 +19,8 @@
 	}: {
 		practised: number;
 		ready: number;
+		/** Cards skipped this session; shown only when there were some. */
+		skipped?: number;
 		next: string;
 		companion?: boolean;
 		figure?: Snippet<[number]>;
@@ -42,6 +45,12 @@
 				{#if figure}{@render figure(ready)}{:else}{ready}{/if}
 			</dd>
 		</div>
+		{#if skipped > 0}
+			<div data-skipped>
+				<dt>Skipped</dt>
+				<dd>{skipped}</dd>
+			</div>
+		{/if}
 	</dl>
 	<p class="next">{next}</p>
 	<div class="actions">{@render actions()}</div>
@@ -81,6 +90,10 @@
 		gap: var(--gap-md);
 		width: 100%;
 		margin: 0;
+	}
+
+	[data-skipped] {
+		grid-column: 1 / -1;
 	}
 
 	dt {

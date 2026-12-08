@@ -63,7 +63,10 @@ test.describe('modes', () => {
 			if (await done.isVisible()) break;
 			if (await read.isVisible()) {
 				await expect(page.locator('[data-chunk-text]')).toContainText('TCP');
+				// Wait for the next step's URL, or the loop would read the old page again (a race CI hit).
+				const step = new URL(page.url()).searchParams.get('step');
 				await read.click();
+				await page.waitForURL((url) => url.searchParams.get('step') !== step);
 				continue;
 			}
 			await startStep.click();

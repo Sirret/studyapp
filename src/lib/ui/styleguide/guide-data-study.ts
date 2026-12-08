@@ -4,7 +4,13 @@
  */
 import type { MeetTermView } from '#lib/services/learn-types.ts';
 import type { ScopeView } from '#lib/services/scope-service.ts';
-import type { ChooseSpec, IdeaUnitSpec, ListSpec } from '#lib/services/study-types.ts';
+import type {
+	ChooseSpec,
+	ExerciseResponse,
+	ExerciseVerdict,
+	IdeaUnitSpec,
+	ListSpec
+} from '#lib/services/study-types.ts';
 
 export const SAMPLE_IDEA_UNIT = {
 	shape: 'ideaUnit',
@@ -30,6 +36,28 @@ export const SAMPLE_LIST_TYPED = {
 	options: [],
 	correct: []
 } as unknown as ListSpec;
+
+/** A checked typed list: right, typo, duplicate and not-on-the-list boxes; 2 of 3 needed. */
+export const SAMPLE_LIST_CHECKED: { response: ExerciseResponse; verdict: ExerciseVerdict } = {
+	response: { shape: 'list', typed: ['virus', 'wrom', 'Virus', 'phishing'], picked: [] },
+	verdict: {
+		correct: false,
+		reveal: MALWARE,
+		marks: [3],
+		verdictKind: 'listN',
+		list: {
+			entries: [
+				{ index: 0, mark: 'right', item: 0 },
+				{ index: 1, mark: 'typo', item: 1 },
+				{ index: 2, mark: 'duplicate', item: 0 },
+				{ index: 3, mark: 'wrong', item: null }
+			],
+			named: [0, 1],
+			required: 3,
+			total: MALWARE.length
+		}
+	}
+};
 
 export const SAMPLE_LIST_PICK = {
 	shape: 'list',

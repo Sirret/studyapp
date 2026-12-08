@@ -94,7 +94,7 @@ describe('refreshCardPaths', () => {
 		const tcp = await env.noteWith('reliable transport');
 		const pathOf = (noteId: string, variant: string) =>
 			after.find((card) => card.noteId === noteId && card.variant === variant)?.path;
-		expect(pathOf(list.id, 'fwd')).toEqual(['listPick', 'listNot', 'listN', 'listAll']);
+		expect(pathOf(list.id, 'fwd')).toEqual(['listPick', 'listNot', 'listN']);
 		expect(pathOf(idea.id, 'fwd')).toEqual(['mc', 'ideaUnit']);
 		expect(pathOf(idea.id, 'rev')).toEqual([...OLD_PATH]);
 		expect(pathOf(tcp.id, 'fwd')).toEqual([...OLD_PATH]);

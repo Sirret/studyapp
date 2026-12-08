@@ -68,6 +68,19 @@ export const StudyEventSchema = z.discriminatedUnion('type', [
 		variant: z.string(),
 		value: z.string(),
 		reviewEventId: EventIdSchema.optional()
+	}),
+	/** Skip: the card left the session unanswered. Not an answer: replay ignores it. @see DATA_MODEL §3.6 */
+	EventBaseSchema.extend({
+		type: z.literal('skip'),
+		cardId: CardIdSchema,
+		sessionId: SessionIdSchema,
+		mode: ModeSchema
+	}),
+	/** "I was right" on a list or idea-unit answer: the named review counts as correct. @see DATA_MODEL §3.6 */
+	EventBaseSchema.extend({
+		type: z.literal('markedRight'),
+		cardId: CardIdSchema,
+		reviewEventId: EventIdSchema
 	})
 ]);
 export type StudyEvent = z.infer<typeof StudyEventSchema>;

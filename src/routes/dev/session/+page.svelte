@@ -17,6 +17,13 @@
 		await goto(resolve('/study/[sessionId]', { sessionId }));
 	}
 
+	async function startLists(): Promise<void> {
+		busy = true;
+		const { startListDemoSession } = await import('#lib/services/dev-wiring.ts');
+		const sessionId = await startListDemoSession();
+		await goto(resolve('/study/[sessionId]', { sessionId }));
+	}
+
 	async function startFigures(courseId: string): Promise<void> {
 		busy = true;
 		const { startFigureSession } = await import('#lib/services/dev-wiring.ts');
@@ -30,6 +37,9 @@
 <Screen>
 	<p>Imports the sample course and starts a session that shows every non-diagram exercise kind.</p>
 	<Button full loading={busy} onclick={start} data-start-sample>Start the sample session</Button>
+	<Button full variant="secondary" loading={busy} onclick={startLists} data-start-lists>
+		Start the list + definition session
+	</Button>
 	{#if data.figures}
 		{@const courseId = data.figures}
 		<Button full loading={busy} onclick={() => startFigures(courseId)} data-start-figures>
