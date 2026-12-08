@@ -325,7 +325,7 @@ Each screen is built when its phase arrives, from these components. The mockup n
 | Play hub | `/play` | 11 |
 | Dark mode screens | The lamp theme | **Reskin** (tokens) |
 | Desktop screens | The layouts in §10 | Every phase builds its screens responsively; Reskin adds the Sidebar |
-| (UX review findings) | Width, type, depth, Yuki placement, book colours, Shelf folders, import steps (`docs/UX_FIX_PASS.md`) | **UX/UI fix pass** (2026-11-24) |
+| (UX review findings) | Width, type, depth, Yuki placement, book colours, Shelf folders, import steps, editors (`docs/UX_FIX_PASS.md`) | **UX/UI fix pass** (done 2026-12-08) |
 
 **Known mockup issues to correct when building:** the cheat sheet's "How it connects" paragraph overflows on mobile (make it collapsible); all numbers in the mockups are placeholders.
 
